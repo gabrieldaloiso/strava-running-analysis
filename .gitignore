@@ -1,0 +1,21 @@
+# Personal data never leaves the machine
+data/raw/*
+data/staging/*
+data/exports/*
+data/*.duckdb
+data/*.duckdb.wal
+!data/**/.gitkeep
+
+# Excel temp files
+excel/~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.env
+
+# OS
+.DS_Store
+Thumbs.db

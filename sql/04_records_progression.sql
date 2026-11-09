@@ -1,0 +1,24 @@
+-- =====================================================================
+-- MISSION 5 : records personnels et leur progression
+-- Outil : DuckDB. Concepts : fonctions de fenêtre cumulatives.
+-- Entrée : ta vue best_efforts (mission 4) jointe à runs_clean pour la date
+-- =====================================================================
+-- 5a. Vue personal_records : pour chaque distance cible, le meilleur temps
+--     de tout l'historique, la date et l'activity_id.
+--     Indice : arg_min() ou QUALIFY.
+--
+-- 5b. Vue pr_progression : pour chaque distance cible, la liste des courses
+--     où le record a été battu, dans l'ordre chronologique.
+--     Indice : min(time_s) OVER (PARTITION BY target_m ORDER BY start_time
+--     ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) donne le record
+--     AVANT chaque course. Une course bat le record si son temps est plus petit.
+--     Ajoute le gain en secondes par rapport à l'ancien record.
+--
+-- 5c. Vue monthly_best : meilleur temps par distance et par mois.
+--     C'est la série qui servira aux prévisions en mission 6.
+--
+-- Livrables :
+--   COPY (SELECT target_m, time_s, start_time FROM personal_records)
+--   TO 'data/exports/personal_records.csv' (HEADER);
+--   COPY monthly_best TO 'data/exports/monthly_best.csv' (HEADER);
+

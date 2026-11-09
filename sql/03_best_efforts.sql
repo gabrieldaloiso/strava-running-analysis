@@ -1,0 +1,32 @@
+-- =====================================================================
+-- MISSION 4 : meilleurs efforts sur 1 / 5 / 10 / 15 / 21,0975 / 30 km
+-- Outil : DuckDB. C'est la mission SQL la plus difficile du projet.
+-- =====================================================================
+-- Définition (à respecter pour que make check valide ton résultat) :
+--   Pour chaque point de départ A d'une course, on cherche le PREMIER
+--   point B de la même course tel que B.distance_m >= A.distance_m + D.
+--   Le temps de l'effort vaut B.elapsed_s - A.elapsed_s.
+--   Le meilleur effort de la course est le plus petit de ces temps.
+--
+-- Étapes conseillées :
+--   1. Crée une petite table des distances cibles avec VALUES :
+--        (1000), (5000), (10000), (15000), (21097.5), (30000)
+--   2. Pour UNE course et UNE distance, écris la jointure A -> B.
+--      Commence avec un self join + min(), vérifie le résultat à la main.
+--   3. Le self join explose en nombre de lignes. Remplace-le par un
+--      ASOF JOIN (spécifique DuckDB, très utilisé pour les séries
+--      temporelles) :
+--        ... ASOF JOIN track_points b
+--            ON a.activity_id = b.activity_id
+--           AND b.distance_m >= a.distance_m + t.target_m
+--   4. Généralise à toutes les courses et toutes les distances,
+--      puis garde le min par (activity_id, target_m) avec GROUP BY
+--      ou QUALIFY row_number() ...
+--   5. Ajoute la date de la course, l'allure en s/km et la FC moyenne
+--      sur la fenêtre (bonus).
+--
+-- Livrable : vue best_efforts, puis export avec
+--   COPY (SELECT activity_id, target_m, time_s FROM best_efforts)
+--   TO 'data/exports/best_efforts.csv' (HEADER);
+-- Puis lance make check.
+

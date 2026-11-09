@@ -1,0 +1,1724 @@
+{
+ "runs_clean": {
+  "row_count": 128,
+  "activity_ids": [
+   16496860446,
+   16516009103,
+   16551624812,
+   16611507563,
+   16683922120,
+   16767330556,
+   16767577426,
+   16774797052,
+   16774797079,
+   16774797383,
+   16774797387,
+   16774797592,
+   16774800387,
+   16774800474,
+   16774800610,
+   16774800711,
+   16774800883,
+   16774800886,
+   16774801044,
+   16914108001,
+   16957552605,
+   17012982156,
+   17081690494,
+   17206431896,
+   17318856115,
+   17339393562,
+   17515500354,
+   17554771972,
+   17648479302,
+   17683226949,
+   17698314974,
+   17719263946,
+   17779721342,
+   17805366532,
+   17878149692,
+   17901460909,
+   17950072997,
+   18000007591,
+   18010172325,
+   18040831373,
+   18132161192,
+   18196859766,
+   18208917633,
+   18223605665,
+   18251478346,
+   18278777119,
+   18308048243,
+   18412213560,
+   18439963326,
+   18463894486,
+   18517195600,
+   18545145607,
+   18584046944,
+   18609224403,
+   18663480182,
+   18676922776,
+   18704601441,
+   18731524650,
+   18757956583,
+   18757956811,
+   18771950748,
+   18806377127,
+   18827175309,
+   18838990723,
+   18852573926,
+   18880310737,
+   18900395041,
+   18945795496,
+   18960349983,
+   18973601683,
+   18993449941,
+   19051325832,
+   19063836216,
+   19082285026,
+   19112693094,
+   19153106817,
+   19172948952,
+   19191986172,
+   19203822510,
+   19245019163,
+   19298453541,
+   19310941457,
+   19338731966,
+   19408188311,
+   19599804826,
+   19643148477,
+   19698681711,
+   19727533158,
+   19741292688,
+   19781170292,
+   19811204294,
+   19826093222,
+   19852433178,
+   19880227915,
+   19895473150,
+   19924819874,
+   19954049328,
+   19978375393,
+   20008325201,
+   20035540702,
+   20065519821,
+   20092082894,
+   20119086577,
+   20161275555,
+   20173567354,
+   20202283462,
+   20228427520,
+   20258111946,
+   20284740445,
+   20312443632,
+   20325106175,
+   20354685687,
+   20366342814,
+   20393781458,
+   20420184746,
+   20449947050,
+   20460067515,
+   20489386234,
+   20517048610,
+   20543894802,
+   20578806965,
+   20607415152,
+   20622597413,
+   20677187144,
+   20704527541,
+   20712597146,
+   20739977424,
+   20768235533
+  ],
+  "total_distance_km": 1131.65,
+  "total_moving_time_s": 346852
+ },
+ "best_efforts": {
+  "row_count": 310,
+  "records": [
+   {
+    "activity_id": 16551624812,
+    "target_m": 15000.0,
+    "time_s": 4872.0
+   },
+   {
+    "activity_id": 16551624812,
+    "target_m": 21097.5,
+    "time_s": 7008.0
+   },
+   {
+    "activity_id": 16551624812,
+    "target_m": 1000.0,
+    "time_s": 237.0
+   },
+   {
+    "activity_id": 16551624812,
+    "target_m": 5000.0,
+    "time_s": 1477.0
+   },
+   {
+    "activity_id": 16551624812,
+    "target_m": 10000.0,
+    "time_s": 3154.0
+   },
+   {
+    "activity_id": 16774800474,
+    "target_m": 1000.0,
+    "time_s": 290.0
+   },
+   {
+    "activity_id": 17779721342,
+    "target_m": 5000.0,
+    "time_s": 1588.0
+   },
+   {
+    "activity_id": 17779721342,
+    "target_m": 1000.0,
+    "time_s": 263.0
+   },
+   {
+    "activity_id": 19051325832,
+    "target_m": 1000.0,
+    "time_s": 252.0
+   },
+   {
+    "activity_id": 19051325832,
+    "target_m": 10000.0,
+    "time_s": 2913.0
+   },
+   {
+    "activity_id": 19051325832,
+    "target_m": 5000.0,
+    "time_s": 1372.0
+   },
+   {
+    "activity_id": 19203822510,
+    "target_m": 5000.0,
+    "time_s": 1735.0
+   },
+   {
+    "activity_id": 19203822510,
+    "target_m": 1000.0,
+    "time_s": 268.0
+   },
+   {
+    "activity_id": 19826093222,
+    "target_m": 5000.0,
+    "time_s": 1591.0
+   },
+   {
+    "activity_id": 19826093222,
+    "target_m": 1000.0,
+    "time_s": 289.0
+   },
+   {
+    "activity_id": 20366342814,
+    "target_m": 1000.0,
+    "time_s": 252.0
+   },
+   {
+    "activity_id": 20366342814,
+    "target_m": 5000.0,
+    "time_s": 1326.0
+   },
+   {
+    "activity_id": 16774797592,
+    "target_m": 1000.0,
+    "time_s": 433.0
+   },
+   {
+    "activity_id": 16774800610,
+    "target_m": 1000.0,
+    "time_s": 289.0
+   },
+   {
+    "activity_id": 16774801044,
+    "target_m": 1000.0,
+    "time_s": 290.0
+   },
+   {
+    "activity_id": 16774801044,
+    "target_m": 5000.0,
+    "time_s": 1513.0
+   },
+   {
+    "activity_id": 18010172325,
+    "target_m": 1000.0,
+    "time_s": 231.0
+   },
+   {
+    "activity_id": 18010172325,
+    "target_m": 5000.0,
+    "time_s": 1368.0
+   },
+   {
+    "activity_id": 18278777119,
+    "target_m": 5000.0,
+    "time_s": 1578.0
+   },
+   {
+    "activity_id": 18278777119,
+    "target_m": 1000.0,
+    "time_s": 236.0
+   },
+   {
+    "activity_id": 18584046944,
+    "target_m": 5000.0,
+    "time_s": 1332.0
+   },
+   {
+    "activity_id": 18584046944,
+    "target_m": 1000.0,
+    "time_s": 242.0
+   },
+   {
+    "activity_id": 18757956583,
+    "target_m": 1000.0,
+    "time_s": 319.0
+   },
+   {
+    "activity_id": 18880310737,
+    "target_m": 1000.0,
+    "time_s": 240.0
+   },
+   {
+    "activity_id": 18880310737,
+    "target_m": 5000.0,
+    "time_s": 1757.0
+   },
+   {
+    "activity_id": 19245019163,
+    "target_m": 10000.0,
+    "time_s": 3509.0
+   },
+   {
+    "activity_id": 19245019163,
+    "target_m": 5000.0,
+    "time_s": 1561.0
+   },
+   {
+    "activity_id": 19245019163,
+    "target_m": 1000.0,
+    "time_s": 276.0
+   },
+   {
+    "activity_id": 19338731966,
+    "target_m": 1000.0,
+    "time_s": 266.0
+   },
+   {
+    "activity_id": 19338731966,
+    "target_m": 5000.0,
+    "time_s": 1383.0
+   },
+   {
+    "activity_id": 19643148477,
+    "target_m": 1000.0,
+    "time_s": 289.0
+   },
+   {
+    "activity_id": 19643148477,
+    "target_m": 5000.0,
+    "time_s": 1489.0
+   },
+   {
+    "activity_id": 20460067515,
+    "target_m": 5000.0,
+    "time_s": 1944.0
+   },
+   {
+    "activity_id": 20460067515,
+    "target_m": 1000.0,
+    "time_s": 277.0
+   },
+   {
+    "activity_id": 18223605665,
+    "target_m": 1000.0,
+    "time_s": 429.0
+   },
+   {
+    "activity_id": 18223605665,
+    "target_m": 5000.0,
+    "time_s": 2319.0
+   },
+   {
+    "activity_id": 20420184746,
+    "target_m": 1000.0,
+    "time_s": 275.0
+   },
+   {
+    "activity_id": 20420184746,
+    "target_m": 10000.0,
+    "time_s": 2982.0
+   },
+   {
+    "activity_id": 20420184746,
+    "target_m": 5000.0,
+    "time_s": 1466.0
+   },
+   {
+    "activity_id": 20489386234,
+    "target_m": 5000.0,
+    "time_s": 1368.0
+   },
+   {
+    "activity_id": 20489386234,
+    "target_m": 1000.0,
+    "time_s": 244.0
+   },
+   {
+    "activity_id": 16774800883,
+    "target_m": 1000.0,
+    "time_s": 287.0
+   },
+   {
+    "activity_id": 16774800883,
+    "target_m": 5000.0,
+    "time_s": 2144.0
+   },
+   {
+    "activity_id": 17081690494,
+    "target_m": 5000.0,
+    "time_s": 1660.0
+   },
+   {
+    "activity_id": 17081690494,
+    "target_m": 1000.0,
+    "time_s": 304.0
+   },
+   {
+    "activity_id": 17081690494,
+    "target_m": 10000.0,
+    "time_s": 3778.0
+   },
+   {
+    "activity_id": 18960349983,
+    "target_m": 5000.0,
+    "time_s": 1648.0
+   },
+   {
+    "activity_id": 18960349983,
+    "target_m": 1000.0,
+    "time_s": 239.0
+   },
+   {
+    "activity_id": 20578806965,
+    "target_m": 5000.0,
+    "time_s": 1355.0
+   },
+   {
+    "activity_id": 20578806965,
+    "target_m": 1000.0,
+    "time_s": 250.0
+   },
+   {
+    "activity_id": 20578806965,
+    "target_m": 15000.0,
+    "time_s": 4267.0
+   },
+   {
+    "activity_id": 20578806965,
+    "target_m": 10000.0,
+    "time_s": 2731.0
+   },
+   {
+    "activity_id": 18251478346,
+    "target_m": 5000.0,
+    "time_s": 1545.0
+   },
+   {
+    "activity_id": 18251478346,
+    "target_m": 1000.0,
+    "time_s": 247.0
+   },
+   {
+    "activity_id": 18973601683,
+    "target_m": 5000.0,
+    "time_s": 1527.0
+   },
+   {
+    "activity_id": 18973601683,
+    "target_m": 1000.0,
+    "time_s": 228.0
+   },
+   {
+    "activity_id": 19063836216,
+    "target_m": 1000.0,
+    "time_s": 259.0
+   },
+   {
+    "activity_id": 19063836216,
+    "target_m": 5000.0,
+    "time_s": 1920.0
+   },
+   {
+    "activity_id": 19895473150,
+    "target_m": 5000.0,
+    "time_s": 1484.0
+   },
+   {
+    "activity_id": 19895473150,
+    "target_m": 1000.0,
+    "time_s": 258.0
+   },
+   {
+    "activity_id": 20712597146,
+    "target_m": 5000.0,
+    "time_s": 1417.0
+   },
+   {
+    "activity_id": 20712597146,
+    "target_m": 10000.0,
+    "time_s": 3277.0
+   },
+   {
+    "activity_id": 20712597146,
+    "target_m": 1000.0,
+    "time_s": 254.0
+   },
+   {
+    "activity_id": 16774797079,
+    "target_m": 1000.0,
+    "time_s": 320.0
+   },
+   {
+    "activity_id": 16774797079,
+    "target_m": 5000.0,
+    "time_s": 1690.0
+   },
+   {
+    "activity_id": 16774797383,
+    "target_m": 10000.0,
+    "time_s": 3524.0
+   },
+   {
+    "activity_id": 16774797383,
+    "target_m": 5000.0,
+    "time_s": 1675.0
+   },
+   {
+    "activity_id": 16774797383,
+    "target_m": 1000.0,
+    "time_s": 307.0
+   },
+   {
+    "activity_id": 17719263946,
+    "target_m": 5000.0,
+    "time_s": 1702.0
+   },
+   {
+    "activity_id": 17719263946,
+    "target_m": 1000.0,
+    "time_s": 231.0
+   },
+   {
+    "activity_id": 18838990723,
+    "target_m": 5000.0,
+    "time_s": 1634.0
+   },
+   {
+    "activity_id": 18838990723,
+    "target_m": 1000.0,
+    "time_s": 269.0
+   },
+   {
+    "activity_id": 19599804826,
+    "target_m": 1000.0,
+    "time_s": 268.0
+   },
+   {
+    "activity_id": 19599804826,
+    "target_m": 5000.0,
+    "time_s": 1599.0
+   },
+   {
+    "activity_id": 16774800387,
+    "target_m": 1000.0,
+    "time_s": 269.0
+   },
+   {
+    "activity_id": 17554771972,
+    "target_m": 1000.0,
+    "time_s": 261.0
+   },
+   {
+    "activity_id": 17554771972,
+    "target_m": 5000.0,
+    "time_s": 1529.0
+   },
+   {
+    "activity_id": 17554771972,
+    "target_m": 10000.0,
+    "time_s": 3133.0
+   },
+   {
+    "activity_id": 18463894486,
+    "target_m": 5000.0,
+    "time_s": 1536.0
+   },
+   {
+    "activity_id": 18463894486,
+    "target_m": 1000.0,
+    "time_s": 266.0
+   },
+   {
+    "activity_id": 20228427520,
+    "target_m": 5000.0,
+    "time_s": 1375.0
+   },
+   {
+    "activity_id": 20228427520,
+    "target_m": 1000.0,
+    "time_s": 247.0
+   },
+   {
+    "activity_id": 20393781458,
+    "target_m": 5000.0,
+    "time_s": 1841.0
+   },
+   {
+    "activity_id": 20393781458,
+    "target_m": 1000.0,
+    "time_s": 283.0
+   },
+   {
+    "activity_id": 17698314974,
+    "target_m": 10000.0,
+    "time_s": 3380.0
+   },
+   {
+    "activity_id": 17698314974,
+    "target_m": 15000.0,
+    "time_s": 5350.0
+   },
+   {
+    "activity_id": 17698314974,
+    "target_m": 1000.0,
+    "time_s": 305.0
+   },
+   {
+    "activity_id": 17698314974,
+    "target_m": 5000.0,
+    "time_s": 1568.0
+   },
+   {
+    "activity_id": 16767577426,
+    "target_m": 1000.0,
+    "time_s": 336.0
+   },
+   {
+    "activity_id": 16957552605,
+    "target_m": 1000.0,
+    "time_s": 312.0
+   },
+   {
+    "activity_id": 16957552605,
+    "target_m": 10000.0,
+    "time_s": 3364.0
+   },
+   {
+    "activity_id": 16957552605,
+    "target_m": 5000.0,
+    "time_s": 1649.0
+   },
+   {
+    "activity_id": 17318856115,
+    "target_m": 1000.0,
+    "time_s": 243.0
+   },
+   {
+    "activity_id": 17318856115,
+    "target_m": 5000.0,
+    "time_s": 1778.0
+   },
+   {
+    "activity_id": 18000007591,
+    "target_m": 5000.0,
+    "time_s": 1405.0
+   },
+   {
+    "activity_id": 18000007591,
+    "target_m": 10000.0,
+    "time_s": 2864.0
+   },
+   {
+    "activity_id": 18000007591,
+    "target_m": 1000.0,
+    "time_s": 256.0
+   },
+   {
+    "activity_id": 18132161192,
+    "target_m": 15000.0,
+    "time_s": 5291.0
+   },
+   {
+    "activity_id": 18132161192,
+    "target_m": 5000.0,
+    "time_s": 1694.0
+   },
+   {
+    "activity_id": 18132161192,
+    "target_m": 10000.0,
+    "time_s": 3486.0
+   },
+   {
+    "activity_id": 18132161192,
+    "target_m": 1000.0,
+    "time_s": 316.0
+   },
+   {
+    "activity_id": 18132161192,
+    "target_m": 21097.5,
+    "time_s": 7651.0
+   },
+   {
+    "activity_id": 18196859766,
+    "target_m": 1000.0,
+    "time_s": 257.0
+   },
+   {
+    "activity_id": 18196859766,
+    "target_m": 5000.0,
+    "time_s": 1634.0
+   },
+   {
+    "activity_id": 18771950748,
+    "target_m": 5000.0,
+    "time_s": 1534.0
+   },
+   {
+    "activity_id": 18771950748,
+    "target_m": 1000.0,
+    "time_s": 256.0
+   },
+   {
+    "activity_id": 19954049328,
+    "target_m": 5000.0,
+    "time_s": 1401.0
+   },
+   {
+    "activity_id": 19954049328,
+    "target_m": 1000.0,
+    "time_s": 253.0
+   },
+   {
+    "activity_id": 20065519821,
+    "target_m": 5000.0,
+    "time_s": 1284.0
+   },
+   {
+    "activity_id": 20065519821,
+    "target_m": 1000.0,
+    "time_s": 229.0
+   },
+   {
+    "activity_id": 16683922120,
+    "target_m": 15000.0,
+    "time_s": 5278.0
+   },
+   {
+    "activity_id": 16683922120,
+    "target_m": 1000.0,
+    "time_s": 309.0
+   },
+   {
+    "activity_id": 16683922120,
+    "target_m": 10000.0,
+    "time_s": 3396.0
+   },
+   {
+    "activity_id": 16683922120,
+    "target_m": 21097.5,
+    "time_s": 7566.0
+   },
+   {
+    "activity_id": 16683922120,
+    "target_m": 5000.0,
+    "time_s": 1606.0
+   },
+   {
+    "activity_id": 17206431896,
+    "target_m": 5000.0,
+    "time_s": 1497.0
+   },
+   {
+    "activity_id": 17206431896,
+    "target_m": 10000.0,
+    "time_s": 3127.0
+   },
+   {
+    "activity_id": 17206431896,
+    "target_m": 1000.0,
+    "time_s": 281.0
+   },
+   {
+    "activity_id": 20354685687,
+    "target_m": 1000.0,
+    "time_s": 225.0
+   },
+   {
+    "activity_id": 20354685687,
+    "target_m": 5000.0,
+    "time_s": 1253.0
+   },
+   {
+    "activity_id": 16774797387,
+    "target_m": 5000.0,
+    "time_s": 1698.0
+   },
+   {
+    "activity_id": 16774797387,
+    "target_m": 1000.0,
+    "time_s": 322.0
+   },
+   {
+    "activity_id": 16774797387,
+    "target_m": 10000.0,
+    "time_s": 3571.0
+   },
+   {
+    "activity_id": 17648479302,
+    "target_m": 5000.0,
+    "time_s": 1744.0
+   },
+   {
+    "activity_id": 17648479302,
+    "target_m": 1000.0,
+    "time_s": 256.0
+   },
+   {
+    "activity_id": 18308048243,
+    "target_m": 5000.0,
+    "time_s": 1338.0
+   },
+   {
+    "activity_id": 18308048243,
+    "target_m": 1000.0,
+    "time_s": 259.0
+   },
+   {
+    "activity_id": 18517195600,
+    "target_m": 5000.0,
+    "time_s": 1507.0
+   },
+   {
+    "activity_id": 18517195600,
+    "target_m": 1000.0,
+    "time_s": 283.0
+   },
+   {
+    "activity_id": 18517195600,
+    "target_m": 10000.0,
+    "time_s": 3101.0
+   },
+   {
+    "activity_id": 18517195600,
+    "target_m": 15000.0,
+    "time_s": 4726.0
+   },
+   {
+    "activity_id": 18517195600,
+    "target_m": 21097.5,
+    "time_s": 6691.0
+   },
+   {
+    "activity_id": 18757956811,
+    "target_m": 5000.0,
+    "time_s": 1505.0
+   },
+   {
+    "activity_id": 18757956811,
+    "target_m": 1000.0,
+    "time_s": 219.0
+   },
+   {
+    "activity_id": 20517048610,
+    "target_m": 10000.0,
+    "time_s": 2489.0
+   },
+   {
+    "activity_id": 20517048610,
+    "target_m": 5000.0,
+    "time_s": 1216.0
+   },
+   {
+    "activity_id": 20517048610,
+    "target_m": 1000.0,
+    "time_s": 231.0
+   },
+   {
+    "activity_id": 18208917633,
+    "target_m": 5000.0,
+    "time_s": 1593.0
+   },
+   {
+    "activity_id": 18208917633,
+    "target_m": 1000.0,
+    "time_s": 271.0
+   },
+   {
+    "activity_id": 18676922776,
+    "target_m": 1000.0,
+    "time_s": 246.0
+   },
+   {
+    "activity_id": 18676922776,
+    "target_m": 5000.0,
+    "time_s": 1722.0
+   },
+   {
+    "activity_id": 18827175309,
+    "target_m": 1000.0,
+    "time_s": 234.0
+   },
+   {
+    "activity_id": 18827175309,
+    "target_m": 5000.0,
+    "time_s": 1243.0
+   },
+   {
+    "activity_id": 18852573926,
+    "target_m": 1000.0,
+    "time_s": 290.0
+   },
+   {
+    "activity_id": 18852573926,
+    "target_m": 5000.0,
+    "time_s": 1758.0
+   },
+   {
+    "activity_id": 19310941457,
+    "target_m": 1000.0,
+    "time_s": 248.0
+   },
+   {
+    "activity_id": 19310941457,
+    "target_m": 5000.0,
+    "time_s": 1917.0
+   },
+   {
+    "activity_id": 20677187144,
+    "target_m": 5000.0,
+    "time_s": 1473.0
+   },
+   {
+    "activity_id": 20677187144,
+    "target_m": 1000.0,
+    "time_s": 270.0
+   },
+   {
+    "activity_id": 16516009103,
+    "target_m": 5000.0,
+    "time_s": 1508.0
+   },
+   {
+    "activity_id": 16516009103,
+    "target_m": 1000.0,
+    "time_s": 275.0
+   },
+   {
+    "activity_id": 16516009103,
+    "target_m": 15000.0,
+    "time_s": 4631.0
+   },
+   {
+    "activity_id": 16516009103,
+    "target_m": 10000.0,
+    "time_s": 3061.0
+   },
+   {
+    "activity_id": 18731524650,
+    "target_m": 5000.0,
+    "time_s": 1295.0
+   },
+   {
+    "activity_id": 18731524650,
+    "target_m": 1000.0,
+    "time_s": 249.0
+   },
+   {
+    "activity_id": 19880227915,
+    "target_m": 5000.0,
+    "time_s": 1482.0
+   },
+   {
+    "activity_id": 19880227915,
+    "target_m": 1000.0,
+    "time_s": 252.0
+   },
+   {
+    "activity_id": 19924819874,
+    "target_m": 10000.0,
+    "time_s": 3081.0
+   },
+   {
+    "activity_id": 19924819874,
+    "target_m": 1000.0,
+    "time_s": 286.0
+   },
+   {
+    "activity_id": 19924819874,
+    "target_m": 5000.0,
+    "time_s": 1538.0
+   },
+   {
+    "activity_id": 16774797052,
+    "target_m": 10000.0,
+    "time_s": 3277.0
+   },
+   {
+    "activity_id": 16774797052,
+    "target_m": 5000.0,
+    "time_s": 1542.0
+   },
+   {
+    "activity_id": 16774797052,
+    "target_m": 1000.0,
+    "time_s": 293.0
+   },
+   {
+    "activity_id": 20173567354,
+    "target_m": 1000.0,
+    "time_s": 221.0
+   },
+   {
+    "activity_id": 20173567354,
+    "target_m": 5000.0,
+    "time_s": 1169.0
+   },
+   {
+    "activity_id": 20449947050,
+    "target_m": 5000.0,
+    "time_s": 1178.0
+   },
+   {
+    "activity_id": 20449947050,
+    "target_m": 1000.0,
+    "time_s": 213.0
+   },
+   {
+    "activity_id": 20622597413,
+    "target_m": 10000.0,
+    "time_s": 2561.0
+   },
+   {
+    "activity_id": 20622597413,
+    "target_m": 5000.0,
+    "time_s": 1223.0
+   },
+   {
+    "activity_id": 20622597413,
+    "target_m": 1000.0,
+    "time_s": 225.0
+   },
+   {
+    "activity_id": 20607415152,
+    "target_m": 1000.0,
+    "time_s": 245.0
+   },
+   {
+    "activity_id": 20607415152,
+    "target_m": 5000.0,
+    "time_s": 1342.0
+   },
+   {
+    "activity_id": 17012982156,
+    "target_m": 10000.0,
+    "time_s": 3587.0
+   },
+   {
+    "activity_id": 17012982156,
+    "target_m": 1000.0,
+    "time_s": 316.0
+   },
+   {
+    "activity_id": 17012982156,
+    "target_m": 15000.0,
+    "time_s": 5557.0
+   },
+   {
+    "activity_id": 17012982156,
+    "target_m": 30000.0,
+    "time_s": 11846.0
+   },
+   {
+    "activity_id": 17012982156,
+    "target_m": 5000.0,
+    "time_s": 1715.0
+   },
+   {
+    "activity_id": 17012982156,
+    "target_m": 21097.5,
+    "time_s": 8096.0
+   },
+   {
+    "activity_id": 17339393562,
+    "target_m": 1000.0,
+    "time_s": 263.0
+   },
+   {
+    "activity_id": 17339393562,
+    "target_m": 5000.0,
+    "time_s": 1895.0
+   },
+   {
+    "activity_id": 18609224403,
+    "target_m": 5000.0,
+    "time_s": 1496.0
+   },
+   {
+    "activity_id": 18609224403,
+    "target_m": 1000.0,
+    "time_s": 284.0
+   },
+   {
+    "activity_id": 18609224403,
+    "target_m": 10000.0,
+    "time_s": 3040.0
+   },
+   {
+    "activity_id": 18806377127,
+    "target_m": 5000.0,
+    "time_s": 1431.0
+   },
+   {
+    "activity_id": 18806377127,
+    "target_m": 10000.0,
+    "time_s": 2932.0
+   },
+   {
+    "activity_id": 18806377127,
+    "target_m": 1000.0,
+    "time_s": 263.0
+   },
+   {
+    "activity_id": 19408188311,
+    "target_m": 5000.0,
+    "time_s": 1343.0
+   },
+   {
+    "activity_id": 19408188311,
+    "target_m": 1000.0,
+    "time_s": 237.0
+   },
+   {
+    "activity_id": 19741292688,
+    "target_m": 1000.0,
+    "time_s": 302.0
+   },
+   {
+    "activity_id": 19741292688,
+    "target_m": 10000.0,
+    "time_s": 3216.0
+   },
+   {
+    "activity_id": 19741292688,
+    "target_m": 5000.0,
+    "time_s": 1580.0
+   },
+   {
+    "activity_id": 16774800886,
+    "target_m": 5000.0,
+    "time_s": 1675.0
+   },
+   {
+    "activity_id": 16774800886,
+    "target_m": 1000.0,
+    "time_s": 319.0
+   },
+   {
+    "activity_id": 17805366532,
+    "target_m": 1000.0,
+    "time_s": 311.0
+   },
+   {
+    "activity_id": 17805366532,
+    "target_m": 21097.5,
+    "time_s": 7524.0
+   },
+   {
+    "activity_id": 17805366532,
+    "target_m": 5000.0,
+    "time_s": 1710.0
+   },
+   {
+    "activity_id": 17805366532,
+    "target_m": 15000.0,
+    "time_s": 5333.0
+   },
+   {
+    "activity_id": 17805366532,
+    "target_m": 10000.0,
+    "time_s": 3514.0
+   },
+   {
+    "activity_id": 18439963326,
+    "target_m": 5000.0,
+    "time_s": 1288.0
+   },
+   {
+    "activity_id": 18439963326,
+    "target_m": 1000.0,
+    "time_s": 238.0
+   },
+   {
+    "activity_id": 19191986172,
+    "target_m": 1000.0,
+    "time_s": 216.0
+   },
+   {
+    "activity_id": 20543894802,
+    "target_m": 1000.0,
+    "time_s": 234.0
+   },
+   {
+    "activity_id": 20543894802,
+    "target_m": 5000.0,
+    "time_s": 1266.0
+   },
+   {
+    "activity_id": 16611507563,
+    "target_m": 5000.0,
+    "time_s": 1443.0
+   },
+   {
+    "activity_id": 16611507563,
+    "target_m": 1000.0,
+    "time_s": 278.0
+   },
+   {
+    "activity_id": 16611507563,
+    "target_m": 10000.0,
+    "time_s": 2960.0
+   },
+   {
+    "activity_id": 16611507563,
+    "target_m": 30000.0,
+    "time_s": 11064.0
+   },
+   {
+    "activity_id": 16611507563,
+    "target_m": 21097.5,
+    "time_s": 6631.0
+   },
+   {
+    "activity_id": 16611507563,
+    "target_m": 15000.0,
+    "time_s": 4560.0
+   },
+   {
+    "activity_id": 18900395041,
+    "target_m": 5000.0,
+    "time_s": 1834.0
+   },
+   {
+    "activity_id": 18900395041,
+    "target_m": 1000.0,
+    "time_s": 269.0
+   },
+   {
+    "activity_id": 19852433178,
+    "target_m": 5000.0,
+    "time_s": 1406.0
+   },
+   {
+    "activity_id": 19852433178,
+    "target_m": 10000.0,
+    "time_s": 2916.0
+   },
+   {
+    "activity_id": 19852433178,
+    "target_m": 1000.0,
+    "time_s": 242.0
+   },
+   {
+    "activity_id": 19978375393,
+    "target_m": 5000.0,
+    "time_s": 1491.0
+   },
+   {
+    "activity_id": 19978375393,
+    "target_m": 1000.0,
+    "time_s": 249.0
+   },
+   {
+    "activity_id": 20035540702,
+    "target_m": 5000.0,
+    "time_s": 1517.0
+   },
+   {
+    "activity_id": 20035540702,
+    "target_m": 1000.0,
+    "time_s": 280.0
+   },
+   {
+    "activity_id": 20035540702,
+    "target_m": 10000.0,
+    "time_s": 3196.0
+   },
+   {
+    "activity_id": 18945795496,
+    "target_m": 1000.0,
+    "time_s": 250.0
+   },
+   {
+    "activity_id": 18945795496,
+    "target_m": 5000.0,
+    "time_s": 1725.0
+   },
+   {
+    "activity_id": 19082285026,
+    "target_m": 1000.0,
+    "time_s": 257.0
+   },
+   {
+    "activity_id": 19082285026,
+    "target_m": 5000.0,
+    "time_s": 1346.0
+   },
+   {
+    "activity_id": 20092082894,
+    "target_m": 5000.0,
+    "time_s": 1730.0
+   },
+   {
+    "activity_id": 20092082894,
+    "target_m": 1000.0,
+    "time_s": 323.0
+   },
+   {
+    "activity_id": 17515500354,
+    "target_m": 1000.0,
+    "time_s": 235.0
+   },
+   {
+    "activity_id": 17515500354,
+    "target_m": 5000.0,
+    "time_s": 2079.0
+   },
+   {
+    "activity_id": 19172948952,
+    "target_m": 1000.0,
+    "time_s": 261.0
+   },
+   {
+    "activity_id": 19172948952,
+    "target_m": 5000.0,
+    "time_s": 1775.0
+   },
+   {
+    "activity_id": 19298453541,
+    "target_m": 5000.0,
+    "time_s": 1351.0
+   },
+   {
+    "activity_id": 19298453541,
+    "target_m": 1000.0,
+    "time_s": 248.0
+   },
+   {
+    "activity_id": 18412213560,
+    "target_m": 21097.5,
+    "time_s": 7630.0
+   },
+   {
+    "activity_id": 18412213560,
+    "target_m": 15000.0,
+    "time_s": 5053.0
+   },
+   {
+    "activity_id": 18412213560,
+    "target_m": 5000.0,
+    "time_s": 1473.0
+   },
+   {
+    "activity_id": 18412213560,
+    "target_m": 10000.0,
+    "time_s": 2950.0
+   },
+   {
+    "activity_id": 18412213560,
+    "target_m": 1000.0,
+    "time_s": 285.0
+   },
+   {
+    "activity_id": 18663480182,
+    "target_m": 5000.0,
+    "time_s": 1563.0
+   },
+   {
+    "activity_id": 18663480182,
+    "target_m": 1000.0,
+    "time_s": 258.0
+   },
+   {
+    "activity_id": 19153106817,
+    "target_m": 5000.0,
+    "time_s": 1366.0
+   },
+   {
+    "activity_id": 19153106817,
+    "target_m": 1000.0,
+    "time_s": 255.0
+   },
+   {
+    "activity_id": 19811204294,
+    "target_m": 1000.0,
+    "time_s": 260.0
+   },
+   {
+    "activity_id": 19811204294,
+    "target_m": 5000.0,
+    "time_s": 1379.0
+   },
+   {
+    "activity_id": 16767330556,
+    "target_m": 15000.0,
+    "time_s": 5016.0
+   },
+   {
+    "activity_id": 16767330556,
+    "target_m": 1000.0,
+    "time_s": 281.0
+   },
+   {
+    "activity_id": 16767330556,
+    "target_m": 10000.0,
+    "time_s": 3241.0
+   },
+   {
+    "activity_id": 16767330556,
+    "target_m": 5000.0,
+    "time_s": 1526.0
+   },
+   {
+    "activity_id": 17950072997,
+    "target_m": 5000.0,
+    "time_s": 1675.0
+   },
+   {
+    "activity_id": 17950072997,
+    "target_m": 15000.0,
+    "time_s": 5203.0
+   },
+   {
+    "activity_id": 17950072997,
+    "target_m": 1000.0,
+    "time_s": 314.0
+   },
+   {
+    "activity_id": 17950072997,
+    "target_m": 10000.0,
+    "time_s": 3403.0
+   },
+   {
+    "activity_id": 17950072997,
+    "target_m": 21097.5,
+    "time_s": 7397.0
+   },
+   {
+    "activity_id": 16914108001,
+    "target_m": 1000.0,
+    "time_s": 304.0
+   },
+   {
+    "activity_id": 16914108001,
+    "target_m": 15000.0,
+    "time_s": 5185.0
+   },
+   {
+    "activity_id": 16914108001,
+    "target_m": 5000.0,
+    "time_s": 1603.0
+   },
+   {
+    "activity_id": 16914108001,
+    "target_m": 21097.5,
+    "time_s": 7242.0
+   },
+   {
+    "activity_id": 16914108001,
+    "target_m": 10000.0,
+    "time_s": 3404.0
+   },
+   {
+    "activity_id": 17901460909,
+    "target_m": 1000.0,
+    "time_s": 250.0
+   },
+   {
+    "activity_id": 18040831373,
+    "target_m": 1000.0,
+    "time_s": 255.0
+   },
+   {
+    "activity_id": 18040831373,
+    "target_m": 5000.0,
+    "time_s": 1923.0
+   },
+   {
+    "activity_id": 18545145607,
+    "target_m": 1000.0,
+    "time_s": 246.0
+   },
+   {
+    "activity_id": 18545145607,
+    "target_m": 5000.0,
+    "time_s": 1310.0
+   },
+   {
+    "activity_id": 18704601441,
+    "target_m": 5000.0,
+    "time_s": 1569.0
+   },
+   {
+    "activity_id": 18704601441,
+    "target_m": 1000.0,
+    "time_s": 261.0
+   },
+   {
+    "activity_id": 20008325201,
+    "target_m": 1000.0,
+    "time_s": 274.0
+   },
+   {
+    "activity_id": 20008325201,
+    "target_m": 5000.0,
+    "time_s": 1465.0
+   },
+   {
+    "activity_id": 20325106175,
+    "target_m": 1000.0,
+    "time_s": 259.0
+   },
+   {
+    "activity_id": 20739977424,
+    "target_m": 1000.0,
+    "time_s": 240.0
+   },
+   {
+    "activity_id": 20739977424,
+    "target_m": 5000.0,
+    "time_s": 1381.0
+   },
+   {
+    "activity_id": 20768235533,
+    "target_m": 1000.0,
+    "time_s": 240.0
+   },
+   {
+    "activity_id": 20768235533,
+    "target_m": 5000.0,
+    "time_s": 1338.0
+   },
+   {
+    "activity_id": 20768235533,
+    "target_m": 10000.0,
+    "time_s": 2754.0
+   },
+   {
+    "activity_id": 20161275555,
+    "target_m": 5000.0,
+    "time_s": 1281.0
+   },
+   {
+    "activity_id": 20161275555,
+    "target_m": 1000.0,
+    "time_s": 235.0
+   },
+   {
+    "activity_id": 20202283462,
+    "target_m": 1000.0,
+    "time_s": 269.0
+   },
+   {
+    "activity_id": 20202283462,
+    "target_m": 5000.0,
+    "time_s": 1386.0
+   },
+   {
+    "activity_id": 20202283462,
+    "target_m": 10000.0,
+    "time_s": 2896.0
+   },
+   {
+    "activity_id": 17683226949,
+    "target_m": 1000.0,
+    "time_s": 242.0
+   },
+   {
+    "activity_id": 17683226949,
+    "target_m": 5000.0,
+    "time_s": 1649.0
+   },
+   {
+    "activity_id": 19727533158,
+    "target_m": 1000.0,
+    "time_s": 291.0
+   },
+   {
+    "activity_id": 19727533158,
+    "target_m": 5000.0,
+    "time_s": 1517.0
+   },
+   {
+    "activity_id": 19781170292,
+    "target_m": 5000.0,
+    "time_s": 1563.0
+   },
+   {
+    "activity_id": 19781170292,
+    "target_m": 1000.0,
+    "time_s": 273.0
+   },
+   {
+    "activity_id": 20704527541,
+    "target_m": 1000.0,
+    "time_s": 272.0
+   },
+   {
+    "activity_id": 20704527541,
+    "target_m": 5000.0,
+    "time_s": 1558.0
+   },
+   {
+    "activity_id": 17878149692,
+    "target_m": 1000.0,
+    "time_s": 246.0
+   },
+   {
+    "activity_id": 17878149692,
+    "target_m": 5000.0,
+    "time_s": 1567.0
+   },
+   {
+    "activity_id": 19112693094,
+    "target_m": 5000.0,
+    "time_s": 1990.0
+   },
+   {
+    "activity_id": 19112693094,
+    "target_m": 1000.0,
+    "time_s": 264.0
+   },
+   {
+    "activity_id": 18993449941,
+    "target_m": 5000.0,
+    "time_s": 1723.0
+   },
+   {
+    "activity_id": 18993449941,
+    "target_m": 1000.0,
+    "time_s": 261.0
+   },
+   {
+    "activity_id": 19698681711,
+    "target_m": 5000.0,
+    "time_s": 1464.0
+   },
+   {
+    "activity_id": 19698681711,
+    "target_m": 1000.0,
+    "time_s": 273.0
+   },
+   {
+    "activity_id": 20258111946,
+    "target_m": 5000.0,
+    "time_s": 1287.0
+   },
+   {
+    "activity_id": 20258111946,
+    "target_m": 1000.0,
+    "time_s": 242.0
+   },
+   {
+    "activity_id": 20284740445,
+    "target_m": 21097.5,
+    "time_s": 6797.0
+   },
+   {
+    "activity_id": 20284740445,
+    "target_m": 15000.0,
+    "time_s": 4675.0
+   },
+   {
+    "activity_id": 20284740445,
+    "target_m": 1000.0,
+    "time_s": 282.0
+   },
+   {
+    "activity_id": 20284740445,
+    "target_m": 5000.0,
+    "time_s": 1506.0
+   },
+   {
+    "activity_id": 20284740445,
+    "target_m": 10000.0,
+    "time_s": 3074.0
+   },
+   {
+    "activity_id": 16774800711,
+    "target_m": 1000.0,
+    "time_s": 268.0
+   },
+   {
+    "activity_id": 20119086577,
+    "target_m": 1000.0,
+    "time_s": 257.0
+   },
+   {
+    "activity_id": 20119086577,
+    "target_m": 10000.0,
+    "time_s": 2741.0
+   },
+   {
+    "activity_id": 20119086577,
+    "target_m": 5000.0,
+    "time_s": 1346.0
+   },
+   {
+    "activity_id": 20312443632,
+    "target_m": 1000.0,
+    "time_s": 243.0
+   },
+   {
+    "activity_id": 20312443632,
+    "target_m": 5000.0,
+    "time_s": 1304.0
+   }
+  ]
+ },
+ "personal_records": [
+  {
+   "target_m": 1000.0,
+   "time_s": 213.0,
+   "activity_id": 20449947050
+  },
+  {
+   "target_m": 5000.0,
+   "time_s": 1169.0,
+   "activity_id": 20173567354
+  },
+  {
+   "target_m": 10000.0,
+   "time_s": 2489.0,
+   "activity_id": 20517048610
+  },
+  {
+   "target_m": 15000.0,
+   "time_s": 4267.0,
+   "activity_id": 20578806965
+  },
+  {
+   "target_m": 21097.5,
+   "time_s": 6631.0,
+   "activity_id": 16611507563
+  },
+  {
+   "target_m": 30000.0,
+   "time_s": 11064.0,
+   "activity_id": 16611507563
+  }
+ ]
+}

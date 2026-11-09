@@ -1,0 +1,21 @@
+-- =====================================================================
+-- MISSION 2 bis : le même nettoyage qu'en Power Query, mais en SQL
+-- À faire APRÈS la mission 2 (Power Query). Le but est de réconcilier
+-- les deux résultats, comme on le fait en entreprise quand deux sources
+-- doivent donner les mêmes chiffres.
+-- =====================================================================
+-- Spécification : la même que dans docs/ROADMAP.md, mission 2.
+--
+-- Pistes :
+--   - Les dates : strptime() ne connaît pas les mois français.
+--     Remplace d'abord 'janv.' par 'Jan', 'févr.' par 'Feb', etc.
+--     avec des replace() imbriqués, ou mieux, avec une table de
+--     correspondance et une jointure.
+--   - Les nombres : CAST("Distance_1" AS DOUBLE)
+--   - Termine par un CREATE OR REPLACE VIEW runs_clean AS ...
+--
+-- Contrôle de réconciliation à écrire à la fin :
+--   compare ta vue à l'export Power Query, ligne à ligne, avec
+--   read_csv('data/exports/runs_clean.csv') et un FULL OUTER JOIN
+--   sur activity_id. Il doit y avoir 0 ligne qui diffère.
+
