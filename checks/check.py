@@ -281,8 +281,13 @@ def check_progression_forecasts() -> None:
     validated = df["validated"].astype(str).str.lower() == "true"
     forecast = df[df["kind"] == "forecast"]
     ok_forecast = forecast[validated[forecast.index]]
-    never_up = all(g.sort_values("month")["time_s"].is_monotonic_decreasing for _, g in ok_forecast.groupby("distance_m"))
-    report(never_up, "projections jamais en hausse d'un mois à l'autre")
+    actual = df[df["kind"] == "actual"]
+    never_up = True
+    for distance, g in ok_forecast.groupby("distance_m"):
+        g = g.sort_values("month")
+        last_record = actual[actual["distance_m"] == distance].sort_values("month")["time_s"].iloc[-1]
+        never_up &= g["time_s"].is_monotonic_decreasing and g["time_s"].iloc[0] <= last_record
+    report(bool(never_up), "projections jamais en hausse, et la première au plus égale au dernier record")
     inside = ((forecast["low_s"] <= forecast["time_s"]) & (forecast["time_s"] <= forecast["high_s"])).all()
     report(bool(inside), "low_s <= time_s <= high_s sur chaque projection")
     report(not (~validated[forecast.index]).any(), "aucune projection pour une distance non validée")
