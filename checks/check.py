@@ -73,8 +73,8 @@ def require_columns(df: pd.DataFrame, columns: list[str]) -> bool:
 
 
 def check_runs_clean() -> None:
-    print("\nMission 2 : data/exports/runs_clean.csv (Power Query)")
-    df = read_export("runs_clean.csv")
+    print("\nMission 2 : data/exports/runs_clean_powerquery.csv (Power Query)")
+    df = read_export("runs_clean_powerquery.csv")
     if df is None:
         print(f"  {SKIP} fichier absent, mission pas encore rendue")
         return
@@ -230,6 +230,15 @@ def check_merge() -> None:
 
         in_efforts = {r[0] for r in con.execute("SELECT DISTINCT activity_id FROM best_efforts").fetchall()} & excluded_ids()
         report(not in_efforts, "aucune activité exclue dans best_efforts" + ("" if not in_efforts else f" ({sorted(in_efforts)})"))
+
+        export = read_export("runs_clean.csv")
+        if export is None:
+            report(False, "data/exports/runs_clean.csv absent (lance sql/02)")
+        else:
+            n_view = one("SELECT count(*) FROM runs_clean")[0]
+            report(len(export) == n_view, f"runs_clean.csv a autant de lignes que la vue ({n_view})")
+            labels = set(export["name"].dropna().unique())
+            report(labels == {"Course à pied"}, "runs_clean.csv : seulement le libellé neutre dans name")
 
         device = one(
             "SELECT count(DISTINCT activity_id) FROM track_points "

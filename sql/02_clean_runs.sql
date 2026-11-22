@@ -128,11 +128,12 @@ WITH garmin_only AS (
         'Course à pied'                                AS name,
         round(g.distance / 1000, 2)                    AS distance_km,
         CAST(round(g.elapsedDuration) AS INTEGER)      AS elapsed_time_s,
-        CAST(g.movingDuration AS DOUBLE)               AS moving_time_s,
+        -- Rounded like the Strava values: whole seconds and 1 decimal for cadence.
+        round(CAST(g.movingDuration AS DOUBLE))        AS moving_time_s,
         CAST(g.elevationGain AS DOUBLE)                AS elevation_gain_m,
         CAST(g.averageHR AS DOUBLE)                    AS avg_hr,
         CAST(g.maxHR AS DOUBLE)                        AS max_hr,
-        CAST(g.averageRunningCadenceInStepsPerMinute AS DOUBLE) AS avg_cadence_spm,
+        round(CAST(g.averageRunningCadenceInStepsPerMinute AS DOUBLE), 1) AS avg_cadence_spm,
         o.gear
     FROM raw_garmin_activities AS g
     LEFT JOIN gear_overrides AS o
@@ -187,6 +188,18 @@ WHERE activity_id IN (SELECT activity_id FROM runs_clean WHERE source = 'garmin'
 
 
 -- ---------------------------------------------------------------------
+-- 2e. Export of the merged runs_clean view
+-- Standard CSV like every pipeline export: comma, decimal point, UTF-8.
+-- The notebook and Power BI read this file.
+-- ---------------------------------------------------------------------
+COPY (
+    SELECT *
+    FROM runs_clean
+    ORDER BY start_time DESC
+) TO 'data/exports/runs_clean.csv' (HEADER);
+
+
+-- ---------------------------------------------------------------------
 -- 3. Réconciliation avec l'export Power Query
 -- Le CSV vient d'Excel en français. Trois différences de forme à corriger :
 --   distance_km et elevation_gain_m ont une virgule décimale
@@ -212,7 +225,7 @@ WITH pq AS (
         avg_cadence_spm,
         gear,
         is_paused_a_lot = 'VRAI' AS is_paused_a_lot
-    FROM read_csv('data/exports/runs_clean.csv')
+    FROM read_csv('data/exports/runs_clean_powerquery.csv')
     -- The Power Query export predates the fix, so excluded ids are removed on this side too.
     WHERE activity_id NOT IN (SELECT activity_id FROM excluded_activities)
 ),

@@ -108,7 +108,8 @@ Tu peux ajouter des colonnes (par exemple `start_dt` en vrai type date pour Exce
 6. **Renomme** selon le contrat, remets dans l'ordre, vérifie chaque type (icône à gauche du nom de colonne).
 7. Ouvre **Affichage > Qualité de la colonne et Distribution** : c'est l'équivalent visuel de ta mission 1.
 8. **Charger dans** une feuille `runs_clean`, sous forme de tableau.
-9. **Export** : copie la feuille dans un nouveau classeur, Enregistrer sous > `CSV UTF-8`, dans `data/exports/runs_clean.csv`.
+9. **Export** : copie la feuille dans un nouveau classeur, Enregistrer sous > `CSV UTF-8`, dans `data/exports/runs_clean_powerquery.csv`.
+   Ce fichier sert seulement à la réconciliation de la mission 2 bis. `data/exports/runs_clean.csv` est maintenant écrit par `sql/02_clean_runs.sql`.
    Le séparateur `;` et la virgule décimale d'Excel en français sont acceptés par le correcteur.
 10. `make check` (Windows : `.venv\Scripts\python checks\check.py`).
 
