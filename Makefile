@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check privacy sql notebook
+.PHONY: setup build ingest check privacy sql notebook refresh
 
 # Create the virtual env and install the tools
 setup:
@@ -29,3 +29,7 @@ sql:
 
 notebook:
 	.venv/bin/jupyter lab notebooks/
+
+# Run the whole pipeline: ingest, build, SQL views, notebook, checks
+refresh:
+	$(PY) src/refresh.py

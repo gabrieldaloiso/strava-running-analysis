@@ -247,9 +247,29 @@ def check_merge() -> None:
         report(device == PAIRS, f"{PAIRS} courses Strava avec distance_source = 'device'")
 
 
+def check_marathon_scenarios() -> None:
+    print("\nMission 6 : data/exports/marathon_scenarios.csv (notebook)")
+    df = read_export("marathon_scenarios.csv")
+    if df is None:
+        report(False, "data/exports/marathon_scenarios.csv absent (lance le notebook 02_modeling)")
+        return
+    runs_csv = EXPORTS / "runs_clean.csv"
+    fresh = runs_csv.exists() and (EXPORTS / "marathon_scenarios.csv").stat().st_mtime > runs_csv.stat().st_mtime
+    report(fresh, "marathon_scenarios.csv plus récent que runs_clean.csv (sinon relance le notebook)")
+    if not require_columns(df, ["scénario", "marathon_s"]):
+        return
+    order = list(df["scénario"])
+    report(order == ["optimiste", "réaliste", "prudent"], f"scénarios dans l'ordre optimiste, réaliste, prudent ({order})")
+    times = df["marathon_s"].astype(float)
+    report(times.is_monotonic_increasing and times.is_unique, "temps strictement croissants, l'optimiste est le plus rapide")
+    # 2:30:00 to 6:00:00
+    report(times.between(9000, 21600).all(), "chaque temps marathon entre 2:30:00 et 6:00:00")
+
+
 def main() -> int:
     print("Correction automatique des missions")
-    for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge):
+    for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
+                  check_marathon_scenarios):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

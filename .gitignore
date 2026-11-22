@@ -6,6 +6,9 @@ data/*.duckdb
 data/*.duckdb.wal
 !data/**/.gitkeep
 
+# Refresh logs
+logs/
+
 # Excel temp files
 excel/~$*
 
