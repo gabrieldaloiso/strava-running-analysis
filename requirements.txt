@@ -9,3 +9,4 @@ plotly>=5.20
 scikit-learn>=1.4
 statsmodels>=0.14
 openpyxl>=3.1
+garmin-connect-personal-api-python==1.1.0

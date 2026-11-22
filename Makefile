@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build check sql notebook
+.PHONY: setup build ingest check sql notebook
 
 # Create the virtual env and install the tools
 setup:
@@ -10,6 +10,10 @@ setup:
 # Rebuild the staging layer and the DuckDB database from the raw export
 build:
 	$(PY) src/strava_env/build.py
+
+# Download new Garmin runs and rebuild the Garmin staging files
+ingest:
+	$(PY) src/garmin/ingest.py
 
 # Check your mission deliverables against the expected results
 check:
