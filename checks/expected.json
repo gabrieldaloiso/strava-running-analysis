@@ -1,8 +1,7 @@
 {
  "runs_clean": {
-  "row_count": 128,
+  "row_count": 127,
   "activity_ids": [
-   16496860446,
    16516009103,
    16551624812,
    16611507563,
@@ -131,8 +130,8 @@
    20739977424,
    20768235533
   ],
-  "total_distance_km": 1131.65,
-  "total_moving_time_s": 346852
+  "total_distance_km": 1117.77,
+  "total_moving_time_s": 342204
  },
  "best_efforts": {
   "row_count": 310,

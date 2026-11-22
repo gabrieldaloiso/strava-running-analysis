@@ -198,8 +198,22 @@ def main() -> int:
         "CREATE TABLE raw_activities AS SELECT * FROM read_csv(?, all_varchar = true, header = true)",
         [str(csv_path)],
     )
-    con.execute("CREATE TABLE track_points AS SELECT * FROM read_parquet(?)", [str(points_path)])
-    for table in ("raw_activities", "track_points"):
+    con.execute(
+        "CREATE TABLE track_points AS SELECT *, 'strava' AS source FROM read_parquet(?)",
+        [str(points_path)],
+    )
+    # Garmin staging files come from make ingest. The merge itself happens in sql/02.
+    garmin = {
+        "raw_garmin_activities": STAGING_DIR / "garmin_activities.parquet",
+        "raw_garmin_track_points": STAGING_DIR / "garmin_track_points.parquet",
+    }
+    for table, path in garmin.items():
+        if not path.exists():
+            print(f"Missing {path.relative_to(ROOT)}. Run make ingest first.")
+            con.close()
+            return 1
+        con.execute(f"CREATE TABLE {table} AS SELECT * FROM read_parquet(?)", [str(path)])
+    for table in ("raw_activities", "track_points", *garmin):
         n = con.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
         print(f"DuckDB table {table}: {n:,} rows")
     con.close()

@@ -12,10 +12,13 @@ import json
 import sys
 from pathlib import Path
 
+import duckdb
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / "data" / "exports"
+DB_PATH = ROOT / "data" / "strava.duckdb"
+EXCLUDED = ROOT / "config" / "excluded_activities.csv"
 EXPECTED = json.loads((ROOT / "checks" / "expected.json").read_text())
 
 OK, KO, SKIP = "✅", "❌", "⏸️ "
@@ -49,6 +52,20 @@ def read_export(name: str) -> pd.DataFrame | None:
     return df
 
 
+def excluded_ids() -> set[int]:
+    """Ids removed by the known data fixes in config/excluded_activities.csv."""
+    return set(pd.read_csv(EXCLUDED)["activity_id"].astype("int64"))
+
+
+def garmin_only_ids() -> set[int]:
+    """Ids of the Garmin only runs. expected.json only knows Strava efforts."""
+    if not DB_PATH.exists():
+        return set()
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        rows = con.execute("SELECT activity_id FROM runs_clean WHERE source = 'garmin'").fetchall()
+    return {r[0] for r in rows}
+
+
 def require_columns(df: pd.DataFrame, columns: list[str]) -> bool:
     missing = [c for c in columns if c not in df.columns]
     report(not missing, f"colonnes attendues présentes {'' if not missing else f'(manquantes : {missing})'}")
@@ -69,6 +86,8 @@ def check_runs_clean() -> None:
     ]  # fmt: skip
     if not require_columns(df, cols):
         return
+    # The Power Query export predates the data fixes, so excluded ids are removed here.
+    df = df[~df["activity_id"].astype("int64").isin(excluded_ids())]
 
     n, n_exp = len(df), exp["row_count"]
     hint = "" if n == n_exp else f" ({'trop' if n > n_exp else 'pas assez'} de lignes, revois le filtre de type et la règle des 1 km)"
@@ -112,6 +131,8 @@ def check_best_efforts() -> None:
     exp = pd.DataFrame(EXPECTED["best_efforts"]["records"])
     df["activity_id"] = df["activity_id"].astype("int64")
     df["target_m"] = df["target_m"].astype(float)
+    # expected.json is a frozen test on Strava efforts, so Garmin only runs are left out.
+    df = df[~df["activity_id"].isin(garmin_only_ids())]
 
     dup = df.duplicated(["activity_id", "target_m"]).sum()
     report(dup == 0, "une seule ligne par (activity_id, target_m)" + ("" if dup == 0 else f" ({dup} doublons)"))
@@ -139,16 +160,87 @@ def check_personal_records() -> None:
         return
     if not require_columns(df, ["target_m", "time_s"]):
         return
-    exp = {r["target_m"]: r["time_s"] for r in EXPECTED["personal_records"]}
     got = dict(zip(df["target_m"].astype(float), df["time_s"].astype(float)))
-    for target, time_s in exp.items():
-        ok = target in got and abs(got[target] - time_s) <= 1
-        report(ok, f"record {target / 1000:g} km")
+    efforts = read_export("best_efforts.csv")
+    if efforts is None:
+        print(f"  {SKIP} best_efforts.csv absent, records non vérifiables")
+        return
+    efforts["target_m"] = efforts["target_m"].astype(float)
+    # A record is the minimum of the best efforts for its distance.
+    best_all = efforts.groupby("target_m")["time_s"].min()
+    # expected.json stays a frozen test on the Strava efforts only.
+    strava = efforts[~efforts["activity_id"].astype("int64").isin(garmin_only_ids())]
+    best_strava = strava.groupby("target_m")["time_s"].min()
+    for r in EXPECTED["personal_records"]:
+        target = r["target_m"]
+        ok = target in got and target in best_all and abs(got[target] - best_all[target]) <= 1
+        report(ok, f"record {target / 1000:g} km = meilleur effort de la distance")
+        ok = target in best_strava and abs(best_strava[target] - r["time_s"]) <= 1
+        report(ok, f"record {target / 1000:g} km sur les efforts Strava")
+
+
+# Expected values for the Strava and Garmin merge, measured on 2026-11-22.
+STRAVA_RUNS = 127
+GARMIN_ONLY_RUNS = 7
+MERGED_KM = 1196.25
+PAIRS = 41
+
+
+def check_merge() -> None:
+    print("\nFusion Strava et Garmin : data/strava.duckdb")
+    if not DB_PATH.exists():
+        print(f"  {SKIP} base absente, lance make build puis sql/02")
+        return
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        def one(sql: str):
+            return con.execute(sql).fetchone()
+
+        n_pairs, n_strava, n_garmin = one(
+            "SELECT count(*), count(DISTINCT activity_id), count(DISTINCT garmin_activity_id) "
+            "FROM runs_clean WHERE source = 'strava' AND garmin_activity_id IS NOT NULL"
+        )
+        report(n_pairs == n_strava == n_garmin == PAIRS, f"{PAIRS} paires Strava et Garmin, une pour une")
+
+        n, km = one("SELECT count(*), sum(distance_km) FROM runs_clean")
+        report(n == STRAVA_RUNS + GARMIN_ONLY_RUNS, f"{STRAVA_RUNS} + {GARMIN_ONLY_RUNS} courses dans runs_clean")
+        report(abs(km - MERGED_KM) <= 0.005, f"distance totale {MERGED_KM} km")
+        report(one("SELECT count(*) = count(DISTINCT activity_id) FROM runs_clean")[0], "activity_id unique")
+
+        close = one(
+            "SELECT count(*) FROM (SELECT epoch(CAST(start_time AS TIMESTAMP)) - "
+            "lag(epoch(CAST(start_time AS TIMESTAMP))) OVER (ORDER BY start_time) AS gap FROM runs_clean) "
+            "WHERE gap <= 60"
+        )[0]
+        report(close == 0, "aucune course en double (deux départs à 60 s ou moins)")
+
+        no_gear = one("SELECT count(*) FROM runs_clean WHERE source = 'garmin' AND gear IS NULL")[0]
+        report(no_gear == 0, "matériel renseigné pour toutes les courses Garmin")
+
+        no_track = {
+            r[0]
+            for r in con.execute(
+                "SELECT activity_id FROM runs_clean "
+                "WHERE activity_id NOT IN (SELECT activity_id FROM track_points)"
+            ).fetchall()
+        }
+        report(not no_track, "chaque course a des points GPS" + ("" if not no_track else f" (sans points : {sorted(no_track)})"))
+
+        kept = {r[0] for r in con.execute("SELECT activity_id FROM runs_clean").fetchall()} & excluded_ids()
+        report(not kept, "aucune activité exclue dans runs_clean" + ("" if not kept else f" ({sorted(kept)})"))
+
+        in_efforts = {r[0] for r in con.execute("SELECT DISTINCT activity_id FROM best_efforts").fetchall()} & excluded_ids()
+        report(not in_efforts, "aucune activité exclue dans best_efforts" + ("" if not in_efforts else f" ({sorted(in_efforts)})"))
+
+        device = one(
+            "SELECT count(DISTINCT activity_id) FROM track_points "
+            "WHERE source = 'strava' AND distance_source = 'device'"
+        )[0]
+        report(device == PAIRS, f"{PAIRS} courses Strava avec distance_source = 'device'")
 
 
 def main() -> int:
     print("Correction automatique des missions")
-    for check in (check_runs_clean, check_best_efforts, check_personal_records):
+    for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

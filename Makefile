@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check sql notebook
+.PHONY: setup build ingest check privacy sql notebook
 
 # Create the virtual env and install the tools
 setup:
@@ -18,6 +18,10 @@ ingest:
 # Check your mission deliverables against the expected results
 check:
 	$(PY) checks/check.py
+
+# Search the repo, its history and the exports for Strava names (report only)
+privacy:
+	$(PY) checks/privacy_audit.py
 
 # Open the DuckDB web UI on the project database
 sql:

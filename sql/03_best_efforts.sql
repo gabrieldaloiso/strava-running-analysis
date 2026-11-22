@@ -12,11 +12,7 @@
 -- Ce fichier peut être relancé en entier. Il recrée la table
 -- target_distances et la vue best_efforts, puis refait l'export.
 --
--- Résultats obtenus le 21/11/2026 :
---   310 meilleurs efforts (127 courses sur 1 km, 117 sur 5 km,
---   38 sur 10 km, 15 sur 15 km, 11 sur le semi, 2 sur 30 km).
---   Records : 1 km 213 s, 5 km 1169 s, 10 km 2489 s, 15 km 4267 s,
---   semi 6631 s, 30 km 11064 s.
+-- Current results: run make check.
 -- =====================================================================
 
 
@@ -134,9 +130,7 @@ FULL OUTER JOIN via_asof f
 
 -- ---------------------------------------------------------------------
 -- 5. Contrôle de couverture entre runs_clean et track_points.
---    17554771714 : trace de 316 m, absente de runs_clean (moins de 1 km).
---    16496860446 : course de 13,87 km sans trace GPS.
---    D'où 127 courses avec un effort de 1 km, et pas 128.
+--    Current results: run make check.
 --    Nécessite la vue runs_clean (sql/02_clean_runs.sql).
 -- ---------------------------------------------------------------------
 WITH traces AS (
@@ -181,6 +175,8 @@ WITH starts AS (
         t.target_m
     FROM track_points p
     CROSS JOIN target_distances t
+    -- Excluded activities (config/excluded_activities.csv, loaded by sql/02) give no effort.
+    WHERE p.activity_id NOT IN (SELECT activity_id FROM excluded_activities)
 ),
 efforts AS (
     SELECT
@@ -239,7 +235,7 @@ LEFT JOIN sources s
 
 -- ---------------------------------------------------------------------
 -- 7. Contrôle de la vue : un record par distance.
---    Attendu : 310 lignes, temps 213 / 1169 / 2489 / 4267 / 6631 / 11064.
+--    Current results: run make check.
 -- ---------------------------------------------------------------------
 SELECT
     *,
@@ -252,10 +248,7 @@ ORDER BY target_m;
 -- ---------------------------------------------------------------------
 -- 8. Records longs selon la source de la distance.
 --    Les traces haversine ont une distance recalculée un peu surestimée.
---    Le record du semi (6631 s) et celui du 30 km (11064 s) viennent
---    de la sortie du 30/11/2025 (haversine). Strava ne lui donne que
---    29,25 km, donc son 30 km n'en est pas vraiment un.
---    Sans haversine : semi 6691 s (15/05/2026), 30 km 11846 s (janvier 2026).
+--    Current results: run make check.
 --    À prendre en compte pour la prévision marathon (mission 6).
 -- ---------------------------------------------------------------------
 SELECT

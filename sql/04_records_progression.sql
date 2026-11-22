@@ -14,9 +14,7 @@
 -- En cas d'égalité, la course la plus ancienne passe devant.
 -- QUALIFY garde le numéro 1 de chaque distance.
 -- start_time vient de runs_clean. C'est du texte au format ISO.
--- Attention : les records du semi et du 30 km viennent de la sortie du 30/11/2025
--- (16611507563). Sa distance est recalculée en haversine et surestimée d'environ 3 %.
--- Records sans haversine : semi 6691 s le 15/05/2026, 30 km 11846 s en janvier 2026.
+-- Current results: run make check.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW personal_records AS
 SELECT
@@ -98,9 +96,10 @@ GROUP BY b.target_m, month;
 
 -- ---------------------------------------------------------------------
 -- Livrables
--- personal_records.csv est contrôlé par make check. 6 lignes.
--- monthly_best.csv servira en mission 6. 56 lignes.
--- pr_progression.csv servira pour la courbe en escalier du dashboard. 33 lignes.
+-- personal_records.csv est contrôlé par make check.
+-- monthly_best.csv servira en mission 6.
+-- pr_progression.csv servira pour la courbe en escalier du dashboard.
+-- Current results: run make check.
 -- ---------------------------------------------------------------------
 COPY (
     SELECT target_m, time_s, start_time
@@ -123,11 +122,8 @@ COPY (
 
 -- ---------------------------------------------------------------------
 -- Contrôles
--- Une ligne par distance. Valeurs attendues :
--- nb_pr = 8, 12, 7, 3, 2, 1 (total 33)
--- nb_months = 14, 13, 12, 8, 7, 2 (total 56)
--- nb_efforts = 127, 117, 38, 15, 11, 2 (total 310)
--- record_s = 213, 1169, 2489, 4267, 6631, 11064
+-- Une ligne par distance.
+-- Current results: run make check.
 -- last_pr_s et best_month_s doivent être égaux à record_s.
 -- ---------------------------------------------------------------------
 WITH progression AS (
