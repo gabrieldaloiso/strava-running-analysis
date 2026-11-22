@@ -63,7 +63,13 @@ make setup     # virtual env and dependencies
 make build     # reads the GPS files and builds data/strava.duckdb
 make sql       # opens the DuckDB web UI
 make check     # validates the deliverables in data/exports/
+make refresh   # whole pipeline: Garmin ingest, build, SQL, notebook, check, publish
+make publish   # copies the exports to PUBLISH_DIR for Power BI
+make schedule-install    # daily launchd agent (macOS), once a day
+make schedule-uninstall  # removes the agent
 ```
+
+`make publish` reads `PUBLISH_DIR` from a local `.env` file. Copy `.env.example` to `.env` and set your folder.
 
 Windows commands without `make` are in [docs/ROADMAP.md](docs/ROADMAP.md).
 

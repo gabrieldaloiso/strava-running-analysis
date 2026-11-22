@@ -1,6 +1,9 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check privacy sql notebook refresh
+.PHONY: setup build ingest check privacy sql notebook refresh publish schedule-install schedule-uninstall
+
+AGENT := local.strava-running-analysis.refresh
+AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT).plist
 
 # Create the virtual env and install the tools
 setup:
@@ -30,6 +33,22 @@ sql:
 notebook:
 	.venv/bin/jupyter lab notebooks/
 
-# Run the whole pipeline: ingest, build, SQL views, notebook, checks
+# Run the whole pipeline: ingest, build, SQL views, notebook, checks, publish
 refresh:
 	$(PY) src/refresh.py
+
+# Copy the exports to PUBLISH_DIR (set in .env) for Power BI
+publish:
+	$(PY) src/publish.py
+
+# Install the daily launchd agent (06:00 or the first wake or login after, once a day)
+schedule-install:
+	mkdir -p logs $(HOME)/Library/LaunchAgents
+	sed 's|__REPO__|$(CURDIR)|g' config/launchd/refresh.plist.template > $(AGENT_PLIST)
+	-launchctl bootout gui/$$(id -u)/$(AGENT) 2>/dev/null
+	launchctl bootstrap gui/$$(id -u) $(AGENT_PLIST)
+
+# Remove the daily launchd agent
+schedule-uninstall:
+	-launchctl bootout gui/$$(id -u)/$(AGENT) 2>/dev/null
+	rm -f $(AGENT_PLIST)
