@@ -21,6 +21,7 @@ FILES = [
     "monthly_best.csv",
     "pr_progression.csv",
     "marathon_scenarios.csv",
+    "progression_forecasts.csv",
 ]
 
 

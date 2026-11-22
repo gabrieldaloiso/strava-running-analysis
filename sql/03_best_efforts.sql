@@ -266,8 +266,9 @@ ORDER BY target_m, distance_source;
 -- ---------------------------------------------------------------------
 -- 9. Export du livrable, puis make check dans le Terminal.
 -- ---------------------------------------------------------------------
+-- distance_source is exported last. The notebook uses it to drop haversine efforts.
 COPY (
-    SELECT activity_id, target_m, time_s
+    SELECT activity_id, target_m, time_s, distance_source
     FROM best_efforts
     ORDER BY activity_id, target_m
 ) TO 'data/exports/best_efforts.csv' (HEADER);

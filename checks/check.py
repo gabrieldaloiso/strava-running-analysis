@@ -266,10 +266,32 @@ def check_marathon_scenarios() -> None:
     report(times.between(9000, 21600).all(), "chaque temps marathon entre 2:30:00 et 6:00:00")
 
 
+def check_progression_forecasts() -> None:
+    print("\nMission 6 : data/exports/progression_forecasts.csv (notebook)")
+    df = read_export("progression_forecasts.csv")
+    if df is None:
+        report(False, "data/exports/progression_forecasts.csv absent (lance le notebook 02_modeling)")
+        return
+    runs_csv = EXPORTS / "runs_clean.csv"
+    fresh = runs_csv.exists() and (EXPORTS / "progression_forecasts.csv").stat().st_mtime > runs_csv.stat().st_mtime
+    report(fresh, "progression_forecasts.csv plus récent que runs_clean.csv (sinon relance le notebook)")
+    if not require_columns(df, ["distance_m", "month", "kind", "time_s", "low_s", "high_s", "validated"]):
+        return
+    report({5000.0, 10000.0, 21097.5} <= set(df["distance_m"].astype(float)), "les 3 distances présentes (5 km, 10 km, semi)")
+    validated = df["validated"].astype(str).str.lower() == "true"
+    forecast = df[df["kind"] == "forecast"]
+    ok_forecast = forecast[validated[forecast.index]]
+    never_up = all(g.sort_values("month")["time_s"].is_monotonic_decreasing for _, g in ok_forecast.groupby("distance_m"))
+    report(never_up, "projections jamais en hausse d'un mois à l'autre")
+    inside = ((forecast["low_s"] <= forecast["time_s"]) & (forecast["time_s"] <= forecast["high_s"])).all()
+    report(bool(inside), "low_s <= time_s <= high_s sur chaque projection")
+    report(not (~validated[forecast.index]).any(), "aucune projection pour une distance non validée")
+
+
 def main() -> int:
     print("Correction automatique des missions")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
-                  check_marathon_scenarios):
+                  check_marathon_scenarios, check_progression_forecasts):
         try:
             check()
         except Exception as exc:  # noqa: BLE001
