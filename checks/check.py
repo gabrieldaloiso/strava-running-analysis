@@ -214,14 +214,17 @@ def check_merge() -> None:
         report(abs(strava_km - STRAVA_KM) <= 0.005, f"distance Strava {STRAVA_KM} km")
 
         # Garmin only runs = Garmin activities that are not paired with a Strava run.
-        n_activities = one(f"SELECT count(*) FROM read_parquet('{GARMIN_ACTIVITIES}')")[0]
-        n_pairs_table = one("SELECT count(*) FROM garmin_pairs")[0]
-        expected_garmin = n_activities - n_pairs_table
+        # Same filter as garmin_only in sql/02: 1 km or more. ingest.py already keeps running types only.
+        n_activities, n_paired = one(
+            f"SELECT count(*), count(*) FILTER (WHERE activityId IN (SELECT garmin_activity_id FROM garmin_pairs)) "
+            f"FROM read_parquet('{GARMIN_ACTIVITIES}') WHERE distance >= 1000"
+        )
+        expected_garmin = n_activities - n_paired
         n_garmin_runs, garmin_km = one(
             "SELECT count(*), coalesce(sum(distance_km), 0) FROM runs_clean WHERE source = 'garmin'"
         )
         report(n_garmin_runs == expected_garmin,
-               f"{expected_garmin} courses Garmin seules ({n_activities} activités Garmin - {n_pairs_table} paires)"
+               f"{expected_garmin} courses Garmin seules ({n_activities} activités Garmin de 1 km ou plus - {n_paired} paires)"
                + ("" if n_garmin_runs == expected_garmin else f", trouvé {n_garmin_runs}"))
 
         total_km = one("SELECT sum(distance_km) FROM runs_clean")[0]
