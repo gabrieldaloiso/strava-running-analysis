@@ -20,6 +20,7 @@ FILES = [
     "personal_records.csv",
     "monthly_best.csv",
     "pr_progression.csv",
+    "pr_progression_reliable.csv",
     "marathon_scenarios.csv",
     "progression_forecasts.csv",
 ]

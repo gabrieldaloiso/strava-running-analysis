@@ -74,6 +74,44 @@ WHERE previous_record_s IS NULL
 
 
 -- ---------------------------------------------------------------------
+-- 5b bis. Vue pr_progression_reliable
+-- Same logic and columns as pr_progression, used by the dashboard.
+-- Haversine efforts are removed before the window, so they never count as a record.
+-- previous_record_s and gain_s refer to the previous reliable record.
+-- pr_progression stays unchanged because the Mission 5 checks depend on it.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE VIEW pr_progression_reliable AS
+WITH efforts AS (
+    SELECT
+        b.target_m,
+        b.activity_id,
+        r.start_time,
+        b.time_s,
+        b.distance_source,
+        min(b.time_s) OVER (
+            PARTITION BY b.target_m
+            ORDER BY r.start_time
+            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+        ) AS previous_record_s
+    FROM best_efforts AS b
+    JOIN runs_clean AS r
+        ON r.activity_id = b.activity_id
+    WHERE b.distance_source <> 'haversine'
+)
+SELECT
+    target_m,
+    start_time,
+    activity_id,
+    time_s,
+    previous_record_s,
+    previous_record_s - time_s AS gain_s,
+    distance_source
+FROM efforts
+WHERE previous_record_s IS NULL
+   OR time_s < previous_record_s;
+
+
+-- ---------------------------------------------------------------------
 -- 5c. Vue monthly_best
 -- Meilleur temps par distance et par mois. Série utilisée pour les prévisions (mission 6).
 -- start_time est converti en TIMESTAMP puis ramené au premier jour du mois.
@@ -118,6 +156,13 @@ COPY (
     FROM pr_progression
     ORDER BY target_m, start_time
 ) TO 'data/exports/pr_progression.csv' (HEADER);
+
+-- Reliable progression for the dashboard step chart. No haversine effort.
+COPY (
+    SELECT *
+    FROM pr_progression_reliable
+    ORDER BY target_m, start_time
+) TO 'data/exports/pr_progression_reliable.csv' (HEADER);
 
 
 -- ---------------------------------------------------------------------

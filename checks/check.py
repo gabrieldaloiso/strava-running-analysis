@@ -293,10 +293,39 @@ def check_progression_forecasts() -> None:
     report(not (~validated[forecast.index]).any(), "aucune projection pour une distance non validée")
 
 
+# Target distances of sql/03, in meters.
+DISTANCES = [1000.0, 5000.0, 10000.0, 15000.0, 21097.5, 30000.0]
+
+
+def check_pr_progression_reliable() -> None:
+    print("\nDashboard : data/exports/pr_progression_reliable.csv (SQL)")
+    df = read_export("pr_progression_reliable.csv")
+    efforts = read_export("best_efforts.csv")
+    if df is None or efforts is None:
+        report(False, "pr_progression_reliable.csv ou best_efforts.csv absent (lance sql/04)")
+        return
+    if not require_columns(df, ["target_m", "start_time", "time_s", "distance_source"]):
+        return
+    df["target_m"] = df["target_m"].astype(float)
+    report(not (df["distance_source"] == "haversine").any(), "aucun effort haversine")
+    efforts["target_m"] = efforts["target_m"].astype(float)
+    best = efforts[efforts["distance_source"] != "haversine"].groupby("target_m")["time_s"].min()
+    decreasing = True
+    last_is_best = True
+    for target, g in df.groupby("target_m"):
+        times = g.sort_values("start_time")["time_s"]
+        decreasing &= bool((times.diff().dropna() < 0).all())
+        last_is_best &= target in best and times.iloc[-1] == best[target]
+    report(decreasing, "time_s strictement décroissant dans le temps pour chaque distance")
+    report(last_is_best, "dernier record = meilleur effort fiable de best_efforts pour chaque distance")
+    missing = [d for d in DISTANCES if d not in set(df["target_m"])]
+    report(not missing, "au moins une ligne par distance" + ("" if not missing else f" (manquantes : {missing})"))
+
+
 def main() -> int:
     print("Correction automatique des missions")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
-                  check_marathon_scenarios, check_progression_forecasts):
+                  check_pr_progression_reliable, check_marathon_scenarios, check_progression_forecasts):
         try:
             check()
         except Exception as exc:  # noqa: BLE001
