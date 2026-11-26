@@ -21,13 +21,20 @@ DB_PATH = ROOT / "data" / "strava.duckdb"
 EXCLUDED = ROOT / "config" / "excluded_activities.csv"
 EXPECTED = json.loads((ROOT / "checks" / "expected.json").read_text())
 
-OK, KO, SKIP = "✅", "❌", "⏸️ "
+OK, KO, SKIP, WARN = "✅", "❌", "⏸️ ", "⚠️ "
 results: list[bool] = []
+warnings: list[str] = []
 
 
 def report(passed: bool, message: str) -> None:
     results.append(passed)
     print(f"  {OK if passed else KO} {message}")
+
+
+def warn(message: str) -> None:
+    """Print a warning. It is not counted in the score and never fails make check."""
+    warnings.append(message)
+    print(f"  {WARN} {message}")
 
 
 def read_export(name: str) -> pd.DataFrame | None:
@@ -179,11 +186,12 @@ def check_personal_records() -> None:
         report(ok, f"record {target / 1000:g} km sur les efforts Strava")
 
 
-# Expected values for the Strava and Garmin merge, measured on 2026-11-22.
+# The Strava history is frozen, so its values never change.
 STRAVA_RUNS = 127
-GARMIN_ONLY_RUNS = 7
-MERGED_KM = 1196.25
+STRAVA_KM = 1117.75
 PAIRS = 41
+GARMIN_ACTIVITIES = ROOT / "data" / "staging" / "garmin_activities.parquet"
+NO_GEAR = "Non renseigné"
 
 
 def check_merge() -> None:
@@ -201,9 +209,24 @@ def check_merge() -> None:
         )
         report(n_pairs == n_strava == n_garmin == PAIRS, f"{PAIRS} paires Strava et Garmin, une pour une")
 
-        n, km = one("SELECT count(*), sum(distance_km) FROM runs_clean")
-        report(n == STRAVA_RUNS + GARMIN_ONLY_RUNS, f"{STRAVA_RUNS} + {GARMIN_ONLY_RUNS} courses dans runs_clean")
-        report(abs(km - MERGED_KM) <= 0.005, f"distance totale {MERGED_KM} km")
+        n_strava_runs, strava_km = one("SELECT count(*), sum(distance_km) FROM runs_clean WHERE source = 'strava'")
+        report(n_strava_runs == STRAVA_RUNS, f"{STRAVA_RUNS} courses Strava dans runs_clean")
+        report(abs(strava_km - STRAVA_KM) <= 0.005, f"distance Strava {STRAVA_KM} km")
+
+        # Garmin only runs = Garmin activities that are not paired with a Strava run.
+        n_activities = one(f"SELECT count(*) FROM read_parquet('{GARMIN_ACTIVITIES}')")[0]
+        n_pairs_table = one("SELECT count(*) FROM garmin_pairs")[0]
+        expected_garmin = n_activities - n_pairs_table
+        n_garmin_runs, garmin_km = one(
+            "SELECT count(*), coalesce(sum(distance_km), 0) FROM runs_clean WHERE source = 'garmin'"
+        )
+        report(n_garmin_runs == expected_garmin,
+               f"{expected_garmin} courses Garmin seules ({n_activities} activités Garmin - {n_pairs_table} paires)"
+               + ("" if n_garmin_runs == expected_garmin else f", trouvé {n_garmin_runs}"))
+
+        total_km = one("SELECT sum(distance_km) FROM runs_clean")[0]
+        report(abs(total_km - (strava_km + garmin_km)) <= 0.01,
+               f"distance totale {total_km:.2f} km = Strava {strava_km:.2f} + Garmin seules {garmin_km:.2f}")
         report(one("SELECT count(*) = count(DISTINCT activity_id) FROM runs_clean")[0], "activity_id unique")
 
         close = one(
@@ -213,8 +236,14 @@ def check_merge() -> None:
         )[0]
         report(close == 0, "aucune course en double (deux départs à 60 s ou moins)")
 
-        no_gear = one("SELECT count(*) FROM runs_clean WHERE source = 'garmin' AND gear IS NULL")[0]
-        report(no_gear == 0, "matériel renseigné pour toutes les courses Garmin")
+        # Missing gear is a warning only. It must not stop the nightly refresh.
+        no_gear = con.execute(
+            "SELECT activity_id, start_time FROM runs_clean "
+            "WHERE source = 'garmin' AND gear = ? ORDER BY start_time", [NO_GEAR]
+        ).fetchall()
+        for activity_id, start_time in no_gear:
+            warn(f"matériel '{NO_GEAR}' pour la course Garmin {activity_id} du {start_time[:10]} "
+                 "(ajoute une ligne dans config/gear_overrides.csv)")
 
         no_track = {
             r[0]
@@ -335,6 +364,7 @@ def main() -> int:
         print("\nAucun livrable trouvé dans data/exports/. Commence par la mission 2.")
         return 0
     print(f"\nScore : {sum(results)}/{len(results)} contrôles réussis")
+    print(f"Avertissements : {len(warnings)}")
     return 0 if all(results) else 1
 
 

@@ -134,7 +134,8 @@ WITH garmin_only AS (
         CAST(g.averageHR AS DOUBLE)                    AS avg_hr,
         CAST(g.maxHR AS DOUBLE)                        AS max_hr,
         round(CAST(g.averageRunningCadenceInStepsPerMinute AS DOUBLE), 1) AS avg_cadence_spm,
-        o.gear
+        -- A Garmin only run without an override is flagged, not dropped. make check warns about it.
+        coalesce(o.gear, 'Non renseigné')              AS gear
     FROM raw_garmin_activities AS g
     LEFT JOIN gear_overrides AS o
       ON o.garmin_activity_id = g.activityId
