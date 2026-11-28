@@ -296,6 +296,10 @@ def check_marathon_scenarios() -> None:
     report(times.is_monotonic_increasing and times.is_unique, "temps strictement croissants, l'optimiste est le plus rapide")
     # 2:30:00 to 6:00:00
     report(times.between(9000, 21600).all(), "chaque temps marathon entre 2:30:00 et 6:00:00")
+    # Short labels for the dashboard
+    if require_columns(df, ["hypothese_courte"]):
+        lengths = df["hypothese_courte"].fillna("").str.len()
+        report(lengths.between(1, 50).all(), f"hypothese_courte de 50 caractères ou moins (max {lengths.max()})")
 
 
 def check_progression_forecasts() -> None:
