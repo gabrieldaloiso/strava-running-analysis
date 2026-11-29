@@ -30,7 +30,7 @@ SELECT * FROM (VALUES
 
 -- ---------------------------------------------------------------------
 -- 1b. Excluded activities
--- Known data fixes, versioned in config/. See CLAUDE.md.
+-- Known data fixes, versioned in config/excluded_activities.csv.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TABLE excluded_activities AS
 SELECT *
@@ -116,7 +116,7 @@ FROM read_csv('config/gear_overrides.csv', header = true,
 -- ---------------------------------------------------------------------
 -- 2c. Vue runs_clean
 -- Strava rows are kept as they are, also for the 41 pairs.
--- Garmin only runs follow the mapping in CLAUDE.md.
+-- Garmin only runs map the Garmin activity fields to the same columns.
 -- Their name is the same neutral label as the Strava rows, because Garmin names contain the town.
 -- The 13 contract columns come first, then source and garmin_activity_id.
 -- ---------------------------------------------------------------------
