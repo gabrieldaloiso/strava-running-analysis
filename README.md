@@ -73,7 +73,7 @@ Données au 28/11/2026.
 
 ## Qualité des données
 
-- `make check` : 59 contrôles sur les exports (schéma, volumes, appariement, cohérence des records et des prévisions). Exécution du 29/11/2026 : 59/59 réussis, 1 avertissement.
+- `make check` : contrôles automatiques sur les exports (schéma, volumes, appariement, cohérence des records et des prévisions), exécutés à chaque mise à jour.
 - `make privacy` : recherche des noms d'activités Strava dans les fichiers suivis, tout l'historique Git et les exports.
 - SQL idempotent : chaque script recrée ses vues et ses exports, une relance donne le même résultat.
 - Avertissement non bloquant quand une sortie Garmin n'a pas de chaussures renseignées dans `config/gear_overrides.csv`.
@@ -95,7 +95,7 @@ make schedule-install      # agent launchd quotidien (macOS)
 - Les anciennes traces sans distance de la montre (haversine) sont exclues, ce qui réduit l'historique fiable.
 - Les prévisions 10 km et semi ne sont pas validées, donc pas publiées.
 - L'effet du volume d'entraînement ne vient que des coefficients publiés de Vickers et Vertosick, il n'est pas mesuré sur mes données.
-- L'analyse Excel de l'entraînement (mission 3) n'a pas été recalculée avec les données Garmin.
+- L'analyse Excel de l'entraînement n'a pas été recalculée avec les données Garmin.
 
 ## Structure
 
