@@ -1,8 +1,7 @@
 -- =====================================================================
--- MISSION 4 : meilleurs efforts sur 1 / 5 / 10 / 15 / 21,0975 / 30 km
--- Outil : DuckDB.
+-- Meilleurs efforts sur 1 / 5 / 10 / 15 / 21,0975 / 30 km
 -- =====================================================================
--- Définition (validée par make check, 15/15) :
+-- Définition :
 --   Pour chaque point de départ A d'une course, on cherche le PREMIER
 --   point B de la même course tel que B.distance_m >= A.distance_m + D.
 --   Le temps de l'effort vaut B.elapsed_s - A.elapsed_s.
@@ -11,8 +10,7 @@
 -- Prérequis : la table track_points (créée par make build).
 -- Ce fichier peut être relancé en entier. Il recrée la table
 -- target_distances et la vue best_efforts, puis refait l'export.
---
--- Current results: run make check.
+-- Contrôles : checks/check.py (make check).
 -- =====================================================================
 
 
@@ -25,112 +23,7 @@ FROM (VALUES (1000.0), (5000.0), (10000.0), (15000.0), (21097.5), (30000.0)) AS 
 
 
 -- ---------------------------------------------------------------------
--- 2. Course test : 20449947050 (04/10/2026, 5059 m, 1195 points,
---    un point par seconde sans trou, source device).
---    Meilleur 1 km par self join.
---    Résultat : 213 s (départ au point 143 à 585,6 m,
---    arrivée au point 356 à 1586,1 m, le point 355 est à 1581,6 m).
--- ---------------------------------------------------------------------
-WITH paires AS (
-    SELECT
-        a.point_idx        AS idx_a,
-        a.elapsed_s        AS t_a,
-        a.distance_m       AS d_a,
-        min(b.elapsed_s)   AS t_b
-    FROM track_points a
-    JOIN track_points b
-      ON b.activity_id = a.activity_id
-     AND b.distance_m >= a.distance_m + 1000
-    WHERE a.activity_id = 20449947050
-    GROUP BY a.point_idx, a.elapsed_s, a.distance_m
-)
-SELECT
-    idx_a,
-    t_a,
-    round(d_a, 1)   AS d_a,
-    t_b,
-    t_b - t_a       AS time_s
-FROM paires
-ORDER BY time_s
-LIMIT 5;
-
--- Le self join fabrique 460 723 lignes intermédiaires
--- pour une seule course de 1195 points et une seule distance.
-SELECT count(*) AS nb_lignes_intermediaires
-FROM track_points a
-JOIN track_points b
-  ON b.activity_id = a.activity_id
- AND b.distance_m >= a.distance_m + 1000
-WHERE a.activity_id = 20449947050;
-
-
--- ---------------------------------------------------------------------
--- 3. Même calcul avec un ASOF JOIN.
---    Pour chaque point A, DuckDB ne garde qu'un seul point B :
---    celui qui a la plus petite distance au-dessus de la cible.
---    Résultat : 213 s, avec 949 lignes au lieu de 460 723.
--- ---------------------------------------------------------------------
-SELECT
-    a.point_idx                  AS idx_a,
-    a.elapsed_s                  AS t_a,
-    round(a.distance_m, 1)       AS d_a,
-    b.elapsed_s                  AS t_b,
-    round(b.distance_m, 1)       AS d_b,
-    b.elapsed_s - a.elapsed_s    AS time_s
-FROM track_points a
-ASOF JOIN track_points b
-  ON a.activity_id = b.activity_id
- AND b.distance_m >= a.distance_m + 1000
-WHERE a.activity_id = 20449947050
-ORDER BY time_s
-LIMIT 5;
-
-SELECT count(*) AS nb_lignes_asof
-FROM track_points a
-ASOF JOIN track_points b
-  ON a.activity_id = b.activity_id
- AND b.distance_m >= a.distance_m + 1000
-WHERE a.activity_id = 20449947050;
-
-
--- ---------------------------------------------------------------------
--- 4. Comparaison des deux méthodes départ par départ.
---    Résultat : 949 départs, 0 écart, 213 s des deux côtés.
--- ---------------------------------------------------------------------
-WITH via_self AS (
-    SELECT
-        a.point_idx                      AS idx_a,
-        min(b.elapsed_s) - a.elapsed_s   AS time_s
-    FROM track_points a
-    JOIN track_points b
-      ON b.activity_id = a.activity_id
-     AND b.distance_m >= a.distance_m + 1000
-    WHERE a.activity_id = 20449947050
-    GROUP BY a.point_idx, a.elapsed_s
-),
-via_asof AS (
-    SELECT
-        a.point_idx                  AS idx_a,
-        b.elapsed_s - a.elapsed_s    AS time_s
-    FROM track_points a
-    ASOF JOIN track_points b
-      ON a.activity_id = b.activity_id
-     AND b.distance_m >= a.distance_m + 1000
-    WHERE a.activity_id = 20449947050
-)
-SELECT
-    count(*)                                                    AS nb_departs,
-    count(*) FILTER (WHERE s.time_s IS DISTINCT FROM f.time_s)  AS nb_ecarts,
-    min(s.time_s)                                               AS best_self,
-    min(f.time_s)                                               AS best_asof
-FROM via_self s
-FULL OUTER JOIN via_asof f
-  ON s.idx_a = f.idx_a;
-
-
--- ---------------------------------------------------------------------
--- 5. Contrôle de couverture entre runs_clean et track_points.
---    Current results: run make check.
+-- 2. Contrôle de couverture entre runs_clean et track_points.
 --    Nécessite la vue runs_clean (sql/02_clean_runs.sql).
 -- ---------------------------------------------------------------------
 WITH traces AS (
@@ -156,7 +49,10 @@ WHERE r.activity_id IS NULL
 
 
 -- ---------------------------------------------------------------------
--- 6. Vue best_efforts : toutes les courses et toutes les distances.
+-- 3. Vue best_efforts : toutes les courses et toutes les distances.
+--    L'ASOF JOIN donne le même résultat qu'un self join, testé sur la
+--    course 20449947050 : 949 départs, 0 écart, 213 s sur 1 km.
+--    Il garde 949 lignes intermédiaires au lieu de 460 723.
 --    starts  : chaque point est recopié une fois par distance cible.
 --    efforts : ASOF JOIN, un seul point B par départ et par distance.
 --    best    : QUALIFY garde la ligne du meilleur effort.
@@ -234,8 +130,7 @@ LEFT JOIN sources s
 
 
 -- ---------------------------------------------------------------------
--- 7. Contrôle de la vue : un record par distance.
---    Current results: run make check.
+-- 4. Contrôle de la vue : un record par distance.
 -- ---------------------------------------------------------------------
 SELECT
     *,
@@ -246,10 +141,9 @@ ORDER BY target_m;
 
 
 -- ---------------------------------------------------------------------
--- 8. Records longs selon la source de la distance.
+-- 5. Records longs selon la source de la distance.
 --    Les traces haversine ont une distance recalculée un peu surestimée.
---    Current results: run make check.
---    À prendre en compte pour la prévision marathon (mission 6).
+--    Les modèles du notebook excluent donc ces efforts.
 -- ---------------------------------------------------------------------
 SELECT
     target_m,
@@ -264,7 +158,7 @@ ORDER BY target_m, distance_source;
 
 
 -- ---------------------------------------------------------------------
--- 9. Export du livrable, puis make check dans le Terminal.
+-- 6. Export de best_efforts.csv
 -- ---------------------------------------------------------------------
 -- distance_source is exported last. The notebook uses it to drop haversine efforts.
 COPY (

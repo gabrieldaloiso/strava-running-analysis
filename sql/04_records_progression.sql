@@ -1,20 +1,18 @@
 -- =====================================================================
--- MISSION 5 : records personnels et leur progression
--- Outil : DuckDB. Concepts : fonctions de fenêtre cumulatives.
--- Entrée : la vue best_efforts (mission 4) jointe à runs_clean pour la date.
+-- Records personnels et leur progression
+-- Entrée : la vue best_efforts (sql/03) jointe à runs_clean pour la date.
 -- Prérequis : lancer sql/02_clean_runs.sql puis sql/03_best_efforts.sql.
 -- Le fichier peut être relancé en entier sans erreur.
 -- =====================================================================
 
 
 -- ---------------------------------------------------------------------
--- 5a. Vue personal_records
+-- 1. Vue personal_records
 -- Pour chaque distance cible, le meilleur temps de tout l'historique.
 -- row_number() numérote les efforts de chaque distance du plus rapide au plus lent.
 -- En cas d'égalité, la course la plus ancienne passe devant.
 -- QUALIFY garde le numéro 1 de chaque distance.
 -- start_time vient de runs_clean. C'est du texte au format ISO.
--- Current results: run make check.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW personal_records AS
 SELECT
@@ -34,7 +32,7 @@ QUALIFY row_number() OVER (
 
 
 -- ---------------------------------------------------------------------
--- 5b. Vue pr_progression
+-- 2. Vue pr_progression
 -- Pour chaque distance cible, les courses où le record a été battu, dans l'ordre.
 -- Le min en fenêtre regarde toutes les courses précédentes de la même distance.
 -- Le cadre va de la première course (UNBOUNDED PRECEDING) à la course d'avant (1 PRECEDING).
@@ -74,11 +72,11 @@ WHERE previous_record_s IS NULL
 
 
 -- ---------------------------------------------------------------------
--- 5b bis. Vue pr_progression_reliable
+-- 3. Vue pr_progression_reliable
 -- Same logic and columns as pr_progression, used by the dashboard.
 -- Haversine efforts are removed before the window, so they never count as a record.
 -- previous_record_s and gain_s refer to the previous reliable record.
--- pr_progression stays unchanged because the Mission 5 checks depend on it.
+-- pr_progression keeps every effort and is still exported and published.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW pr_progression_reliable AS
 WITH efforts AS (
@@ -112,8 +110,8 @@ WHERE previous_record_s IS NULL
 
 
 -- ---------------------------------------------------------------------
--- 5c. Vue monthly_best
--- Meilleur temps par distance et par mois. Série utilisée pour les prévisions (mission 6).
+-- 4. Vue monthly_best
+-- Meilleur temps par distance et par mois. Lu par le notebook de modélisation.
 -- start_time est converti en TIMESTAMP puis ramené au premier jour du mois.
 -- arg_min donne l'activité et la source de distance du meilleur temps du mois.
 -- nb_efforts indique sur combien de courses le meilleur temps du mois est calculé.
@@ -133,11 +131,10 @@ GROUP BY b.target_m, month;
 
 
 -- ---------------------------------------------------------------------
--- Livrables
+-- Exports
 -- personal_records.csv est contrôlé par make check.
--- monthly_best.csv servira en mission 6.
--- pr_progression.csv servira pour la courbe en escalier du dashboard.
--- Current results: run make check.
+-- monthly_best.csv est lu par le notebook de modélisation.
+-- pr_progression.csv et pr_progression_reliable.csv alimentent la courbe en escalier de Power BI.
 -- ---------------------------------------------------------------------
 COPY (
     SELECT target_m, time_s, start_time
@@ -168,7 +165,6 @@ COPY (
 -- ---------------------------------------------------------------------
 -- Contrôles
 -- Une ligne par distance.
--- Current results: run make check.
 -- last_pr_s et best_month_s doivent être égaux à record_s.
 -- ---------------------------------------------------------------------
 WITH progression AS (

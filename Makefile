@@ -18,7 +18,7 @@ build:
 ingest:
 	$(PY) src/garmin/ingest.py
 
-# Check your mission deliverables against the expected results
+# Run the data checks on the database and the exports
 check:
 	$(PY) checks/check.py
 

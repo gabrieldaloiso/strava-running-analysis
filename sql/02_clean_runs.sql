@@ -1,6 +1,6 @@
 -- =====================================================================
--- MISSION 2 bis : le même nettoyage qu'en Power Query, mais en SQL
--- Current results: run make check.
+-- Nettoyage des activités Strava, fusion avec Garmin et export de runs_clean
+-- Contrôles : checks/check.py (make check).
 -- À lancer depuis la racine du repo.
 -- =====================================================================
 

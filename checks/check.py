@@ -1,9 +1,8 @@
-"""Check your mission deliverables against the expected results.
+"""Data checks on data/strava.duckdb and the CSV exports in data/exports/.
 
 Run it with: make check
-It reads the CSV files you exported to data/exports/ and tells you what is
-right and what is wrong, with a hint. It never prints the expected values,
-so do not open expected.json unless you are really stuck.
+expected.json holds frozen values of the Strava history. They never change,
+so any gap means a regression in the pipeline.
 """
 
 from __future__ import annotations
@@ -38,10 +37,7 @@ def warn(message: str) -> None:
 
 
 def read_export(name: str) -> pd.DataFrame | None:
-    """Read a CSV whatever the separator and the decimal mark.
-
-    Excel in French saves CSV files with ';' and decimal commas.
-    """
+    """Read a CSV whatever the separator and the decimal mark."""
     path = EXPORTS / name
     if not path.exists():
         return None
@@ -124,10 +120,10 @@ def check_runs_clean() -> None:
 
 
 def check_best_efforts() -> None:
-    print("\nMission 4 : data/exports/best_efforts.csv (SQL)")
+    print("\nMeilleurs efforts : data/exports/best_efforts.csv")
     df = read_export("best_efforts.csv")
     if df is None:
-        print(f"  {SKIP} fichier absent, mission pas encore rendue")
+        print(f"  {SKIP} fichier absent (lance make refresh)")
         return
     if not require_columns(df, ["activity_id", "target_m", "time_s"]):
         return
@@ -143,8 +139,8 @@ def check_best_efforts() -> None:
     merged = exp.merge(df, on=["activity_id", "target_m"], how="outer", suffixes=("_exp", ""), indicator=True)
     missing = (merged["_merge"] == "left_only").sum()
     extra = (merged["_merge"] == "right_only").sum()
-    report(missing == 0, "aucun effort manquant" + ("" if missing == 0 else f" ({missing} manquants, une course trop courte ne doit pas sortir, mais une course assez longue si)"))
-    report(extra == 0, "aucun effort en trop" + ("" if extra == 0 else f" ({extra} en trop, as-tu filtré sur les courses de runs_clean ?)"))
+    report(missing == 0, "aucun effort manquant" + ("" if missing == 0 else f" ({missing} manquants)"))
+    report(extra == 0, "aucun effort en trop" + ("" if extra == 0 else f" ({extra} en trop)"))
 
     both = merged[merged["_merge"] == "both"]
     close = (abs(both["time_s"] - both["time_s_exp"]) <= 1).mean() if len(both) else 0
@@ -156,10 +152,10 @@ def check_best_efforts() -> None:
 
 
 def check_personal_records() -> None:
-    print("\nMission 5 : data/exports/personal_records.csv (SQL)")
+    print("\nRecords personnels : data/exports/personal_records.csv")
     df = read_export("personal_records.csv")
     if df is None:
-        print(f"  {SKIP} fichier absent, mission pas encore rendue")
+        print(f"  {SKIP} fichier absent (lance make refresh)")
         return
     if not require_columns(df, ["target_m", "time_s"]):
         return
@@ -276,7 +272,7 @@ def check_merge() -> None:
 
 
 def check_marathon_scenarios() -> None:
-    print("\nMission 6 : data/exports/marathon_scenarios.csv (notebook)")
+    print("\nScénarios marathon : data/exports/marathon_scenarios.csv")
     df = read_export("marathon_scenarios.csv")
     if df is None:
         report(False, "data/exports/marathon_scenarios.csv absent (lance le notebook 02_modeling)")
@@ -299,7 +295,7 @@ def check_marathon_scenarios() -> None:
 
 
 def check_progression_forecasts() -> None:
-    print("\nMission 6 : data/exports/progression_forecasts.csv (notebook)")
+    print("\nProjections : data/exports/progression_forecasts.csv")
     df = read_export("progression_forecasts.csv")
     if df is None:
         report(False, "data/exports/progression_forecasts.csv absent (lance le notebook 02_modeling)")
@@ -330,7 +326,7 @@ DISTANCES = [1000.0, 5000.0, 10000.0, 15000.0, 21097.5, 30000.0]
 
 
 def check_pr_progression_reliable() -> None:
-    print("\nDashboard : data/exports/pr_progression_reliable.csv (SQL)")
+    print("\nProgression des records : data/exports/pr_progression_reliable.csv")
     df = read_export("pr_progression_reliable.csv")
     efforts = read_export("best_efforts.csv")
     if df is None or efforts is None:
@@ -355,7 +351,7 @@ def check_pr_progression_reliable() -> None:
 
 
 def main() -> int:
-    print("Correction automatique des missions")
+    print("Contrôles des données et des exports")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
                   check_pr_progression_reliable, check_marathon_scenarios, check_progression_forecasts):
         try:
@@ -364,7 +360,7 @@ def main() -> int:
             # A badly formatted file should give a message, not a crash.
             report(False, f"fichier illisible ou colonne mal typée : {exc}")
     if not results:
-        print("\nAucun livrable trouvé dans data/exports/. Commence par la mission 2.")
+        print("\nAucun export trouvé dans data/exports/. Lance make refresh.")
         return 0
     print(f"\nScore : {sum(results)}/{len(results)} contrôles réussis")
     print(f"Avertissements : {len(warnings)}")

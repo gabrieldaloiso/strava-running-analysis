@@ -7,7 +7,7 @@ GPS files (.fit, .fit.gz, .gpx) and the raw activities.csv, then writes:
 - data/strava.duckdb : a database with the raw tables ready for SQL work
 
 No cleaning or business logic happens here on purpose.
-Cleaning and analysis are done by hand in Power Query, SQL and Python.
+Cleaning happens in sql/02_clean_runs.sql, analysis in SQL and the notebook.
 """
 
 from __future__ import annotations

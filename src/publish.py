@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / "data" / "exports"
 
-# Fixed list on purpose. runs_clean_powerquery.csv is never published.
+# Fixed list on purpose, so a stray file in data/exports is never published.
 FILES = [
     "runs_clean.csv",
     "best_efforts.csv",
