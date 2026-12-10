@@ -19,7 +19,10 @@ GENERIC = re.compile(
     r"|course à pied( (le matin|dans l'après-midi|en soirée|le midi|de nuit|la nuit|nocturne|en matinée))?)$",
     re.I)
 
-con = duckdb.connect(str(repo / "data/strava.duckdb"), read_only=True)
+# The names are read from the raw export only. They never reach the database.
+con = duckdb.connect()
+con.execute("CREATE TABLE raw_activities AS SELECT * FROM read_csv(?, all_varchar = true, header = true)",
+            [str(repo / "data/raw/strava_export/activities.csv")])
 values = {}
 for col, kind in (("Nom de l'activité", "name"), ("Description de l'activité", "description")):
     rows = con.execute(f'SELECT DISTINCT trim("{col}") FROM raw_activities WHERE trim(coalesce("{col}", \'\')) <> \'\'').fetchall()

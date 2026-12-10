@@ -1,13 +1,9 @@
-"""Build the staging layer from the raw Strava export.
+"""Build the Strava staging file from the frozen export.
 
-This script is the data engineering part of the project. It reads the binary
-GPS files (.fit, .fit.gz, .gpx) and the raw activities.csv, then writes:
-
-- data/staging/track_points.parquet : one row per GPS point, as recorded
-- data/strava.duckdb : a database with the raw tables ready for SQL work
-
+It reads the binary GPS files (.fit, .fit.gz, .gpx) and writes
+data/staging/strava_track_points.parquet, one row per point, without positions.
+activities.csv is loaded into DuckDB by sql/10_staging.sql with a whitelist of columns.
 No cleaning or business logic happens here on purpose.
-Cleaning happens in sql/02_clean_runs.sql, analysis in SQL and the notebook.
 """
 
 from __future__ import annotations
@@ -18,15 +14,14 @@ import math
 import sys
 from pathlib import Path
 
-import duckdb
 import fitdecode
 import gpxpy
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
-RAW_DIR = ROOT / "data" / "raw" / "strava_export"
-STAGING_DIR = ROOT / "data" / "staging"
-DB_PATH = ROOT / "data" / "strava.duckdb"
+from running import RAW, ROOT, STAGING
+
+RAW_DIR = RAW / "strava_export"
+STAGING_DIR = STAGING
 
 RUN_TYPE = "Course à pied"
 SEMICIRCLE_TO_DEG = 180 / 2**31
@@ -141,7 +136,7 @@ def read_track(path: Path) -> tuple[pd.DataFrame, str]:
 
 
 def build_track_points(activities: pd.DataFrame) -> pd.DataFrame:
-    """Read every run track and stack them into one table."""
+    """Read every run track and stack them into one table, without positions."""
     frames, failures = [], []
     for activity_id, file_name in activities[["activity_id", "file_name"]].itertuples(index=False):
         if pd.isna(file_name):
@@ -166,58 +161,41 @@ def build_track_points(activities: pd.DataFrame) -> pd.DataFrame:
         print(f"  {activity_id}: {reason}")
 
     points = pd.concat(frames, ignore_index=True)
+    # lat and lon are dropped here. They only served to compute haversine distances.
     cols = [
-        "activity_id", "point_idx", "timestamp", "elapsed_s", "lat", "lon",
+        "activity_id", "point_idx", "timestamp", "elapsed_s",
         "altitude_m", "distance_m", "heart_rate", "cadence", "speed_mps", "distance_source",
     ]  # fmt: skip
     return points[cols]
 
 
+def start_position(file_name: str) -> tuple[float, float] | None:
+    """First recorded position of a track. Used only for the weather request."""
+    df, _ = read_track(RAW_DIR / file_name)
+    df = df.dropna(subset=["lat", "lon"])
+    return None if df.empty else (float(df["lat"].iloc[0]), float(df["lon"].iloc[0]))
+
+
+def run_files() -> pd.DataFrame:
+    """Run ids and track file names from activities.csv. No other column is read."""
+    raw = pd.read_csv(RAW_DIR / "activities.csv", usecols=["ID de l'activité", "Type d'activité", "Nom du fichier"])
+    runs = raw[raw["Type d'activité"] == RUN_TYPE]
+    return runs.rename(columns={"ID de l'activité": "activity_id", "Nom du fichier": "file_name"})[
+        ["activity_id", "file_name"]
+    ]
+
+
 def main() -> int:
-    csv_path = RAW_DIR / "activities.csv"
-    if not csv_path.exists():
-        print(f"Missing {csv_path}. Unzip the Strava export there first.")
+    if not (RAW_DIR / "activities.csv").exists():
+        print(f"Missing {RAW_DIR / 'activities.csv'}. Unzip the Strava export there first.")
         return 1
-
-    raw = pd.read_csv(csv_path)
-    runs = raw[raw["Type d'activité"] == RUN_TYPE].rename(
-        columns={"ID de l'activité": "activity_id", "Nom du fichier": "file_name"}
-    )
-    print(f"Activities in export: {len(raw)}  runs: {len(runs)}")
-
+    runs = run_files()
+    print(f"Runs in export: {len(runs)}")
     STAGING_DIR.mkdir(parents=True, exist_ok=True)
     points = build_track_points(runs)
-    points_path = STAGING_DIR / "track_points.parquet"
+    points_path = STAGING_DIR / "strava_track_points.parquet"
     points.to_parquet(points_path, index=False)
     print(f"Track points: {len(points):,} rows -> {points_path.relative_to(ROOT)}")
-
-    DB_PATH.unlink(missing_ok=True)
-    con = duckdb.connect(str(DB_PATH))
-    # The CSV is kept as text so that type conversion stays part of the analysis work.
-    con.execute(
-        "CREATE TABLE raw_activities AS SELECT * FROM read_csv(?, all_varchar = true, header = true)",
-        [str(csv_path)],
-    )
-    con.execute(
-        "CREATE TABLE track_points AS SELECT *, 'strava' AS source FROM read_parquet(?)",
-        [str(points_path)],
-    )
-    # Garmin staging files come from make ingest. The merge itself happens in sql/02.
-    garmin = {
-        "raw_garmin_activities": STAGING_DIR / "garmin_activities.parquet",
-        "raw_garmin_track_points": STAGING_DIR / "garmin_track_points.parquet",
-    }
-    for table, path in garmin.items():
-        if not path.exists():
-            print(f"Missing {path.relative_to(ROOT)}. Run make ingest first.")
-            con.close()
-            return 1
-        con.execute(f"CREATE TABLE {table} AS SELECT * FROM read_parquet(?)", [str(path)])
-    for table in ("raw_activities", "track_points", *garmin):
-        n = con.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-        print(f"DuckDB table {table}: {n:,} rows")
-    con.close()
-    print(f"Database ready -> {DB_PATH.relative_to(ROOT)}")
     return 0
 
 

@@ -8,7 +8,8 @@
     <key>ProgramArguments</key>
     <array>
         <string>__REPO__/.venv/bin/python</string>
-        <string>__REPO__/src/refresh.py</string>
+        <string>-m</string>
+        <string>running.pipeline</string>
         <string>--scheduled</string>
     </array>
     <key>WorkingDirectory</key>

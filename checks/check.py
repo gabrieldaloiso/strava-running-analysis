@@ -8,11 +8,14 @@ so any gap means a regression in the pipeline.
 from __future__ import annotations
 
 import json
+import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
 import pandas as pd
+import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / "data" / "exports"
@@ -65,7 +68,7 @@ def garmin_only_ids() -> set[int]:
     if not DB_PATH.exists():
         return set()
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
-        rows = con.execute("SELECT activity_id FROM runs_clean WHERE source = 'garmin'").fetchall()
+        rows = con.execute("SELECT activity_id FROM marts.runs_clean WHERE source = 'garmin'").fetchall()
     return {r[0] for r in rows}
 
 
@@ -197,43 +200,43 @@ def check_merge() -> None:
 
         n_pairs, n_strava, n_garmin = one(
             "SELECT count(*), count(DISTINCT activity_id), count(DISTINCT garmin_activity_id) "
-            "FROM runs_clean WHERE source = 'strava' AND garmin_activity_id IS NOT NULL"
+            "FROM marts.runs_clean WHERE source = 'strava' AND garmin_activity_id IS NOT NULL"
         )
         report(n_pairs == n_strava == n_garmin == PAIRS, f"{PAIRS} paires Strava et Garmin, une pour une")
 
-        n_strava_runs, strava_km = one("SELECT count(*), sum(distance_km) FROM runs_clean WHERE source = 'strava'")
+        n_strava_runs, strava_km = one("SELECT count(*), sum(distance_km) FROM marts.runs_clean WHERE source = 'strava'")
         report(n_strava_runs == STRAVA_RUNS, f"{STRAVA_RUNS} courses Strava dans runs_clean")
         report(abs(strava_km - STRAVA_KM) <= 0.005, f"distance Strava {STRAVA_KM} km")
 
         # Garmin only runs = Garmin activities that are not paired with a Strava run.
         # Same filter as garmin_only in sql/02: 1 km or more. ingest.py already keeps running types only.
         n_activities, n_paired = one(
-            f"SELECT count(*), count(*) FILTER (WHERE activityId IN (SELECT garmin_activity_id FROM garmin_pairs)) "
+            f"SELECT count(*), count(*) FILTER (WHERE activityId IN (SELECT garmin_activity_id FROM core.garmin_pairs)) "
             f"FROM read_parquet('{GARMIN_ACTIVITIES}') WHERE distance >= 1000"
         )
         expected_garmin = n_activities - n_paired
         n_garmin_runs, garmin_km = one(
-            "SELECT count(*), coalesce(sum(distance_km), 0) FROM runs_clean WHERE source = 'garmin'"
+            "SELECT count(*), coalesce(sum(distance_km), 0) FROM marts.runs_clean WHERE source = 'garmin'"
         )
         report(n_garmin_runs == expected_garmin,
                f"{expected_garmin} courses Garmin seules ({n_activities} activités Garmin de 1 km ou plus - {n_paired} paires)"
                + ("" if n_garmin_runs == expected_garmin else f", trouvé {n_garmin_runs}"))
 
-        total_km = one("SELECT sum(distance_km) FROM runs_clean")[0]
+        total_km = one("SELECT sum(distance_km) FROM marts.runs_clean")[0]
         report(abs(total_km - (strava_km + garmin_km)) <= 0.01,
                f"distance totale {total_km:.2f} km = Strava {strava_km:.2f} + Garmin seules {garmin_km:.2f}")
-        report(one("SELECT count(*) = count(DISTINCT activity_id) FROM runs_clean")[0], "activity_id unique")
+        report(one("SELECT count(*) = count(DISTINCT activity_id) FROM marts.runs_clean")[0], "activity_id unique")
 
         close = one(
             "SELECT count(*) FROM (SELECT epoch(CAST(start_time AS TIMESTAMP)) - "
-            "lag(epoch(CAST(start_time AS TIMESTAMP))) OVER (ORDER BY start_time) AS gap FROM runs_clean) "
+            "lag(epoch(CAST(start_time AS TIMESTAMP))) OVER (ORDER BY start_time) AS gap FROM marts.runs_clean) "
             "WHERE gap <= 60"
         )[0]
         report(close == 0, "aucune course en double (deux départs à 60 s ou moins)")
 
         # Missing gear is a warning only. It must not stop the nightly refresh.
         no_gear = con.execute(
-            "SELECT activity_id, start_time FROM runs_clean "
+            "SELECT activity_id, start_time FROM marts.runs_clean "
             "WHERE source = 'garmin' AND gear = ? ORDER BY start_time", [NO_GEAR]
         ).fetchall()
         for activity_id, start_time in no_gear:
@@ -243,29 +246,29 @@ def check_merge() -> None:
         no_track = {
             r[0]
             for r in con.execute(
-                "SELECT activity_id FROM runs_clean "
-                "WHERE activity_id NOT IN (SELECT activity_id FROM track_points)"
+                "SELECT activity_id FROM marts.runs_clean "
+                "WHERE activity_id NOT IN (SELECT run_id FROM core.track_points)"
             ).fetchall()
         }
         report(not no_track, "chaque course a des points GPS" + ("" if not no_track else f" (sans points : {sorted(no_track)})"))
 
-        kept = {r[0] for r in con.execute("SELECT activity_id FROM runs_clean").fetchall()} & excluded_ids()
+        kept = {r[0] for r in con.execute("SELECT activity_id FROM marts.runs_clean").fetchall()} & excluded_ids()
         report(not kept, "aucune activité exclue dans runs_clean" + ("" if not kept else f" ({sorted(kept)})"))
 
-        in_efforts = {r[0] for r in con.execute("SELECT DISTINCT activity_id FROM best_efforts").fetchall()} & excluded_ids()
+        in_efforts = {r[0] for r in con.execute("SELECT DISTINCT activity_id FROM marts.best_efforts").fetchall()} & excluded_ids()
         report(not in_efforts, "aucune activité exclue dans best_efforts" + ("" if not in_efforts else f" ({sorted(in_efforts)})"))
 
         export = read_export("runs_clean.csv")
         if export is None:
             report(False, "data/exports/runs_clean.csv absent (lance sql/02)")
         else:
-            n_view = one("SELECT count(*) FROM runs_clean")[0]
+            n_view = one("SELECT count(*) FROM marts.runs_clean")[0]
             report(len(export) == n_view, f"runs_clean.csv a autant de lignes que la vue ({n_view})")
             labels = set(export["name"].dropna().unique())
             report(labels == {"Course à pied"}, "runs_clean.csv : seulement le libellé neutre dans name")
 
         device = one(
-            "SELECT count(DISTINCT activity_id) FROM track_points "
+            "SELECT count(DISTINCT run_id) FROM core.track_points "
             "WHERE source = 'strava' AND distance_source = 'device'"
         )[0]
         report(device == PAIRS, f"{PAIRS} courses Strava avec distance_source = 'device'")
@@ -350,10 +353,115 @@ def check_pr_progression_reliable() -> None:
     report(not missing, "au moins une ligne par distance" + ("" if not missing else f" (manquantes : {missing})"))
 
 
+# Frozen: phone runs of the Strava history with heart rate on 80 % of points or more after the fill.
+PHONE_USABLE = 45
+WEATHER_LAG_DAYS = 7
+# A column name that matches this pattern must never exist in staging, core or marts.
+FORBIDDEN_COLUMN = re.compile(
+    r"(^|_)(lat|lon|lng)($|_)|latitude|longitude|position|location|activityname|description"
+    r"|userinfo|displayname|fullname|owner|bodybattery|weight|height|sleep|wake|gender",
+    re.I,
+)
+
+
+def check_v2_layers() -> None:
+    print("\nCouches v2 : schémas staging, core et marts")
+    if not DB_PATH.exists():
+        print(f"  {SKIP} base absente, lance make build")
+        return
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        def one(sql: str):
+            return con.execute(sql).fetchone()
+
+        # Privacy: no position, name or profile column, in the database and in the staging files.
+        columns = con.execute(
+            "SELECT table_schema || '.' || table_name, column_name FROM information_schema.columns "
+            "WHERE table_schema IN ('staging', 'core', 'marts')"
+        ).fetchall()
+        for path in sorted((ROOT / "data" / "staging").glob("*.parquet")):
+            columns += [(path.name, c) for c in pq.read_schema(path).names]
+        bad = sorted({f"{t}.{c}" for t, c in columns if FORBIDDEN_COLUMN.search(c)})
+        report(not bad, "aucune colonne de position, de nom ou de profil" + ("" if not bad else f" ({bad})"))
+        names = sorted({t for t, c in columns if c.lower() == "name"})
+        report(names == ["marts.runs_clean"], "la colonne name n'existe que dans marts.runs_clean (libellé neutre)")
+
+        # Volumes
+        n_runs, n_unique = one("SELECT count(*), count(DISTINCT run_id) FROM core.runs")
+        n_marts = one("SELECT count(*) FROM marts.runs_clean")[0]
+        report(n_runs == n_unique == n_marts, f"core.runs : {n_runs} sorties, une ligne par sortie, comme marts.runs_clean")
+        no_points = one("SELECT count(*) FROM core.runs WHERE run_id NOT IN (SELECT run_id FROM core.track_points)")[0]
+        report(no_points == 0, "chaque sortie de core.runs a des points")
+        bad_segments = one(
+            "WITH expected AS (SELECT run_id, floor(max(distance_m) / 1000) AS n FROM core.track_points GROUP BY run_id), "
+            "got AS (SELECT run_id, count(*) AS n FROM core.segments_1km GROUP BY run_id) "
+            "SELECT count(*) FROM expected e LEFT JOIN got g USING (run_id) WHERE coalesce(g.n, 0) <> e.n"
+        )[0]
+        report(bad_segments == 0, "core.segments_1km : un segment par kilomètre complet de chaque trace")
+        dup = one("SELECT count(*) - count(DISTINCT (run_id, target_m)) FROM core.efforts")[0]
+        report(dup == 0, "core.efforts : une ligne par sortie et par distance")
+
+        # Hard efforts
+        bad_hard = one(
+            "SELECT count(*) FROM core.efforts WHERE (is_hard AND (distance_source = 'haversine' "
+            "OR time_s > 1.05 * best_to_date_s)) OR best_to_date_s > time_s"
+        )[0]
+        report(bad_hard == 0, "efforts appuyés : à 5 % du record à date, jamais haversine")
+
+        # Heart rate coverage
+        usable_rule = one("SELECT count(*) FROM core.runs WHERE hr_usable <> (hr_coverage >= 0.8)")[0]
+        report(usable_rule == 0, "hr_usable vaut hr_coverage >= 80 %")
+        watch_bad = one("SELECT count(*) FROM core.runs WHERE device <> 'phone' AND NOT hr_usable")[0]
+        report(watch_bad == 0, "chaque sortie de la montre a un cardio utilisable")
+        phone_usable = one("SELECT count(*) FROM core.runs WHERE device = 'phone' AND hr_usable")[0]
+        report(phone_usable == PHONE_USABLE, f"{PHONE_USABLE} sorties téléphone avec cardio utilisable"
+               + ("" if phone_usable == PHONE_USABLE else f" (trouvé {phone_usable})"))
+        filled_gap = one(
+            "SELECT count(*) FROM core.track_points WHERE heart_rate IS NOT NULL AND heart_rate_filled IS NULL"
+        )[0]
+        report(filled_gap == 0, "le cardio prolongé garde chaque mesure d'origine")
+
+        # Load
+        bad_trimp, n_estimated, n_no_hr = one(
+            "SELECT count(*) FILTER (WHERE trimp IS NULL OR trimp < 0), count(*) FILTER (WHERE trimp_estimated), "
+            "count(*) FILTER (WHERE hr_coverage = 0) FROM core.runs"
+        )
+        report(bad_trimp == 0, "TRIMP présent et positif sur chaque sortie")
+        report(n_estimated == n_no_hr, f"TRIMP estimé seulement pour les {n_no_hr} sorties sans cardio")
+        n_days, span, runs_sum, load_gap = one(
+            "SELECT count(*), datediff('day', min(day), max(day)) + 1, sum(n_runs), "
+            "abs(sum(load) - (SELECT sum(trimp) FROM core.runs)) FROM core.daily_load"
+        )
+        first_day = one("SELECT min(local_date) FROM core.runs")[0]
+        last_day = one("SELECT max(day) FROM core.daily_load")[0]
+        report(n_days == span and runs_sum == n_runs and load_gap < 1e-6,
+               "core.daily_load : un jour par ligne sans trou, toutes les sorties et toute la charge")
+        report(one("SELECT min(day) FROM core.daily_load")[0] == first_day and last_day >= date.today() - timedelta(days=1),
+               "core.daily_load va de la première sortie à aujourd'hui")
+
+        # Weather
+        missing = con.execute(
+            "SELECT run_id, start_time, start_time < now() - INTERVAL (?) DAY AS old FROM core.runs "
+            "WHERE temperature_c IS NULL OR humidity_pct IS NULL OR wind_kmh IS NULL",
+            [WEATHER_LAG_DAYS],
+        ).fetchall()
+        old = [m for m in missing if m[2]]
+        report(not old, f"météo présente sur chaque sortie de plus de {WEATHER_LAG_DAYS} jours"
+               + ("" if not old else f" ({len(old)} sans météo)"))
+        for run_id, start_time, is_old in missing:
+            if not is_old:
+                warn(f"météo pas encore dans les archives pour la sortie {run_id} du {start_time:%Y-%m-%d}")
+        bad_weather = one(
+            "SELECT count(*) FROM core.runs WHERE NOT (temperature_c BETWEEN -25 AND 45 "
+            "AND humidity_pct BETWEEN 0 AND 100 AND wind_kmh BETWEEN 0 AND 150)"
+        )[0]
+        report(bad_weather == 0, "météo dans des bornes plausibles")
+
+
 def main() -> int:
     print("Contrôles des données et des exports")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
-                  check_pr_progression_reliable, check_marathon_scenarios, check_progression_forecasts):
+                  check_pr_progression_reliable, check_v2_layers,
+                  check_marathon_scenarios, check_progression_forecasts):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

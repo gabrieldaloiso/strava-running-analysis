@@ -7,6 +7,12 @@
 -- Ce fichier ne fait pas partie du pipeline. Il se lance à la main (make sql).
 -- =====================================================================
 
+-- Session views only. The raw CSV is never stored in the database.
+CREATE OR REPLACE TEMP VIEW raw_activities AS
+SELECT * FROM read_csv('data/raw/strava_export/activities.csv', all_varchar = true, header = true);
+CREATE OR REPLACE TEMP VIEW track_points AS
+SELECT *, 'strava' AS source FROM staging.strava_track_points;
+
 
 -- ---------------------------------------------------------------------
 -- 1. Activités par type

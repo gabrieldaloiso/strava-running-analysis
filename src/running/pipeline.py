@@ -1,4 +1,4 @@
-"""Refresh the whole pipeline with one command (make refresh).
+"""Run the whole pipeline with one command (make refresh).
 
 Steps run in order and the run stops at the first failure.
 Each run writes logs/refresh-YYYY-MM-DD-HHMM.log.
@@ -20,7 +20,8 @@ from pathlib import Path
 
 from garmin_personal_api import DEFAULT_BASE_URL
 
-ROOT = Path(__file__).resolve().parents[1]
+from running import ROOT
+
 LOGS = ROOT / "logs"
 LAST_SUCCESS = LOGS / "last_success"
 PY = ".venv/bin/python"
@@ -34,11 +35,13 @@ def steps(scheduled: bool) -> list[tuple[str, list[str]]]:
     notebook_out = (["--output", "02_modeling.ipynb", "--output-dir", str(LOGS / "notebook")]
                     if scheduled else ["--inplace"])
     return [
-        ("ingest", ["make", "ingest"]),
-        ("build", ["make", "build"]),
-        ("sql/02", [PY, "src/run_sql.py", "sql/02_clean_runs.sql"]),
-        ("sql/03", [PY, "src/run_sql.py", "sql/03_best_efforts.sql"]),
-        ("sql/04", [PY, "src/run_sql.py", "sql/04_records_progression.sql"]),
+        ("garmin", [PY, "-m", "running.ingest.garmin"]),
+        ("strava", [PY, "-m", "running.ingest.strava"]),
+        ("weather", [PY, "-m", "running.ingest.weather"]),
+        ("staging", [PY, "-m", "running.sql", "sql/10_staging.sql"]),
+        ("core", [PY, "-m", "running.sql", "sql/20_core.sql"]),
+        ("features", [PY, "-m", "running.features.build"]),
+        ("marts", [PY, "-m", "running.sql", "sql/21_efforts.sql", "sql/30_marts.sql"]),
         ("notebook", [
             ".venv/bin/jupyter", "nbconvert", "--to", "notebook", "--execute", *notebook_out,
             f"--ExecutePreprocessor.timeout={CELL_TIMEOUT_S}",

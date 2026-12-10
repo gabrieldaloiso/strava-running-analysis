@@ -9,14 +9,19 @@ AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT).plist
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -r requirements.txt
+	.venv/bin/pip install -e .
 
-# Rebuild the staging layer and the DuckDB database from the raw export
-build:
-	$(PY) src/strava_env/build.py
-
-# Download new Garmin runs and rebuild the Garmin staging files
+# Download new Garmin runs and weather, then rebuild the staging files
 ingest:
-	$(PY) src/garmin/ingest.py
+	$(PY) -m running.ingest.garmin
+	$(PY) -m running.ingest.strava
+	$(PY) -m running.ingest.weather
+
+# Rebuild the DuckDB schemas staging, core and marts from the staging files
+build:
+	$(PY) -m running.sql sql/10_staging.sql sql/20_core.sql
+	$(PY) -m running.features.build
+	$(PY) -m running.sql sql/21_efforts.sql sql/30_marts.sql
 
 # Run the data checks on the database and the exports
 check:
@@ -35,11 +40,11 @@ notebook:
 
 # Run the whole pipeline: ingest, build, SQL views, notebook, checks, publish
 refresh:
-	$(PY) src/refresh.py
+	$(PY) -m running.pipeline
 
 # Copy the exports to PUBLISH_DIR (set in .env) for Power BI
 publish:
-	$(PY) src/publish.py
+	$(PY) -m running.publish
 
 # Install the daily launchd agent (06:00 or the first wake or login after, once a day)
 schedule-install:

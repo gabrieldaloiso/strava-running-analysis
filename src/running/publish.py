@@ -10,8 +10,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-EXPORTS = ROOT / "data" / "exports"
+from running import EXPORTS, ROOT
 
 # Fixed list on purpose, so a stray file in data/exports is never published.
 FILES = [
