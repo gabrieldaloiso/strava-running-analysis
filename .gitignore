@@ -1,9 +1,6 @@
 # Personal data never leaves the machine
-data/raw/*
-data/staging/*
-data/exports/*
-data/*.duckdb
-data/*.duckdb.wal
+data/**
+!data/**/
 !data/**/.gitkeep
 
 # Refresh logs
