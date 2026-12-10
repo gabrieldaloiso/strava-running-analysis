@@ -80,47 +80,43 @@ def require_columns(df: pd.DataFrame, columns: list[str]) -> bool:
 
 
 def check_runs_clean() -> None:
-    print("\nMission 2 : data/exports/runs_clean_powerquery.csv (Power Query)")
-    df = read_export("runs_clean_powerquery.csv")
+    print("\nNettoyage : data/exports/runs_clean.csv (courses Strava)")
+    df = read_export("runs_clean.csv")
     if df is None:
-        print(f"  {SKIP} fichier absent, mission pas encore rendue")
+        print(f"  {SKIP} fichier absent (lance make refresh)")
         return
     exp = EXPECTED["runs_clean"]
     cols = [
         "activity_id", "start_time", "name", "distance_km", "elapsed_time_s",
         "moving_time_s", "pace_s_per_km", "elevation_gain_m", "avg_hr", "max_hr",
-        "avg_cadence_spm", "gear", "is_paused_a_lot",
+        "avg_cadence_spm", "gear", "is_paused_a_lot", "source",
     ]  # fmt: skip
     if not require_columns(df, cols):
         return
-    # The Power Query export predates the data fixes, so excluded ids are removed here.
-    df = df[~df["activity_id"].astype("int64").isin(excluded_ids())]
+    # expected.json is a frozen test on the Strava history, so Garmin only runs are left out.
+    df = df[df["source"] == "strava"]
 
     n, n_exp = len(df), exp["row_count"]
-    hint = "" if n == n_exp else f" ({'trop' if n > n_exp else 'pas assez'} de lignes, revois le filtre de type et la règle des 1 km)"
-    report(n == n_exp, f"nombre de lignes{hint}")
+    report(n == n_exp, "nombre de lignes" + ("" if n == n_exp else f" ({n} au lieu de {n_exp})"))
 
     ids = set(df["activity_id"].astype("int64"))
     report(ids == set(exp["activity_ids"]), "les bons activity_id (ni doublon, ni oubli)")
     report(df["activity_id"].is_unique, "activity_id unique")
 
-    dist_ok = abs(df["distance_km"].sum() - exp["total_distance_km"]) < 0.5
-    report(dist_ok, "distance_km correcte" + ("" if dist_ok else " (vérifie l'unité : la source est en mètres)"))
-
-    mov_ok = abs(df["moving_time_s"].sum() - exp["total_moving_time_s"]) < 60
-    report(mov_ok, "moving_time_s correct" + ("" if mov_ok else " (prends 'Durée de déplacement', pas 'Temps écoulé')"))
+    report(abs(df["distance_km"].sum() - exp["total_distance_km"]) < 0.5, "distance_km correcte")
+    report(abs(df["moving_time_s"].sum() - exp["total_moving_time_s"]) < 60, "moving_time_s correct")
 
     dates = pd.to_datetime(df["start_time"], errors="coerce")
     dates_ok = dates.notna().all() and dates.min().year == 2025 and dates.max().year == 2026
-    report(dates_ok, "start_time convertie en vraie date" + ("" if dates_ok else " (vérifie la conversion des mois français et le format ISO à l'export)"))
+    report(dates_ok, "start_time au format ISO, de 2025 à 2026")
 
     pace = df["moving_time_s"] / df["distance_km"]
     pace_ok = (abs(df["pace_s_per_km"] - pace) <= 2).all()
     report(pace_ok, "pace_s_per_km cohérente avec temps et distance")
 
     cad = df["avg_cadence_spm"].dropna()
-    cad_ok = len(cad) > 0 and cad.between(120, 220).all()
-    report(cad_ok, "avg_cadence_spm en pas par minute" + ("" if cad_ok else " (Strava compte un seul pied)"))
+    # Strava counts one foot, so a value below 120 means the x 2 is missing.
+    report(len(cad) > 0 and cad.between(120, 220).all(), "avg_cadence_spm en pas par minute")
 
     flag = df["is_paused_a_lot"].astype(str).str.lower().isin(["true", "1", "vrai"])
     flag_exp = df["elapsed_time_s"] > 1.2 * df["moving_time_s"]
