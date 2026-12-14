@@ -14,6 +14,9 @@ where = ["src"]
 line-length = 120
 src = ["src"]
 
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

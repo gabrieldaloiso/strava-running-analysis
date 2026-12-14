@@ -9,10 +9,17 @@ It fails when a title is in a tracked file or in an export. History matches are 
 because a new commit cannot remove them.
 Text inside compressed files (PDF, images) is not searched.
 """
-import io, json, re, subprocess, sys, unicodedata, warnings
+import io
+import json
+import re
+import subprocess
+import sys
+import unicodedata
+import warnings
 from collections import Counter, defaultdict
 from pathlib import Path
-import duckdb, openpyxl
+import duckdb
+import openpyxl
 
 # openpyxl warns about Excel features it cannot read. They do not matter here.
 warnings.filterwarnings("ignore", module="openpyxl")
@@ -61,7 +68,8 @@ def texts(path: str, data: bytes):
         try:
             wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=False)
         except Exception:
-            yield data.decode("utf-8", "ignore"); return
+            yield data.decode("utf-8", "ignore")
+            return
         for ws in wb.worksheets:
             for row in ws.iter_rows(values_only=True):
                 for c in row:
@@ -74,11 +82,14 @@ def texts(path: str, data: bytes):
         # JSON can escape accents as \\u00e9, so the decoded strings are searched too.
         try:
             def walk(o):
-                if isinstance(o, str): yield o
+                if isinstance(o, str):
+                    yield o
                 elif isinstance(o, dict):
-                    for x in o.values(): yield from walk(x)
+                    for x in o.values():
+                        yield from walk(x)
                 elif isinstance(o, list):
-                    for x in o: yield from walk(x)
+                    for x in o:
+                        yield from walk(x)
             yield "\n".join(walk(json.loads(text)))
         except Exception:
             pass
@@ -97,7 +108,8 @@ def git(*a):
 print("\n== Part 2.2: tracked files (working tree)")
 hits = 0
 for path in git("ls-files", "-z").decode().split("\0"):
-    if not path: continue
+    if not path:
+        continue
     c = count(path, (repo / path).read_bytes())
     if c:
         hits += 1
@@ -111,7 +123,8 @@ per_commit = defaultdict(list)
 commits = git("rev-list", "--all").decode().split()
 for sha in commits:
     for line in git("ls-tree", "-r", "-z", sha).decode().split("\0"):
-        if not line: continue
+        if not line:
+            continue
         meta, path = line.split("\t", 1)
         blob = meta.split()[2]
         if blob not in seen:
