@@ -74,7 +74,9 @@ def load_efforts(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
 
 
 def write_mart(con: duckdb.DuckDBPyConnection, table: str, df: pd.DataFrame) -> None:
-    """Replace one table of the marts schema."""
+    """Replace one table of the marts schema. Timestamps become dates, because no mart needs a time of day."""
+    times = df.select_dtypes("datetime").columns
+    df = df.assign(**{c: df[c].dt.date for c in times})
     con.register("mart_df", df)
     con.execute(f"CREATE OR REPLACE TABLE marts.{table} AS SELECT * FROM mart_df")
     con.unregister("mart_df")
@@ -131,13 +133,13 @@ def interval(draws: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 # Study results ---------------------------------------------------------
 
 RESULT_COLUMNS = {
-    "study": "INTEGER", "item": "VARCHAR", "label": "VARCHAR", "unit": "VARCHAR",
+    "study": "VARCHAR", "item": "VARCHAR", "label": "VARCHAR", "unit": "VARCHAR",
     "value": "DOUBLE", "low": "DOUBLE", "high": "DOUBLE", "n": "INTEGER",
     "criterion": "VARCHAR", "verdict": "VARCHAR", "note": "VARCHAR",
 }  # fmt: skip
 
 
-def write_results(con: duckdb.DuckDBPyConnection, study: int, rows: list[dict]) -> None:
+def write_results(con: duckdb.DuckDBPyConnection, study: str, rows: list[dict]) -> None:
     """Replace the rows of one study in marts.study_results. low and high are the 95 % interval."""
     columns = ", ".join(f"{c} {t}" for c, t in RESULT_COLUMNS.items())
     con.execute(f"CREATE TABLE IF NOT EXISTS marts.study_results ({columns})")

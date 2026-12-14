@@ -10,19 +10,34 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import duckdb
+
 from running import EXPORTS, ROOT
 
-# Fixed list on purpose, so a stray file in data/exports is never published.
-FILES = [
-    "runs_clean.csv",
-    "best_efforts.csv",
-    "personal_records.csv",
-    "monthly_best.csv",
-    "pr_progression.csv",
-    "pr_progression_reliable.csv",
-    "marathon_scenarios.csv",
-    "progression_forecasts.csv",
-]
+# Fixed lists on purpose, so a stray file in data/exports is never published.
+# Written by sql/30_marts.sql and by the marathon model.
+BASE_MARTS = [
+    "runs_clean", "best_efforts", "personal_records", "monthly_best",
+    "pr_progression", "pr_progression_reliable", "marathon_scenarios",
+]  # fmt: skip
+# Results of the studies, exported as they are in the marts schema.
+STUDY_MARTS = [
+    "study_results", "fitness_index", "performance_forecasts", "forecast_backtest", "forecast_backtest_2b",
+    "forecast_log", "long_run_drift", "intensity_monthly", "run_quality", "load_effects",
+    "stride_late_change", "shoe_effects",
+]  # fmt: skip
+FILES = [f"{name}.csv" for name in BASE_MARTS + STUDY_MARTS]
+
+
+def export(con: duckdb.DuckDBPyConnection) -> None:
+    """Write the study marts to data/exports as standard CSV."""
+    for name in STUDY_MARTS:
+        con.execute(f"COPY marts.{name} TO '{EXPORTS / name}.csv' (HEADER)")
+
+
+def header(name: str) -> str:
+    with (EXPORTS / name).open(encoding="utf-8") as f:
+        return f.readline().strip().replace(",", ", ")
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -58,7 +73,7 @@ def main() -> int:
         tmp = target / f".{name}.tmp"
         shutil.copyfile(EXPORTS / name, tmp)
         os.replace(tmp, target / name)
-        print(f"published {name}")
+        print(f"published {name}: {header(name)}")
     print(f"{len(FILES)} files published to {target}")
     return 0
 

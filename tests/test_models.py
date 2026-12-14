@@ -1,7 +1,5 @@
 """Decoupling, fatigue exponent, rolling validation and bootstrap by week. All data are synthetic."""
 
-from datetime import date
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,7 +7,6 @@ import pytest
 from running.models import common
 from running.models.endurance import decoupling, drift_slope, fatigue_exponent, zone_seconds
 from running.models.marathon import scenarios
-from running.models.progression import Progression
 
 
 def long_run(hr_second=150.0):
@@ -46,22 +43,6 @@ def test_rolling_origins():
     months = pd.date_range("2025-01-01", periods=8, freq="MS")
     got = [(o.month, {h: m.month for h, m in f.items()}) for o, f in common.rolling_origins(months)]
     assert got == [(6, {1: 7, 2: 8}), (7, {1: 8})]
-
-
-def efforts(last_time=1200.0):
-    months = pd.date_range("2025-01-01", periods=9, freq="MS")
-    times = np.append(np.linspace(1500, 1300, 8), last_time)
-    return pd.DataFrame({"run_id": range(9), "target_m": 5000.0, "time_s": times, "is_hard": True, "date": months.date})
-
-
-def test_backtest_never_sees_the_future():
-    """Changing the last month moves the errors, never a prediction made before it."""
-    start, latest = pd.Timestamp("2025-01-01"), date(2025, 9, 1)
-    a = Progression(efforts(), start, latest).backtest()
-    b = Progression(efforts(900.0), start, latest).backtest()
-    assert len(a) == 6
-    assert a["predicted_s"].tolist() == b["predicted_s"].tolist()
-    assert a["err_s"].tolist() != b["err_s"].tolist()
 
 
 def test_bootstrap_keeps_weeks_together():

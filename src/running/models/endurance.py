@@ -162,7 +162,7 @@ def main() -> int:
 
         by_exponent, by_drift = k_low > STANDARD_EXPONENT, drift > MAX_DRIFT
         reasons = [r for r, true in (("exposant", by_exponent), ("dérive", by_drift)) if true]
-        write_results(con, 3, [
+        write_results(con, "3", [
             {"item": "fatigue_exponent", "label": "Exposant de fatigue personnel", "unit": "k",
              "value": k, "low": k_low, "high": k_high, "n": len(hard), "criterion": "borne basse > 1,06",
              "verdict": "condition remplie" if by_exponent else "condition non remplie",

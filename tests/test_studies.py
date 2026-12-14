@@ -62,7 +62,7 @@ def forecast_data(last_time=None):
     times = 1500 * np.exp(-0.02 * np.arange(9))
     times[-1] = last_time or times[-1]
     efforts = pd.DataFrame({"run_id": range(9), "target_m": 5000.0, "time_s": times, "is_hard": True, "date": dates})
-    return seg, fitness.hard_vdot(efforts), Progression(efforts, pd.Timestamp("2025-01-01"), dates[-1])
+    return seg, fitness.hard_vdot(efforts), Progression(efforts, dates[-1])
 
 
 def test_forecast_beats_both_rules_on_steady_progress():
@@ -154,3 +154,17 @@ def test_shoe_effect_at_equal_distance_and_intensity():
                          "avg_hr": rng.normal(160, 8, 80)})  # fmt: skip
     runs["quality_pct"] = 2 * (runs["gear"] == "B") + 0.1 * (runs["avg_hr"] - 160) + rng.normal(0, 0.2, 80)
     assert stride.shoe_effects(runs, ["A", "B"])[0] == pytest.approx(2, abs=0.2)
+
+
+def test_best_only_line_removes_the_pull_of_slower_efforts():
+    """One slower long effort per month lowers the line of study 2, and not the line of study 2b."""
+    seg, hard, v1 = forecast_data()
+    slow = hard.assign(vdot=hard["vdot"] - 6, run_id=hard["run_id"] + 100)
+    both = pd.concat([hard, slow], ignore_index=True)
+    origin = hard["month"].max()
+    alone, mixed, best = (
+        forecast.Forecaster(seg, h, v1, origin, b).times(5000, [3.3])[0]
+        for h, b in ((hard, False), (both, False), (both, True))
+    )
+    assert best == pytest.approx(alone)
+    assert mixed > alone + 30

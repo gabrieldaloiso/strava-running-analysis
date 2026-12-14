@@ -17,6 +17,8 @@ import duckdb
 import pandas as pd
 import pyarrow.parquet as pq
 
+from running import forecast_log
+
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / "data" / "exports"
 DB_PATH = ROOT / "data" / "strava.duckdb"
@@ -300,31 +302,20 @@ def check_marathon_scenarios() -> None:
         report(lengths.between(1, 50).all(), f"hypothese_courte de 50 caractères ou moins (max {lengths.max()})")
 
 
-def check_progression_forecasts() -> None:
-    print("\nProjections : data/exports/progression_forecasts.csv")
-    df = read_export("progression_forecasts.csv")
+def check_performance_forecasts() -> None:
+    print("\nPrévisions : data/exports/performance_forecasts.csv")
+    df = read_export("performance_forecasts.csv")
     if df is None:
-        report(False, "data/exports/progression_forecasts.csv absent (lance make build)")
+        report(False, "data/exports/performance_forecasts.csv absent (lance make build)")
         return
-    runs_csv = EXPORTS / "runs_clean.csv"
-    fresh = runs_csv.exists() and (EXPORTS / "progression_forecasts.csv").stat().st_mtime > runs_csv.stat().st_mtime
-    report(fresh, "progression_forecasts.csv plus récent que runs_clean.csv (sinon lance make build)")
-    if not require_columns(df, ["distance_m", "month", "kind", "time_s", "low_s", "high_s", "validated"]):
+    if not require_columns(df, ["distance_m", "kind", "validated", "time_s", "margin_s", "low_s", "high_s"]):
         return
     report({5000.0, 10000.0, 21097.5} <= set(df["distance_m"].astype(float)), "les 3 distances présentes (5 km, 10 km, semi)")
     validated = df["validated"].astype(str).str.lower() == "true"
-    forecast = df[df["kind"] == "forecast"]
-    ok_forecast = forecast[validated[forecast.index]]
-    actual = df[df["kind"] == "actual"]
-    never_up = True
-    for distance, g in ok_forecast.groupby("distance_m"):
-        g = g.sort_values("month")
-        last_record = actual[actual["distance_m"] == distance].sort_values("month")["time_s"].iloc[-1]
-        never_up &= g["time_s"].is_monotonic_decreasing and g["time_s"].iloc[0] <= last_record
-    report(bool(never_up), "projections jamais en hausse, et la première au plus égale au dernier record")
-    inside = ((forecast["low_s"] <= forecast["time_s"]) & (forecast["time_s"] <= forecast["high_s"])).all()
-    report(bool(inside), "low_s <= time_s <= high_s sur chaque projection")
-    report(not (~validated[forecast.index]).any(), "aucune projection pour une distance non validée")
+    report(not (~validated & (df["kind"] != "estimation du jour")).any(),
+           "seulement une estimation du jour pour une distance non validée")
+    report((df["margin_s"] > 0).all() and (df["low_s"] < df["time_s"]).all() and (df["time_s"] < df["high_s"]).all(),
+           "chaque temps a une marge d'erreur")
 
 
 # Target distances of sql/03, in meters.
@@ -472,7 +463,7 @@ def check_v2_layers() -> None:
 
 
 # Studies with results in marts.study_results.
-STUDIES = {1, 2, 3, 4, 5}
+STUDIES = {"1", "2", "2b", "3", "4", "5"}
 
 
 def check_studies() -> None:
@@ -482,19 +473,26 @@ def check_studies() -> None:
         return
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         res = con.execute("SELECT * FROM marts.study_results").df()
+        n_log = con.execute("SELECT count(*) FROM marts.forecast_log").fetchall()[0][0]
         index = con.execute("SELECT pace_s_per_km FROM marts.fitness_index WHERE pace_s_per_km IS NOT NULL").df()
     report(set(res["study"]) == STUDIES, f"résultats présents pour les études {sorted(STUDIES)}")
     report(not res.duplicated(["study", "item"]).any(), "une ligne par étude et par résultat")
     report(res["verdict"].notna().all(), "chaque résultat a un verdict")
     report(not (res["low"] > res["high"]).any(), "bornes des intervalles dans l'ordre")
     report(len(index) > 0 and index["pace_s_per_km"].between(180, 720).all(), "indice de forme entre 3:00 et 12:00 par km")
+    # The log only grows. A changed, removed or missing past row is a failure.
+    found = forecast_log.problem()
+    report(found is None, "journal des prévisions : aucune ligne passée modifiée ou perdue" + (f" ({found})" if found else ""))
+    log = forecast_log.read()
+    report(n_log == len(log) > 0, f"marts.forecast_log : les {len(log)} lignes du journal")
+    report(not log.duplicated(["logged_on", "distance_m", "horizon"]).any(), "journal : une prévision par jour, distance et horizon")
 
 
 def main() -> int:
     print("Contrôles des données et des exports")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
                   check_pr_progression_reliable, check_v2_layers,
-                  check_marathon_scenarios, check_progression_forecasts, check_studies):
+                  check_marathon_scenarios, check_performance_forecasts, check_studies):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

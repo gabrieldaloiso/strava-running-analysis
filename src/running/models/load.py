@@ -136,7 +136,7 @@ def main() -> int:
                             "value": rho[0], "n": len(pair), "criterion": "aucun", "verdict": "descriptif",
                             "note": f"corrélation avec la qualité {fmt_num(rho[1], 2)}"})  # fmt: skip
         print(f"  correlation between freshness and ratio: {data['tsb'].corr(data['acwr']):.2f}")
-        write_results(con, 4, results)
+        write_results(con, "4", results)
     return 0
 
 

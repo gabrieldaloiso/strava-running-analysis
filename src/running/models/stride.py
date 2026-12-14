@@ -115,7 +115,7 @@ def main() -> int:
              "verdict": "exploratoire", "note": mix}
             for i, r in enumerate(table.iloc[1:].itertuples(), 1)
         ]  # fmt: skip
-        write_results(con, 5, results)
+        write_results(con, "5", results)
     return 0
 
 

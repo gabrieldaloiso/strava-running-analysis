@@ -14,9 +14,12 @@ Choices where the study sheet leaves room, written before the first run:
 - The method and both rules are compared on the same tests.
 - The 10 km margin is applied in percent to the other distances.
 
+A distance that is not validated gets an estimate of the day, not a forecast (criterion 3).
+
 Known limit, seen in the first results and not corrected, because the method was fixed before them:
 the line gives the mean VDOT of the hard efforts, long ones included, while the v1 factor assumes
 the best VDOT of the month. Both push the forecasts towards slower times.
+Study 2b (corrected.py) changes that single point, with best_only.
 """
 
 import sys
@@ -39,24 +42,27 @@ from running.models.common import (
     write_mart,
     write_results,
 )
-from running.models.progression import FORECAST_MONTHS, TARGETS, Progression, fit_plateau, first_month, plateau
+from running.models.progression import FORECAST_MONTHS, TARGETS, Progression, fit_plateau, plateau
 
 MIN_EFFORTS = 8
 ERRORS = ["err_s", "err_r1_s", "err_r2_s"]
 
 
 class Forecaster:
-    """Everything known at the end of one month."""
+    """Everything known at the end of one month. best_only fits the line on the best hard effort of each month."""
 
-    def __init__(self, seg: pd.DataFrame, hard: pd.DataFrame, v1: Progression, origin: pd.Timestamp) -> None:
+    def __init__(
+        self, seg: pd.DataFrame, hard: pd.DataFrame, v1: Progression, origin: pd.Timestamp, best_only: bool = False
+    ) -> None:
         self.v1, self.origin = v1, origin
         self.hard = hard[hard["month"] <= origin]
         seg = seg[seg["month"] <= origin]
         months = pd.date_range(seg["month"].min(), origin, freq="MS")
         self.index = pd.Series(np.exp(fitness.fit(seg, months)[1]), index=months).dropna()
-        x = self.hard["month"].map(self.index)
+        level = self.hard.loc[self.hard.groupby("month")["vdot"].idxmax()] if best_only else self.hard
+        x = level["month"].map(self.index)
         known = x.notna()
-        self.line = np.polyfit(x[known], self.hard.loc[known, "vdot"], 1) if x[known].nunique() >= 2 else None
+        self.line = np.polyfit(x[known], level.loc[known, "vdot"], 1) if x[known].nunique() >= 2 else None
         self.params = fit_plateau(self.days(self.index.index), self.index.to_numpy())
 
     def days(self, months) -> np.ndarray:
@@ -77,11 +83,11 @@ class Forecaster:
         return own["time_s"].iloc[-1] if len(own) else np.nan
 
 
-def backtest(seg: pd.DataFrame, hard: pd.DataFrame, v1: Progression) -> pd.DataFrame:
+def backtest(seg: pd.DataFrame, hard: pd.DataFrame, v1: Progression, best_only: bool = False) -> pd.DataFrame:
     """One row per origin and hard effort, with the errors of the method, R1 and R2."""
     rows = []
     for origin, future in rolling_origins(fitness.month_range(seg["local_date"])):
-        model = Forecaster(seg, hard, v1, origin)
+        model = Forecaster(seg, hard, v1, origin, best_only)
         for target in TARGETS:
             predicted = model.project(target, list(future.values()))
             r1, r2 = v1.record_at(target, origin), model.last_hard(target)
@@ -103,12 +109,33 @@ def verdict(n_efforts: int, mae: float, r1: float, r2: float) -> str:
     return "validé" if mae < r1 and mae < r2 else "non validé"
 
 
+def error_summary(tests: pd.DataFrame) -> dict:
+    """Mean error of the method with its interval, then both rules, for the tests of one distance."""
+    if tests.empty:
+        return {"n": 0}
+
+    def stat(s: pd.DataFrame) -> np.ndarray:
+        m = s[ERRORS].mean().to_numpy()
+        return np.array([m[0], m[0] - m[1], m[0] - m[2]])
+
+    mae, r1, r2 = tests[ERRORS].mean()
+    low, high = interval(week_bootstrap([tests], stat))
+    return {"unit": "s", "n": tests["run_id"].nunique(), "value": mae, "low": low[0], "high": high[0],
+            "r1": r1, "r2": r2, "note": (
+                f"R1 {fmt_num(r1)} s (écart {fmt_num(low[1])} à {fmt_num(high[1])}), "
+                f"R2 {fmt_num(r2)} s (écart {fmt_num(low[2])} à {fmt_num(high[2])}), {len(tests)} tests, "
+                f"biais moyen {fmt_num((tests['predicted_s'] - tests['actual_s']).mean())} s")}  # fmt: skip
+
+
+def load_inputs(con: duckdb.DuckDBPyConnection) -> tuple[pd.DataFrame, pd.DataFrame, Progression]:
+    """Segments, hard efforts and v1 tables, as used by studies 2 and 2b."""
+    efforts = load_efforts(con)
+    return fitness.load_segments(con), fitness.hard_vdot(efforts), Progression(efforts, load_runs(con)["date"].max())
+
+
 def main() -> int:
     with duckdb.connect(str(DB_PATH)) as con:
-        seg = fitness.load_segments(con)
-        efforts = load_efforts(con)
-        hard = fitness.hard_vdot(efforts)
-        v1 = Progression(efforts, first_month(con), load_runs(con)["date"].max())
+        seg, hard, v1 = load_inputs(con)
         tests = backtest(seg, hard, v1)
         write_mart(con, "forecast_backtest", tests.drop(columns="week"))
 
@@ -120,36 +147,25 @@ def main() -> int:
 
         results, rows = [], []
         for target in TARGETS:
-            own = tests[tests["distance_m"] == target]
-            n = own["run_id"].nunique()
-            result = {"item": f"mae_{target:g}", "label": f"Erreur moyenne sur {dist_label(target)}", "unit": "s", "n": n,
-                      "criterion": f"MAE sous R1 et R2, avec au moins {MIN_EFFORTS} efforts"}  # fmt: skip
-            mae, r1, r2 = own[ERRORS].mean() if len(own) else (np.nan,) * 3
-            status = verdict(n, mae, r1, r2)
-            if len(own):
-                def stat(s: pd.DataFrame) -> np.ndarray:
-                    m = s[ERRORS].mean().to_numpy()
-                    return np.array([m[0], m[0] - m[1], m[0] - m[2]])
-
-                low, high = interval(week_bootstrap([own], stat))
-                result |= {"value": mae, "low": low[0], "high": high[0], "note": (
-                    f"R1 {fmt_num(r1)} s (écart {fmt_num(low[1])} à {fmt_num(high[1])}), "
-                    f"R2 {fmt_num(r2)} s (écart {fmt_num(low[2])} à {fmt_num(high[2])}), {len(own)} tests, "
-                    f"biais moyen {fmt_num((own['predicted_s'] - own['actual_s']).mean())} s")}  # fmt: skip
-            results.append({**result, "verdict": status})
-
+            found = error_summary(tests[tests["distance_m"] == target])
+            status = verdict(found["n"], found.get("value"), found.get("r1"), found.get("r2"))
+            results.append({"item": f"mae_{target:g}", "label": f"Erreur moyenne sur {dist_label(target)}",
+                            "criterion": f"MAE sous R1 et R2, avec au moins {MIN_EFFORTS} efforts",
+                            "verdict": status, **found})  # fmt: skip
             validated = status == "validé"
             today = model.times(target, [model.index.iloc[-1]])
             if today is not None:
-                margin = mae if validated else ten_share * today[0]
-                rows.append((target, now, "estimation", validated, today[0], margin))
+                margin = found["value"] if validated else ten_share * today[0]
+                rows.append((target, now, "estimation du jour", validated, today[0], margin))
             future = model.project(target, ahead) if validated else None
             if future is not None:
-                rows += [(target, m, "forecast", validated, t, mae) for m, t in zip(ahead, future)]
+                rows += [(target, m, "prévision", validated, t, found["value"]) for m, t in zip(ahead, future)]
         table = pd.DataFrame(rows, columns=["distance_m", "month", "kind", "validated", "time_s", "margin_s"])
+        table.insert(1, "distance", table["distance_m"].map(dist_label))
         table["month"] = table["month"].dt.date
+        table["low_s"], table["high_s"] = table["time_s"] - table["margin_s"], table["time_s"] + table["margin_s"]
         write_mart(con, "performance_forecasts", table)
-        write_results(con, 2, results)
+        write_results(con, "2", results)
     return 0
 
 

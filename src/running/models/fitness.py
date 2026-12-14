@@ -148,7 +148,7 @@ def main() -> int:
         def span(ix) -> str:
             return f"{months[ix[0]]:%m/%Y} à {months[ix[-1]]:%m/%Y} : {pace(index[ix].mean()):.0f} s/km"
 
-        write_results(con, 1, [
+        write_results(con, "1", [
             {"item": "index_validity", "label": "Corrélation entre l'indice et le meilleur VDOT du mois", "unit": "rho",
              "value": rho, "low": low[m + k + 1], "high": high[m + k + 1], "n": n_months,
              "criterion": "Spearman >= 0,5", "verdict": "validé" if rho >= MIN_SPEARMAN else "non validé",
