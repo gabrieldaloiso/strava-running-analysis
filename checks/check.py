@@ -23,6 +23,9 @@ DB_PATH = ROOT / "data" / "strava.duckdb"
 EXCLUDED = ROOT / "config" / "excluded_activities.csv"
 EXPECTED = json.loads((ROOT / "checks" / "expected.json").read_text())
 
+# Days without a new run before make check prints a warning.
+FRESH_DAYS = 3
+
 OK, KO, SKIP, WARN = "✅", "❌", "⏸️ ", "⚠️ "
 results: list[bool] = []
 warnings: list[str] = []
@@ -437,6 +440,12 @@ def check_v2_layers() -> None:
                "core.daily_load : un jour par ligne sans trou, toutes les sorties et toute la charge")
         report(one("SELECT min(day) FROM core.daily_load")[0] == first_day and last_day >= date.today() - timedelta(days=1),
                "core.daily_load va de la première sortie à aujourd'hui")
+
+        # A rest week is normal, so an old latest run is a warning and not a failure.
+        last_run = one("SELECT max(local_date) FROM core.runs")[0]
+        age = (date.today() - last_run).days
+        if age > FRESH_DAYS:
+            warn(f"dernière sortie il y a {age} jours ({last_run}) : repos, ou synchronisation en panne")
 
         # Weather
         missing = con.execute(

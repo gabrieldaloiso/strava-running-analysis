@@ -7,10 +7,8 @@
     <string>local.strava-running-analysis.refresh</string>
     <key>ProgramArguments</key>
     <array>
-        <string>__REPO__/.venv/bin/python</string>
-        <string>-m</string>
-        <string>running.pipeline</string>
-        <string>--scheduled</string>
+        <string>/bin/bash</string>
+        <string>__REPO__/config/launchd/run_refresh.sh</string>
     </array>
     <key>WorkingDirectory</key>
     <string>__REPO__</string>

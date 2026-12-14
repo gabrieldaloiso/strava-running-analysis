@@ -3,11 +3,11 @@
 Steps run in order and the run stops at the first failure.
 Each run writes logs/refresh-YYYY-MM-DD-HHMM.log.
 
---scheduled is used by the launchd agent:
-- it skips the run if a run already succeeded today (logs/last_success)
-- it waits for the network before the first step
-- it executes the notebook to a copy in logs/notebook/, so no tracked file changes
-- it shows a macOS notification on failure
+--scheduled is used by the launchd agent, through config/launchd/run_refresh.sh.
+The wrapper shows the macOS notification on failure. This mode:
+- skips the run if a run already succeeded today (logs/last_success)
+- waits for the network before the first step
+- executes the notebook to a copy in logs/notebook/, so no tracked file changes
 """
 
 import subprocess
@@ -64,11 +64,6 @@ def network_up() -> bool:
     return True
 
 
-def notify(message: str) -> None:
-    script = f'display notification "{message}" with title "strava-running-analysis"'
-    subprocess.run(["osascript", "-e", script], check=False)
-
-
 def main(scheduled: bool) -> int:
     LOGS.mkdir(exist_ok=True)
     today = date.today().isoformat()
@@ -82,8 +77,6 @@ def main(scheduled: bool) -> int:
 
         def fail(message: str, code: int) -> int:
             out(f"\n{message}\n")
-            if scheduled:
-                notify(message)
             print(f"log: {log_path}")
             return code
 
