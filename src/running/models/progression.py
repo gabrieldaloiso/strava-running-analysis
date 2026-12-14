@@ -129,7 +129,7 @@ def forecasts(efforts: pd.DataFrame, start: pd.Timestamp, latest) -> pd.DataFram
 
 def first_month(con: duckdb.DuckDBPyConnection) -> pd.Timestamp:
     """Day 0 of the plateau curve: first month with an effort, reliable or not."""
-    return pd.Timestamp(con.execute("SELECT min(month) FROM marts.monthly_best").fetchone()[0])
+    return pd.Timestamp(con.execute("SELECT min(month) FROM marts.monthly_best").fetchall()[0][0])
 
 
 def main() -> int:

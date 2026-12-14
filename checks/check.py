@@ -471,11 +471,30 @@ def check_v2_layers() -> None:
         report(bad_weather == 0, "météo dans des bornes plausibles")
 
 
+# Studies with results in marts.study_results.
+STUDIES = {1}
+
+
+def check_studies() -> None:
+    print("\nÉtudes : marts.study_results")
+    if not DB_PATH.exists():
+        print(f"  {SKIP} base absente, lance make build")
+        return
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        res = con.execute("SELECT * FROM marts.study_results").df()
+        index = con.execute("SELECT pace_s_per_km FROM marts.fitness_index WHERE pace_s_per_km IS NOT NULL").df()
+    report(set(res["study"]) == STUDIES, f"résultats présents pour les études {sorted(STUDIES)}")
+    report(not res.duplicated(["study", "item"]).any(), "une ligne par étude et par résultat")
+    report(res["verdict"].notna().all(), "chaque résultat a un verdict")
+    report(not (res["low"] > res["high"]).any(), "bornes des intervalles dans l'ordre")
+    report(len(index) > 0 and index["pace_s_per_km"].between(180, 720).all(), "indice de forme entre 3:00 et 12:00 par km")
+
+
 def main() -> int:
     print("Contrôles des données et des exports")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
                   check_pr_progression_reliable, check_v2_layers,
-                  check_marathon_scenarios, check_progression_forecasts):
+                  check_marathon_scenarios, check_progression_forecasts, check_studies):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

@@ -99,7 +99,7 @@ def rolling_origins(
 def week_start(dates) -> pd.Series:
     """Monday of the week of each date."""
     d = pd.to_datetime(pd.Series(dates))
-    return d - pd.to_timedelta(d.dt.weekday, unit="D")
+    return d - pd.to_timedelta(d.dt.day_of_week, unit="D")
 
 
 def week_bootstrap(
@@ -126,3 +126,32 @@ def interval(draws: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """95 % percentile interval of each column. Resamples where a value is undefined are left out."""
     low, high = np.nanpercentile(draws, [2.5, 97.5], axis=0)
     return low, high
+
+
+# Study results ---------------------------------------------------------
+
+RESULT_COLUMNS = {
+    "study": "INTEGER", "item": "VARCHAR", "label": "VARCHAR", "unit": "VARCHAR",
+    "value": "DOUBLE", "low": "DOUBLE", "high": "DOUBLE", "n": "INTEGER",
+    "criterion": "VARCHAR", "verdict": "VARCHAR", "note": "VARCHAR",
+}  # fmt: skip
+
+
+def write_results(con: duckdb.DuckDBPyConnection, study: int, rows: list[dict]) -> None:
+    """Replace the rows of one study in marts.study_results. low and high are the 95 % interval."""
+    columns = ", ".join(f"{c} {t}" for c, t in RESULT_COLUMNS.items())
+    con.execute(f"CREATE TABLE IF NOT EXISTS marts.study_results ({columns})")
+    con.execute("DELETE FROM marts.study_results WHERE study = ?", [study])
+    for row in rows:
+        values = [study, *(row.get(c) for c in list(RESULT_COLUMNS)[1:])]
+        values = [None if isinstance(v, float) and np.isnan(v) else v for v in values]
+        con.execute(f"INSERT INTO marts.study_results VALUES ({', '.join('?' * len(values))})", values)
+        low, high = row.get("low"), row.get("high")
+        span = "" if low is None else f" [{low:.3f} ; {high:.3f}]"
+        value = "" if row.get("value") is None else f"{row['value']:.3f}{span} {row.get('unit') or ''}"
+        print(f"  {row['item']}: {value} n={row.get('n')} | {row.get('verdict') or ''} | {row.get('note') or ''}")
+
+
+def month_start(dates) -> pd.Series:
+    """First day of the month of each date."""
+    return pd.to_datetime(pd.Series(dates)).dt.to_period("M").dt.to_timestamp()
