@@ -10,7 +10,7 @@ Qu'est-ce qui me limite sur les longues distances ? Et ma façon de m'entraîner
 
 **2. La dérive cardiaque.** Elle se mesure sur les sorties de 60 minutes ou plus courues à allure régulière (variation de vitesse sous 15 %, 10 premières minutes exclues). On compare la vitesse par battement de cœur entre la première et la seconde moitié. Une dérive inférieure à 5 % est le repère classique d'une bonne endurance de base (Friel).
 
-**3. La répartition de l'intensité.** On calcule le temps passé dans chaque zone cardiaque Garmin, par mois. On le regroupe en trois blocs : facile (zones 1 et 2), modéré (zone 3), dur (zones 4 et 5). La référence est le modèle « 80/20 » observé chez les coureurs d'endurance (Seiler) : environ 80 % du temps en facile.
+**3. La répartition de l'intensité.** On calcule, par mois, le temps passé dans les trois zones du modèle de Seiler, en part du cardio max : facile (sous 82 %), modéré (de 82 à 87 %), dur (au-dessus de 87 %). La référence est le modèle « 80/20 » observé chez les coureurs d'endurance, qui utilise ces trois zones : environ 80 % du temps en facile. Les zones Garmin ne sont pas utilisées, voir l'[amendement du 14/12/2026](README.md#amendement-du-14122026-avant-tout-résultat-des-études-3-à-5).
 
 ## Critères (fixés le 10/12/2026)
 

@@ -16,7 +16,7 @@ La section « Résultat » de chaque fiche est générée par `make report` à p
 
 - **Sources** : 142 sorties au 09/12/2026. Strava (septembre 2025 à août 2026, téléphone) et Garmin Forerunner 165 (depuis le 13/08/2026). La montre n'est portée que pendant les sorties : aucune donnée de journée ni de nuit.
 - **Fréquence cardiaque** : sur les enregistrements téléphone, le cardio n'arrive qu'environ un point sur cinq. La règle d'origine (prolongation de 10 s, seuil de 80 % par sortie) est remplacée par celle de l'[amendement](#amendement-du-10122026-appliqué-le-14122026-avant-tout-résultat) : interpolation sur 30 s maximum, seuil de 80 % par segment de 1 km.
-- **Zones cardiaques** : celles de Garmin (cardio max et cardio de repos réglés dans le profil), appliquées à tout l'historique.
+- **Cardio de repos, cardio max et zones** : mesurés et stockés localement, jamais publiés. Les zones de Garmin ne sont plus utilisées, voir l'[amendement du 14/12/2026](#amendement-du-14122026-avant-tout-résultat-des-études-3-à-5).
 - **Météo** : température, humidité et vent de l'air, pris dans les archives Open-Meteo à l'heure de départ. La position de départ est arrondie à 0,1° (environ 10 km), utilisée seulement pour la requête et jamais publiée. La température de la montre n'est pas utilisée, car la chaleur du corps la fausse.
 - **Efforts appuyés** : un effort est appuyé s'il est à 5 % ou moins du record à date sur sa distance.
 - **Incertitude** : chaque effet est donné avec un intervalle à 95 %, calculé par bootstrap par semaine (on tire des semaines entières au hasard, pour respecter la dépendance entre sorties proches).
@@ -51,3 +51,21 @@ Au moment de cet amendement, aucun résultat des études 1 à 5 n'existait : ni 
 | Couverture par sortie, règle amendée | 49 sorties à 80 % ou plus, 23 entre 50 et 80 %, 3 sous 50 % |
 
 **Limite** : la correction du TRIMP suppose que l'intensité est la même pendant les trous que pendant le reste de la sortie.
+
+## Amendement du 14/12/2026 (avant tout résultat des études 3 à 5)
+
+**Ce qui existait déjà** : les résultats des études 1 et 2, qui n'utilisent ni le cardio de repos, ni le cardio max, ni les zones. De l'étude 3, seule la valeur de l'exposant de fatigue avait été calculée, pour le contrôle de Riegel du marathon. Elle n'utilise pas le cardio. Aucun autre résultat des études 3 à 5 n'existait. **Aucun critère de réussite ne change.**
+
+**Pourquoi** : le profil Garmin indique un cardio de repos de 160 bpm. C'est impossible : je ne porte la montre que pour courir, donc Garmin ne peut pas le mesurer. Avec cette valeur, le TRIMP compte comme nulle toute course sous 160 bpm. Les zones de Garmin sont inutilisables elles aussi : la zone 1 commence exactement à cette valeur, et les zones 1 à 3 ne font que 1 bpm de large.
+
+**Ce qui change**
+
+| Sujet | Règle d'origine | Règle amendée |
+|---|---|---|
+| Cardio de repos | Profil Garmin | Mesuré par moi-même, allongé, après 5 minutes |
+| Cardio max | Profil Garmin | Plus haute valeur tenue au moins 30 s dans mes sorties, car elle dépasse celle du profil. Les pics isolés sont ignorés |
+| Répartition de l'intensité (étude 3) | 5 zones Garmin regroupées en 3 blocs | Modèle à 3 zones de Seiler, en part du cardio max : facile sous 82 %, modéré de 82 à 87 %, dur au-dessus de 87 %. C'est le modèle d'où vient le repère 80/20 |
+| Zones d'affichage | Zones Garmin | 5 zones à 50, 60, 70, 80 et 90 % du cardio max. Pour les graphiques seulement, jamais pour un résultat |
+| Robustesse (étude 4) | Non prévue | Les résultats fondés sur le TRIMP sont aussi calculés avec un cardio de repos 10 bpm plus bas et 10 bpm plus haut. Le résultat dit si un verdict change |
+
+**Confidentialité** : ces valeurs sont dans `config/athlete.csv`, un fichier local ignoré par Git. Elles ne figurent dans aucun résultat, graphique ou fiche. Le modèle de fichier est `config/athlete.example.csv`, avec des valeurs fictives.
