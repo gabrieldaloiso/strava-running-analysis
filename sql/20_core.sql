@@ -4,7 +4,7 @@
 -- For the 41 pairs, the Strava row and the Strava points are kept, like in v1.
 -- Garmin fields (training effect, RPE, power, running dynamics) are joined
 -- through garmin_activity_id, so the pairs get them too.
--- Heart rate fill, TRIMP, segments and daily load are added by
+-- Heart rate interpolation, TRIMP, segments and daily load are added by
 -- src/running/features/build.py. Efforts come from sql/21_efforts.sql.
 -- =====================================================================
 

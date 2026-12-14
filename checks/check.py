@@ -356,8 +356,8 @@ def check_pr_progression_reliable() -> None:
     report(not missing, "au moins une ligne par distance" + ("" if not missing else f" (manquantes : {missing})"))
 
 
-# Frozen: phone runs of the Strava history with heart rate on 80 % of points or more after the fill.
-PHONE_USABLE = 45
+# Frozen: 1 km segments of the phone runs with heart rate on 80 % of their duration or more.
+PHONE_USABLE = 537
 WEATHER_LAG_DAYS = 7
 # A column name that matches this pattern must never exist in staging, core or marts.
 FORBIDDEN_COLUMN = re.compile(
@@ -411,25 +411,30 @@ def check_v2_layers() -> None:
         report(bad_hard == 0, "efforts appuyés : à 5 % du record à date, jamais haversine")
 
         # Heart rate coverage
-        usable_rule = one("SELECT count(*) FROM core.runs WHERE hr_usable <> (hr_coverage >= 0.8)")[0]
-        report(usable_rule == 0, "hr_usable vaut hr_coverage >= 80 %")
-        watch_bad = one("SELECT count(*) FROM core.runs WHERE device <> 'phone' AND NOT hr_usable")[0]
-        report(watch_bad == 0, "chaque sortie de la montre a un cardio utilisable")
-        phone_usable = one("SELECT count(*) FROM core.runs WHERE device = 'phone' AND hr_usable")[0]
-        report(phone_usable == PHONE_USABLE, f"{PHONE_USABLE} sorties téléphone avec cardio utilisable"
+        usable_rule = one("SELECT count(*) FROM core.segments_1km WHERE hr_usable <> (hr_coverage >= 0.8)")[0]
+        report(usable_rule == 0, "segments : hr_usable vaut hr_coverage >= 80 %")
+        watch_bad = one("SELECT count(*) FROM core.runs WHERE device <> 'phone' AND hr_coverage < 0.8")[0]
+        report(watch_bad == 0, "chaque sortie de la montre a un cardio sur 80 % de sa durée ou plus")
+        phone_usable = one("SELECT count(*) FROM core.segments_1km WHERE device = 'phone' AND hr_usable")[0]
+        report(phone_usable == PHONE_USABLE, f"{PHONE_USABLE} segments du téléphone avec cardio utilisable"
                + ("" if phone_usable == PHONE_USABLE else f" (trouvé {phone_usable})"))
         filled_gap = one(
-            "SELECT count(*) FROM core.track_points WHERE heart_rate IS NOT NULL AND heart_rate_filled IS NULL"
+            "SELECT count(*) FROM core.track_points WHERE heart_rate IS NOT NULL AND heart_rate_filled IS DISTINCT FROM heart_rate"
         )[0]
-        report(filled_gap == 0, "le cardio prolongé garde chaque mesure d'origine")
+        report(filled_gap == 0, "le cardio interpolé garde chaque mesure d'origine")
 
         # Load
-        bad_trimp, n_estimated, n_no_hr = one(
-            "SELECT count(*) FILTER (WHERE trimp IS NULL OR trimp < 0), count(*) FILTER (WHERE trimp_estimated), "
-            "count(*) FILTER (WHERE hr_coverage = 0) FROM core.runs"
+        bad_trimp, n_flagged_wrong, n_scaled, n_estimated = one(
+            "SELECT count(*) FILTER (WHERE trimp IS NULL OR trimp < 0), "
+            "count(*) FILTER (WHERE trimp_estimated <> (hr_coverage < 0.5) "
+            "OR trimp_scaled <> (hr_coverage >= 0.5 AND hr_coverage < 1)), "
+            "count(*) FILTER (WHERE trimp_scaled), count(*) FILTER (WHERE trimp_estimated) FROM core.runs"
         )
         report(bad_trimp == 0, "TRIMP présent et positif sur chaque sortie")
-        report(n_estimated == n_no_hr, f"TRIMP estimé seulement pour les {n_no_hr} sorties sans cardio")
+        report(n_flagged_wrong == 0, "TRIMP estimé sous 50 % de couverture, corrigé entre 50 et 100 %")
+        days_flags = one("SELECT sum(n_scaled), sum(n_estimated) FROM core.daily_load")
+        report(days_flags == (n_scaled, n_estimated),
+               f"core.daily_load signale les {n_scaled} TRIMP corrigés et les {n_estimated} estimés")
         n_days, span, runs_sum, load_gap = one(
             "SELECT count(*), datediff('day', min(day), max(day)) + 1, sum(n_runs), "
             "abs(sum(load) - (SELECT sum(trimp) FROM core.runs)) FROM core.daily_load"

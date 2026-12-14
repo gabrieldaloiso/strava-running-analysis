@@ -1,42 +1,70 @@
-"""Heart rate fill, Banister TRIMP and the fitness and fatigue model."""
+"""Heart rate interpolation, Banister TRIMP and the fitness and fatigue model.
+
+The rules come from the amendment in docs/etudes/README.md.
+Duration always means recorded time. Two points more than MAX_GAP_S apart are a pause,
+and a pause counts neither in the total duration nor in the covered one.
+"""
 
 import numpy as np
 import pandas as pd
 
-MAX_GAP_S = 10
+MAX_GAP_S = 30
+# A segment, or half a run, is usable when heart rate covers this share of its duration.
 USABLE_SHARE = 0.8
-# A point counts for TRIMP at most this long, so a pause adds no load.
-MAX_STEP_S = 10
+# Under this share, the TRIMP of a run is estimated from duration and speed.
+MIN_TRIMP_SHARE = 0.5
 
 
-def fill(t_s: np.ndarray, hr: np.ndarray, max_gap_s: float = MAX_GAP_S) -> np.ndarray:
-    """Forward fill heart rate for at most max_gap_s seconds after the last sample."""
-    t_s = np.asarray(t_s, dtype=float)
+def interpolate(t_s: np.ndarray, hr: np.ndarray, max_gap_s: float = MAX_GAP_S) -> np.ndarray:
+    """Linear interpolation between two samples at most max_gap_s apart. Longer gaps stay empty."""
+    t = np.asarray(t_s, dtype=float)
     hr = np.asarray(hr, dtype=float)
-    has = ~np.isnan(hr)
-    last_t = pd.Series(np.where(has, t_s, np.nan)).ffill().to_numpy()
-    filled = pd.Series(hr).ffill().to_numpy()
-    return np.where(t_s - last_t <= max_gap_s, filled, np.nan)
+    known = np.flatnonzero(~np.isnan(hr))
+    if len(known) < 2:
+        return hr.copy()
+    inside = np.interp(t, t[known], hr[known], left=np.nan, right=np.nan)
+    # Index of the samples around each point.
+    after = np.searchsorted(known, np.arange(len(t)), side="left").clip(1, len(known) - 1)
+    gap = t[known[after]] - t[known[after - 1]]
+    return np.where(~np.isnan(hr), hr, np.where(gap <= max_gap_s, inside, np.nan))
 
 
-def coverage(hr_filled: np.ndarray) -> float:
-    """Share of points with a heart rate."""
-    hr_filled = np.asarray(hr_filled, dtype=float)
-    return float((~np.isnan(hr_filled)).mean()) if len(hr_filled) else 0.0
+def intervals(t_s: np.ndarray, hr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Recorded seconds between consecutive points, and the mean heart rate of each interval.
 
-
-def trimp(t_s: np.ndarray, hr_filled: np.ndarray, hr_rest: float, hr_max: float) -> float:
-    """Banister TRIMP summed point by point: minutes x r x 0.64 x e^(1.92 r).
-
-    r is the heart rate reserve share, clipped to [0, 1]. Each point lasts until the next one,
-    at most MAX_STEP_S. Points without heart rate add nothing.
+    A pause lasts 0 s. The heart rate is NaN when one of the two points has none.
     """
-    t_s = np.asarray(t_s, dtype=float)
-    hr = np.asarray(hr_filled, dtype=float)
-    step = np.clip(np.diff(t_s, append=t_s[-1]), 0, MAX_STEP_S)
-    r = np.clip((hr - hr_rest) / (hr_max - hr_rest), 0, 1)
-    load = step / 60 * r * 0.64 * np.exp(1.92 * r)
-    return float(np.nansum(load))
+    step = np.diff(np.asarray(t_s, dtype=float))
+    hr = np.asarray(hr, dtype=float)
+    return np.where(step <= MAX_GAP_S, step, 0.0), (hr[:-1] + hr[1:]) / 2
+
+
+def coverage(t_s: np.ndarray, hr: np.ndarray) -> float:
+    """Share of the recorded duration with a heart rate."""
+    step, mid = intervals(t_s, hr)
+    return float(step[~np.isnan(mid)].sum() / step.sum()) if step.sum() > 0 else 0.0
+
+
+def mean_hr(t_s: np.ndarray, hr: np.ndarray) -> float:
+    """Time weighted mean heart rate over the covered duration."""
+    step, mid = intervals(t_s, hr)
+    known = ~np.isnan(mid)
+    return float((step[known] * mid[known]).sum() / step[known].sum()) if step[known].sum() > 0 else np.nan
+
+
+def trimp(t_s: np.ndarray, hr: np.ndarray, hr_rest: float, hr_max: float) -> float:
+    """Banister TRIMP summed over the covered intervals: minutes x r x 0.64 x e^(1.92 r).
+
+    r is the heart rate reserve share, clipped to [0, 1]. Intervals without heart rate add nothing.
+    """
+    step, mid = intervals(t_s, hr)
+    r = np.clip((mid - hr_rest) / (hr_max - hr_rest), 0, 1)
+    return float(np.nansum(step / 60 * r * 0.64 * np.exp(1.92 * r)))
+
+
+def scale_trimp(load: float, covered: float) -> float:
+    """TRIMP of the whole run from the covered part. NaN under MIN_TRIMP_SHARE, where it is estimated."""
+    return load / covered if covered >= MIN_TRIMP_SHARE else np.nan
 
 
 def fit_trimp_model(minutes: np.ndarray, speed_mps: np.ndarray, load: np.ndarray) -> np.ndarray:
