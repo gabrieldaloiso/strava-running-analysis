@@ -1,8 +1,10 @@
 """Heart rate interpolation, coverage, TRIMP and its scaling. All data are synthetic."""
 
 import numpy as np
+import pandas as pd
 import pytest
 
+from running.features import build
 from running.features import heart_rate as h
 
 NAN = np.nan
@@ -54,3 +56,23 @@ def test_scaled_trimp_matches_the_full_run():
 def test_trimp_is_not_scaled_under_half_coverage():
     assert np.isnan(h.scale_trimp(40.0, 0.49))
     assert h.scale_trimp(40.0, 0.5) == 80
+
+
+def test_daily_load_flags_scaled_and_estimated_runs():
+    """Three runs: full heart rate, 60 % of it, none. Rest days are kept."""
+    t = np.arange(0, 3601, 10.0)
+    frames = []
+    for run_id, share in ((1, 1.0), (2, 0.6), (3, 0.0)):
+        hr = np.where(t <= 3600 * share, 150.0, NAN) if share else np.full(len(t), NAN)
+        frames.append(pd.DataFrame({"run_id": run_id, "elapsed_s": t, "heart_rate_filled": hr}))
+    runs = pd.DataFrame({
+        "run_id": [1, 2, 3], "moving_time_s": 3600.0, "distance_km": 10.0,
+        "local_date": pd.to_datetime(["2025-01-01", "2025-01-02", "2025-01-05"]),
+    })  # fmt: skip
+    loads = build.run_loads(pd.concat(frames), runs, 60, 180)
+    assert loads["trimp_scaled"].tolist() == [False, True, False]
+    assert loads["trimp_estimated"].tolist() == [False, False, True]
+    assert loads["trimp"].to_numpy() == pytest.approx(loads["trimp"].iloc[0])
+    daily = build.daily_load(loads, pd.Timestamp("2025-01-06"))
+    assert len(daily) == 6
+    assert daily["n_scaled"].sum() == daily["n_estimated"].sum() == 1

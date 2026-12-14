@@ -2,9 +2,9 @@
 
 Raw zone, in data/raw/garmin/:
 - activities/{id}.json (activity list entry), activity_details/{id}.json (get_activity)
-- fit/{id}.fit, profile/heart_rate_zones.json
-Staging zone, in data/staging/: garmin_activities, garmin_track_points, garmin_laps,
-garmin_splits and garmin_hr_zones, as parquet files.
+- fit/{id}.fit
+Staging zone, in data/staging/: garmin_activities, garmin_track_points, garmin_laps
+and garmin_splits, as parquet files.
 Only whitelisted fields reach staging. Positions, place names, account fields,
 the FIT user_profile messages and body battery are never read.
 The API key and the bearer token are handled by the package only. They are never printed.
@@ -32,7 +32,6 @@ RAW_GARMIN = RAW / "garmin"
 RAW_JSON = RAW_GARMIN / "activities"
 RAW_DETAILS = RAW_GARMIN / "activity_details"
 RAW_FIT = RAW_GARMIN / "fit"
-RAW_PROFILE = RAW_GARMIN / "profile"
 
 START_DATE = "2026-08-13"
 PAGE_SIZE = 100
@@ -57,10 +56,6 @@ SPLIT_FIELDS = [
     "splitType", "noOfSplits", "distance", "duration", "movingDuration", "averageSpeed",
     "averageHR", "maxHR", "averagePower", "averageRunCadence", "strideLength",
     "groundContactTime", "verticalOscillation", "verticalRatio", "elevationGain", "elevationLoss",
-]  # fmt: skip
-ZONE_FIELDS = [
-    "sport", "trainingMethod", "maxHeartRateUsed", "restingHeartRateUsed",
-    "zone1Floor", "zone2Floor", "zone3Floor", "zone4Floor", "zone5Floor",
 ]  # fmt: skip
 # FIT record fields: output column, then the FIT names tried in order.
 RECORD_FIELDS = {
@@ -133,8 +128,8 @@ def list_runs(client: GarminPersonalApiClient) -> list[dict]:
 
 
 def download(client: GarminPersonalApiClient, runs: list[dict]) -> dict[str, int]:
-    """Write the missing JSON, details and FIT files, then refresh the HR zones."""
-    for folder in (RAW_JSON, RAW_DETAILS, RAW_FIT, RAW_PROFILE):
+    """Write the missing JSON, details and FIT files."""
+    for folder in (RAW_JSON, RAW_DETAILS, RAW_FIT):
         folder.mkdir(parents=True, exist_ok=True)
     counts = {"json": 0, "details": 0, "fit": 0}
     calls = 0
@@ -168,12 +163,6 @@ def download(client: GarminPersonalApiClient, runs: list[dict]) -> dict[str, int
             write_atomic(fit_path, zf.read(preferred if preferred in names else names[0]))
         counts["fit"] += 1
 
-    # Zones change when the profile changes, so they are read again on each run.
-    # On failure the previous file is kept.
-    try:
-        write_json(RAW_PROFILE / "heart_rate_zones.json", with_retry(client.get_heart_rate_zones))
-    except HttpError as exc:
-        print(f"  heart rate zones not refreshed: HTTP {exc.status_code}")
     return counts
 
 
@@ -203,14 +192,6 @@ def build_splits() -> pd.DataFrame:
         for split in details.get("splitSummaries") or []:
             rows.append({"activity_id": int(path.stem), **{f: split.get(f) for f in SPLIT_FIELDS}})
     return pd.DataFrame(rows, columns=["activity_id", *SPLIT_FIELDS])
-
-
-def build_hr_zones() -> pd.DataFrame:
-    path = RAW_PROFILE / "heart_rate_zones.json"
-    if not path.exists():
-        return pd.DataFrame(columns=ZONE_FIELDS)
-    zones = json.loads(path.read_text(encoding="utf-8"))
-    return pd.DataFrame([{f: z.get(f) for f in ZONE_FIELDS} for z in zones], columns=ZONE_FIELDS)
 
 
 # This FIT reader never reads a position field or the user_profile message.
@@ -286,7 +267,6 @@ def main() -> None:
         "garmin_track_points": points,
         "garmin_laps": laps,
         "garmin_splits": build_splits(),
-        "garmin_hr_zones": build_hr_zones(),
     }
     for name, df in tables.items():
         df.to_parquet(STAGING / f"{name}.parquet", index=False)

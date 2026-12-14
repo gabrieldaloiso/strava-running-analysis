@@ -143,9 +143,6 @@ SELECT
     g.avgStrideLength                              AS avg_stride_length_cm,
     g.avgVerticalOscillation                       AS avg_vertical_oscillation_cm,
     g.avgVerticalRatio                             AS avg_vertical_ratio,
-    g.hrTimeInZone_1 AS garmin_hr_zone1_s, g.hrTimeInZone_2 AS garmin_hr_zone2_s,
-    g.hrTimeInZone_3 AS garmin_hr_zone3_s, g.hrTimeInZone_4 AS garmin_hr_zone4_s,
-    g.hrTimeInZone_5 AS garmin_hr_zone5_s,
     g.powerTimeInZone_1 AS power_zone1_s, g.powerTimeInZone_2 AS power_zone2_s,
     g.powerTimeInZone_3 AS power_zone3_s, g.powerTimeInZone_4 AS power_zone4_s,
     g.powerTimeInZone_5 AS power_zone5_s

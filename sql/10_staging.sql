@@ -67,7 +67,6 @@ CREATE TABLE staging.garmin_activities   AS SELECT * FROM read_parquet('data/sta
 CREATE TABLE staging.garmin_track_points AS SELECT * FROM read_parquet('data/staging/garmin_track_points.parquet');
 CREATE TABLE staging.garmin_laps         AS SELECT * FROM read_parquet('data/staging/garmin_laps.parquet');
 CREATE TABLE staging.garmin_splits       AS SELECT * FROM read_parquet('data/staging/garmin_splits.parquet');
-CREATE TABLE staging.garmin_hr_zones     AS SELECT * FROM read_parquet('data/staging/garmin_hr_zones.parquet');
 CREATE TABLE staging.weather             AS SELECT * FROM read_parquet('data/staging/weather.parquet');
 
 

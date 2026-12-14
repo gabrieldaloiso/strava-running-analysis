@@ -83,6 +83,7 @@ Données au 28/11/2026.
 ```bash
 make setup                 # environnement virtuel et dépendances
 cp .env.example .env       # puis renseigner PUBLISH_DIR (dossier lu par Power BI)
+cp config/athlete.example.csv config/athlete.csv   # puis mettre son cardio de repos et max (reste local)
 # clé API Garmin dans ~/.config/garmin/connect-personal-api-key (jamais dans le dépôt)
 make refresh               # ingestion, build, SQL, modèles, contrôles, publication
 make test                  # linter et tests unitaires sur données synthétiques

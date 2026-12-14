@@ -1,0 +1,5 @@
+parameter,value,source,measured_on
+hr_rest,60,example,2026-01-01
+hr_max,190,example,2026-01-01
+easy_below,0.82,"Seiler 3 zone model, share of hr_max",2026-12-14
+hard_above,0.87,"Seiler 3 zone model, share of hr_max",2026-12-14
