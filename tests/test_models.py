@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from running.models import common
-from running.models.endurance import decoupling, fatigue_exponent
+from running.models.endurance import decoupling, drift_slope, fatigue_exponent, zone_seconds
 from running.models.marathon import scenarios
 from running.models.progression import Progression
 
@@ -98,3 +98,16 @@ def test_marathon_scenarios_are_ordered():
     table, longest = scenarios(runs, eff)
     assert table["marathon_s"].is_monotonic_increasing
     assert longest["target_m"] == common.SEMI_M
+
+
+def test_zone_seconds():
+    t = np.arange(0, 41, 10.0)
+    hr = np.array([100, 100, 100, 170, np.nan])  # intervals at 100, 100, 135, then unknown
+    assert zone_seconds(t, hr, [120, 150]).tolist() == [20, 10, 0]
+    assert zone_seconds(t, hr, [100, 135]).tolist() == [0, 20, 10]
+
+
+def test_drift_slope_per_month():
+    days = pd.date_range("2025-10-01", periods=6, freq="30D")
+    df = pd.DataFrame({"local_date": days, "drift_pct": 8 - 0.5 * np.arange(6) * 30 / 30.4375})
+    assert drift_slope(df) == pytest.approx(-0.5)
