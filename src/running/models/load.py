@@ -13,6 +13,9 @@ Choices where the study sheet leaves room, written before the first run:
 - The smallest detectable effect is 2.8 standard errors (80 % power at the 5 % level).
 - Quality is computed once, so the intervals leave out the uncertainty of the study 1 model.
 - The sensitivity rule builds TRIMP, daily load and regression again with another resting heart rate.
+
+Complement added after the first results, exploratory only: the same regression with CTL and ATL as two terms
+instead of their difference. It tells which of the two carries the effect of freshness.
 """
 
 import sys
@@ -29,6 +32,8 @@ from running.models import fitness
 from running.models.common import fmt_num, interval, week_bootstrap, week_start, write_mart, write_results
 
 SETTLE_DAYS = 42
+SPLIT_TERMS = {"ctl": "Forme de fond (CTL) seule, du 1er au 3e quartile",
+               "atl": "Fatigue (ATL) seule, du 1er au 3e quartile"}  # fmt: skip
 MIN_EFFECT = 1.0  # percent of speed
 POWER_FACTOR = 2.8
 REST_SHIFT = 10
@@ -54,7 +59,7 @@ def before_run(runs: pd.DataFrame, daily: pd.DataFrame) -> pd.DataFrame:
     """Freshness, ratio and rest days known before each run. The first 42 days are left out."""
     day = pd.to_datetime(runs["local_date"])
     eve = daily.reindex(day - pd.Timedelta(days=1))
-    out = runs.assign(tsb=eve["tsb"].to_numpy(), acwr=eve["acwr"].to_numpy())
+    out = runs.assign(**{c: eve[c].to_numpy() for c in ("ctl", "atl", "tsb", "acwr")})
     run_days = np.sort(daily.index[daily["n_runs"] > 0])
     previous = np.searchsorted(run_days, day.to_numpy()) - 1
     gap = np.where(previous >= 0, (day.to_numpy() - run_days[previous]) / np.timedelta64(1, "D"), np.nan)
@@ -63,21 +68,36 @@ def before_run(runs: pd.DataFrame, daily: pd.DataFrame) -> pd.DataFrame:
     return out.dropna(subset=["tsb", "acwr", "rest_days", "quality_pct"]).reset_index(drop=True)
 
 
+def regression(data: pd.DataFrame, columns: list[str]) -> np.ndarray:
+    """Robust coefficients of quality on these columns, then on 0, 2 and 3 or more rest days against 1."""
+    rest = data["rest_days"].clip(upper=3)
+    x = np.column_stack([np.ones(len(data)), data[columns], rest == 0, rest == 2, rest == 3]).astype(float)
+    if np.linalg.matrix_rank(x) < x.shape[1]:
+        return np.full(x.shape[1], np.nan)
+    return sm.RLM(data["quality_pct"].to_numpy(), x, M=sm.robust.norms.HuberT()).fit().params
+
+
 def effects(data: pd.DataFrame, steps: dict[str, float]) -> np.ndarray:
     """Effect on quality of a realistic change of each factor, in percent of speed, in the order of TERMS."""
-    rest = data["rest_days"].clip(upper=3)
-    x = np.column_stack([np.ones(len(data)), data["tsb"], data["acwr"], rest == 0, rest == 2, rest == 3]).astype(float)
-    if np.linalg.matrix_rank(x) < x.shape[1]:
-        return np.full(len(TERMS), np.nan)
-    b = sm.RLM(data["quality_pct"].to_numpy(), x, M=sm.robust.norms.HuberT()).fit().params
+    b = regression(data, ["tsb", "acwr"])
     return np.array([b[1] * steps["tsb"], b[5], b[2] * steps["acwr"]])
+
+
+def split_effects(data: pd.DataFrame, steps: dict[str, float]) -> np.ndarray:
+    """Same regression with CTL and ATL instead of TSB. Effects in the order of SPLIT_TERMS."""
+    b = regression(data, ["ctl", "atl", "acwr"])
+    return np.array([b[1] * steps["ctl"], b[2] * steps["atl"]])
+
+
+def quartile_steps(data: pd.DataFrame, columns: list[str]) -> dict[str, float]:
+    return {c: float(data[c].quantile(0.75) - data[c].quantile(0.25)) for c in columns}
 
 
 def analyse(quality: pd.DataFrame, daily: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Runs used, then one row per factor with its effect, interval, smallest detectable effect and verdict."""
     data = before_run(quality, daily)
     data["week"] = week_start(data["local_date"]).to_numpy()
-    steps = {c: float(data[c].quantile(0.75) - data[c].quantile(0.25)) for c in ("tsb", "acwr")}
+    steps = quartile_steps(data, ["tsb", "acwr"])
     draws = week_bootstrap([data], lambda s: effects(s, steps))
     low, high = interval(draws)
     table = pd.DataFrame({"factor": list(TERMS), "effect": effects(data, steps), "low": low, "high": high,
@@ -98,12 +118,11 @@ def main() -> int:
         last_day = con.execute("SELECT max(day) FROM core.daily_load").fetchall()[0][0]
         felt = con.execute("SELECT run_id, rpe, feel FROM core.runs WHERE rpe IS NOT NULL").df()
 
-        tables = {}
+        tables, samples = {}, {}
         for shift in (0, -REST_SHIFT, REST_SHIFT):
             loads = run_loads(points, runs, body.hr_rest + shift, body.hr_max)
-            used, tables[shift] = analyse(quality, daily_load(loads, last_day))
-            if shift == 0:
-                data = used
+            samples[shift], tables[shift] = analyse(quality, daily_load(loads, last_day))
+        data = samples[0]
         write_mart(con, "run_quality", quality.merge(
             data[["run_id", "tsb", "acwr", "rest_days"]], on="run_id", how="left"))  # fmt: skip
         write_mart(con, "load_effects", pd.concat(
@@ -125,6 +144,19 @@ def main() -> int:
                         f"{fmt_num(others[0]['effect'])} %, plus haut : {fmt_num(others[1]['effect'])} %, "
                         f"verdict {'modifié' if changed else 'inchangé'}"
                         + (f". Sorties par jours de repos : {counts}" if factor == "rest" else ""),
+            })  # fmt: skip
+        # Complement with CTL and ATL apart, exploratory.
+        split = {s: split_effects(d, quartile_steps(d, list(SPLIT_TERMS))) for s, d in samples.items()}
+        steps = quartile_steps(data, list(SPLIT_TERMS))
+        low, high = interval(week_bootstrap([data], lambda s: split_effects(s, steps)))
+        for i, (factor, label) in enumerate(SPLIT_TERMS.items()):
+            results.append({
+                "item": f"split_{factor}", "label": label, "unit": "% de vitesse",
+                "value": split[0][i], "low": low[i], "high": high[i], "n": len(data),
+                "criterion": "aucun", "verdict": "exploratoire, après coup",
+                "note": f"Cardio de repos 10 bpm plus bas : {fmt_num(split[-REST_SHIFT][i])} %, "
+                        f"plus haut : {fmt_num(split[REST_SHIFT][i])} %. "
+                        f"Corrélation entre CTL et ATL : {fmt_num(data['ctl'].corr(data['atl']), 2)}",
             })  # fmt: skip
         # Secondary measure, described only.
         joined = felt.merge(data, on="run_id")

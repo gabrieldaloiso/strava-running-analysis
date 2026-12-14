@@ -168,3 +168,13 @@ def test_best_only_line_removes_the_pull_of_slower_efforts():
     )
     assert best == pytest.approx(alone)
     assert mixed > alone + 30
+
+
+def test_split_finds_which_of_ctl_and_atl_matters():
+    runs, daily = load_data(rest_effect=0)
+    data = load.before_run(runs, daily)
+    data["quality_pct"] += 0.4 * data["ctl"]
+    steps = load.quartile_steps(data, ["ctl", "atl"])
+    ctl, atl = load.split_effects(data, steps)
+    assert ctl == pytest.approx(0.4 * steps["ctl"], rel=0.25)
+    assert abs(atl) < 0.5
