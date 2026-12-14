@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from running.features.heart_rate import fitness_fatigue
-from running.models import fitness, forecast, load
+from running.models import fitness, forecast, load, stride
 
 
 def segments(gain_per_month=0.02, switch=0.0, seed=0):
@@ -124,3 +124,33 @@ def test_run_quality_is_the_gap_to_the_model():
     quality = load.run_quality(seg).set_index("run_id")["quality_pct"]
     assert quality.idxmax() == 60
     assert quality[60] == pytest.approx(10, abs=1.0)
+
+
+def long_run(run_id, late=1.0, speed_drop=0.0):
+    """80 minutes with a cadence that follows speed, then a planted change in the last quarter."""
+    t = np.arange(0, 4801, dtype=float)
+    rng = np.random.default_rng(run_id)
+    speed = np.repeat(3 + rng.normal(0, 0.1, 81), 60)[: len(t)] - speed_drop * (t >= 3600)
+    cadence = 80 * np.exp(0.1 * (speed - 3)) * np.where(t >= 3600, late, 1.0)
+    p = pd.DataFrame({"elapsed_s": t, "distance_m": np.append(0, np.cumsum(speed[:-1])), **dict.fromkeys(stride.MEASURES, 1.0)})
+    return stride.quarter_minutes(p.assign(cadence=cadence)).assign(run_id=run_id)
+
+
+def test_late_change_is_measured_at_equal_speed():
+    slower = pd.concat([long_run(i, speed_drop=0.3) for i in range(3)])
+    assert stride.late_change(slower, "cadence") == pytest.approx(0, abs=0.1)
+    tired = pd.concat([long_run(i, late=0.97, speed_drop=0.3) for i in range(3)])
+    assert stride.late_change(tired, "cadence") == pytest.approx(-3, abs=0.1)
+
+
+def test_short_run_is_left_out():
+    short = pd.DataFrame({"elapsed_s": [0.0, 10.0], "distance_m": [0.0, 30.0], **dict.fromkeys(stride.MEASURES, 1.0)})
+    assert stride.quarter_minutes(short).empty
+
+
+def test_shoe_effect_at_equal_distance_and_intensity():
+    rng = np.random.default_rng(7)
+    runs = pd.DataFrame({"gear": np.where(rng.random(80) < 0.3, "B", "A"), "distance_km": rng.uniform(5, 20, 80),
+                         "avg_hr": rng.normal(160, 8, 80)})  # fmt: skip
+    runs["quality_pct"] = 2 * (runs["gear"] == "B") + 0.1 * (runs["avg_hr"] - 160) + rng.normal(0, 0.2, 80)
+    assert stride.shoe_effects(runs, ["A", "B"])[0] == pytest.approx(2, abs=0.2)

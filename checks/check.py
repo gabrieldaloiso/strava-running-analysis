@@ -472,7 +472,7 @@ def check_v2_layers() -> None:
 
 
 # Studies with results in marts.study_results.
-STUDIES = {1, 2, 3, 4}
+STUDIES = {1, 2, 3, 4, 5}
 
 
 def check_studies() -> None:

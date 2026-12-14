@@ -2,9 +2,9 @@
 
 import sys
 
-from running.models import endurance, fitness, forecast, load, marathon, progression
+from running.models import endurance, fitness, forecast, load, marathon, progression, stride
 
-STEPS = [marathon, progression, fitness, forecast, endurance, load]
+STEPS = [marathon, progression, fitness, forecast, endurance, load, stride]
 
 if __name__ == "__main__":
     for step in STEPS:
