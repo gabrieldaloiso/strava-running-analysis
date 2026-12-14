@@ -8,6 +8,7 @@ La section « Résultat » de chaque fiche est générée par `make report` à p
 |---|---|---|---|
 | 1 | [Forme](01_forme.md) | Ma forme progresse-t-elle, à conditions égales ? | Septembre 2025 à aujourd'hui |
 | 2 | [Prévisions](02_previsions.md) | Quel temps puis-je courir sur 5 km, 10 km, semi et marathon ? | Septembre 2025 à aujourd'hui |
+| 2b | [Prévisions corrigées](02b_previsions_corrigees.md) | La méthode corrigée bat-elle les règles simples, sur des efforts futurs ? | À partir du 14/12/2026 |
 | 3 | [Endurance](03_endurance.md) | Qu'est-ce qui me limite sur les longues distances ? | Septembre 2025 à aujourd'hui |
 | 4 | [Charge et récupération](04_charge_recuperation.md) | Le repos et la fatigue changent-ils mes performances ? | Septembre 2025 à aujourd'hui |
 | 5 | [Foulée et chaussures](05_foulee_chaussures.md) | Ma foulée se dégrade-t-elle, et mes chaussures changent-elles quelque chose ? | Août 2026 à aujourd'hui (montre Garmin) |

@@ -1,109 +1,116 @@
 # Dictionnaire de données
 
-Base : `data/strava.duckdb`, générée par `make build`. Quatre tables brutes, aucune transformation métier :
+Base : `data/strava.duckdb`, reconstruite en entier par `make build`. Trois schémas :
 
-- `raw_activities` et `track_points` : export Strava figé, de septembre 2025 à octobre 2026.
-- `raw_garmin_activities` et `raw_garmin_track_points` : API Garmin Connect, à partir du 2026-08-13, mises à jour par `make ingest`.
+- `staging` : une table par source, champs autorisés seulement, colonnes typées.
+- `core` : sorties, points, segments, efforts et charge, toutes sources fusionnées.
+- `marts` : tables prêtes pour les études et pour Power BI. Ce sont les seules exportées.
 
-Les vues de nettoyage et d'analyse (`runs_clean`, `best_efforts`, etc.) sont créées par `sql/02` à `sql/04`.
+Les durées sont en secondes, les distances en mètres sauf `distance_km`, les allures en secondes par km, les intervalles (`low`, `high`) à 95 %.
+Une sortie est identifiée par `run_id` : l'identifiant Strava, ou l'identifiant Garmin pour une sortie sans équivalent Strava. C'est le même nombre que `activity_id` dans les tables de la v1.
 
-## Table `raw_activities`
+## Marts publiés vers OneDrive
 
-Le fichier `activities.csv` de l'export Strava, chargé **tel quel, toutes colonnes en texte** (`VARCHAR`).
-133 lignes, 104 colonnes, en français. Les types sont convertis dans `sql/02_clean_runs.sql`.
+`make publish` copie ces tables, un CSV par table, et affiche leurs colonnes. Format : virgule, point décimal, UTF-8.
 
-Les colonnes en double dans le CSV sont suffixées `_1` dans DuckDB (et `.1` dans pandas, `_1` ou `.1` selon la version de Power Query).
+### Sorties et records
 
-| Colonne | Contenu | Exemple | Remarque |
-|---|---|---|---|
-| `ID de l'activité` | Identifiant unique | `21931719359` | Clé de jointure avec `track_points.activity_id` |
-| `Date de l'activité` | Date et heure de départ, **UTC** | `1 janv. 2026, 12:00:00` | Mois abrégés en français : `janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.` |
-| `Nom de l'activité` | Titre donné sur Strava | `Afternoon Run` | |
-| `Type d'activité` | Sport | `Course à pied` | Aussi `Marche` (3) et `Vélo` (1) |
-| `Distance` | Distance en **km**, virgule décimale | `10,07` | Texte arrondi, à ne pas utiliser |
-| `Distance_1` | Distance en **mètres** | `10070.8` | La bonne colonne de distance |
-| `Temps écoulé` | Durée totale en secondes, pauses comprises | `2779` | |
-| `Durée de déplacement` | Durée en mouvement, en secondes | `2779.0` | La bonne colonne pour une allure |
-| `Dénivelé positif` | D+ en mètres | `122.0` | |
-| `Fréquence cardiaque moyenne` | bpm | `153.0` | Vide sur 12 courses |
-| `Fréquence cardiaque max.` | bpm | `191.0` | |
-| `Cadence moyenne` | Pas par minute **d'un seul pied** | `80.0` | × 2 pour la cadence réelle. Remplie sur 41 courses seulement |
-| `Effort relatif` | Score d'effort Strava basé sur la FC | `153.0` | |
-| `Matériel utilisé pour l'activité` | Chaussures | `ASICS Novablast 6` | Rempli sur 72 courses |
-| `Nom du fichier` | Chemin de la trace GPS dans l'export | `activities/21931719359.fit.gz` | |
-
-Colonnes vides sur toutes les courses (inutiles) : `Compétition`, `Type`, `Sortie longue`, `Temps enregistré par le chronomètre`.
-
-## Table `track_points`
-
-Une ligne par point GPS enregistré, un point par seconde en général.
-Strava : 128 traces, environ 347 000 lignes. `sql/02_clean_runs.sql` y ajoute les points des courses Garmin seules (`source = 'garmin'`, sans `lat` ni `lon`).
-
-| Colonne | Type | Contenu |
+| Table | Une ligne par | Colonnes |
 |---|---|---|
-| `activity_id` | BIGINT | Identifiant de la course |
-| `point_idx` | BIGINT | Numéro du point dans la course, à partir de 0 |
-| `timestamp` | TIMESTAMPTZ | Horodatage UTC |
-| `elapsed_s` | DOUBLE | Secondes depuis le premier point de la course (pauses comprises) |
-| `lat`, `lon` | DOUBLE | Position en degrés |
-| `altitude_m` | DOUBLE | Altitude en mètres |
-| `distance_m` | DOUBLE | **Distance cumulée** depuis le départ, en mètres. Toujours croissante |
-| `heart_rate` | DOUBLE | bpm |
-| `cadence` | DOUBLE | Pas par minute d'un seul pied (comme dans le CSV) |
-| `speed_mps` | DOUBLE | Vitesse instantanée en m/s, quand la montre la fournit |
-| `distance_source` | VARCHAR | D'où vient `distance_m`, voir ci-dessous |
-| `source` | VARCHAR | Origine de la ligne : `strava` ou `garmin` |
+| `runs_clean` | sortie | `activity_id`, `start_time` (texte ISO, UTC), `name` (libellé neutre), `distance_km`, `elapsed_time_s` (pauses comprises), `moving_time_s`, `pace_s_per_km`, `elevation_gain_m`, `avg_hr`, `max_hr`, `avg_cadence_spm` (deux pieds), `gear`, `is_paused_a_lot` (temps écoulé > 1,2 × temps en mouvement), `source` (`strava` ou `garmin`), `garmin_activity_id` |
+| `best_efforts` | sortie et distance | `activity_id`, `target_m`, `time_s`, `distance_source`. Dans la base seulement : `run_date`, `pace_s_per_km`, `avg_hr` |
+| `personal_records` | distance | `target_m`, `time_s`, `start_time`. Dans la base seulement : `activity_id`, `pace_s_per_km`, `distance_source` |
+| `monthly_best` | distance et mois | `target_m`, `month`, `best_time_s`, `activity_id`, `distance_source`, `nb_efforts` |
+| `pr_progression` | record battu | `target_m`, `start_time`, `activity_id`, `time_s`, `previous_record_s`, `gain_s`, `distance_source` |
+| `pr_progression_reliable` | record battu, sans les distances `haversine` | mêmes colonnes |
+| `marathon_scenarios` | scénario | `scénario`, `marathon_s`, `hypothèse`, `marathon` (texte), `allure_par_km` (texte), `hypothese_courte`, `riegel_perso_s` (contrôle de Riegel avec l'exposant personnel) |
+
+### Études
+
+| Table | Une ligne par | Colonnes |
+|---|---|---|
+| `study_results` | résultat d'une étude | `study` (texte : 1, 2, 2b, 3, 4, 5), `item` (clé stable), `label`, `unit`, `value`, `low`, `high`, `n`, `criterion`, `verdict`, `note` |
+| `fitness_index` | mois (étude 1) | `month`, `pace_s_per_km` (allure à 150 bpm, plat, 15 °C, 20 min après le départ), `low_s_per_km`, `high_s_per_km`, `n_segments`, `n_runs`, `best_hard_vdot` (meilleur VDOT des efforts appuyés), `is_complete` (faux pour le mois en cours) |
+| `performance_forecasts` | distance et mois (étude 2) | `distance_m`, `distance` (libellé), `month`, `kind` (`estimation du jour` ou `prévision`), `validated`, `time_s`, `margin_s`, `low_s`, `high_s` |
+| `forecast_backtest` | prévision testée sur le passé (étude 2) | `distance_m`, `origin` (mois de la prévision), `horizon` (1 à 3 mois), `run_id`, `actual_s`, `predicted_s`, `err_s` (méthode), `err_r1_s` (record à date), `err_r2_s` (dernier effort appuyé) |
+| `forecast_backtest_2b` | idem, méthode corrigée (étude 2b, exploratoire) | mêmes colonnes |
+| `forecast_log` | prévision enregistrée (étude 2b) | `logged_on`, `distance_m`, `horizon`, `target_month`, `predicted_s`, `r1_s`, `r2_s`, `chain` (empreinte de la ligne et de la précédente) |
+| `long_run_drift` | sortie longue (étude 3) | `run_id`, `local_date`, `device`, `duration_s`, `drift_pct`, `variation` (écart type sur moyenne de la vitesse), `is_steady` |
+| `intensity_monthly` | mois (étude 3) | `month`, `covered_h` (heures avec cardio), `easy_pct`, `moderate_pct`, `hard_pct`, et pour l'affichage `display_under_z1_pct`, `display_z1_pct`, `display_z2_pct`, `display_z3_pct`, `display_z4_pct`, `display_z5_pct` |
+| `run_quality` | sortie (étude 4) | `run_id`, `local_date`, `n_segments`, `avg_hr`, `quality_pct` (écart de vitesse à cardio égal), `tsb`, `acwr`, `rest_days` (veille de la sortie) |
+| `load_effects` | facteur et réglage du cardio de repos (étude 4) | `factor` (`tsb`, `rest`, `acwr`), `effect` (% de vitesse), `low`, `high`, `detectable` (plus petit effet détectable), `has_effect`, `hr_rest_shift` (0, -10 ou +10 bpm). **Filtrer sur `hr_rest_shift = 0`** pour le résultat principal |
+| `stride_late_change` | mesure de foulée (étude 5) | `measure`, `change_pct`, `low`, `high`, `n_runs` |
+| `shoe_effects` | paire de chaussures (étude 5) | `gear`, `n_runs`, `effect_pct`, `low`, `high` |
+
+`fitness_model` (`term`, `coef_log_speed`, `low`, `high`) reste dans la base : coefficients du modèle de l'étude 1, non publiés.
+
+### Journal des prévisions
+
+`forecast_log` est la seule table qui ne vient pas d'un calcul du jour. Son fichier est `data/forecast_log/forecast_log.csv`, avec une copie dans `data/raw/forecast_log/`.
+Le pipeline y ajoute une fois par jour les prévisions à 1, 2 et 3 mois. `make check` échoue si une ligne passée change ou disparaît.
+
+## Schéma `core`
+
+### `core.runs`
+
+Une ligne par sortie. Pour les 41 paires Strava et Garmin, la ligne Strava est gardée et complétée par les mesures Garmin.
+
+| Colonnes | Contenu |
+|---|---|
+| `run_id`, `source`, `strava_activity_id`, `garmin_activity_id` | Identifiants et origine |
+| `start_time` (UTC), `local_date` (Europe/Paris) | Départ |
+| `device` | `phone` ou `fr165` |
+| `distance_km`, `elapsed_time_s`, `moving_time_s`, `pace_s_per_km`, `elevation_gain_m`, `avg_hr`, `max_hr`, `avg_cadence_spm`, `gear`, `is_paused_a_lot` | Comme `runs_clean` |
+| `distance_source` | Voir plus bas |
+| `temperature_c`, `humidity_pct`, `wind_kmh` | Météo au départ (Open-Meteo) |
+| `aerobic_te`, `anaerobic_te`, `rpe`, `feel`, `vo2max` | Mesures et ressenti Garmin |
+| `avg_power_w`, `norm_power_w`, `avg_ground_contact_ms`, `avg_stride_length_cm`, `avg_vertical_oscillation_cm`, `avg_vertical_ratio`, `power_zone1_s` à `power_zone5_s` | Foulée et puissance Garmin |
+| `hr_coverage` | Part de la durée enregistrée avec un cardio |
+| `trimp`, `trimp_scaled`, `trimp_estimated` | Charge de Banister. `scaled` : extrapolée à toute la durée. `estimated` : estimée par durée et vitesse, sous 50 % de couverture |
+
+### Autres tables
+
+| Table | Une ligne par | Colonnes |
+|---|---|---|
+| `track_points` | point, un par seconde en général | `run_id`, `point_idx`, `timestamp` (UTC), `elapsed_s` (pauses comprises), `altitude_m`, `distance_m` (cumulée), `heart_rate`, `cadence` (un pied), `speed_mps`, `distance_source`, `source`, `power_w`, `stance_time_ms`, `step_length_mm`, `vertical_oscillation_mm`, `vertical_ratio`, `heart_rate_filled` (interpolé sur les trous de 30 s ou moins) |
+| `segments_1km` | kilomètre d'une sortie | `run_id`, `km_index`, `start_elapsed_s`, `end_elapsed_s`, `duration_s` (hors pauses de plus de 30 s), `speed_mps`, `avg_hr`, `hr_coverage`, `hr_usable` (couverture d'au moins 80 %), `grade`, `has_stop`, `local_date`, `device`, `temperature_c` |
+| `efforts` | sortie et distance cible | `run_id`, `start_time`, `local_date`, `run_date`, `target_m`, `time_s`, `start_elapsed_s`, `pace_s_per_km`, `avg_hr`, `distance_source`, `device`, `best_to_date_s`, `is_hard` (effort appuyé) |
+| `daily_load` | jour | `day`, `load` (TRIMP), `n_runs`, `n_scaled`, `n_estimated`, `ctl` (42 jours), `atl` (7 jours), `tsb` (CTL moins ATL), `acwr` |
+| `garmin_pairs` | paire Strava et Garmin | `strava_activity_id`, `garmin_activity_id`, `start_gap_s`, `distance_gap` |
 
 ### `distance_source`
 
-Répartition sur les traces Strava. Toutes les traces Garmin sont `device`.
+Dit comment la distance a été mesurée, pas d'où vient la ligne (c'est `source`).
 
-| Valeur | Courses | Signification | Fiabilité |
+| Valeur | Sorties | Signification | Fiabilité |
 |---|---|---|---|
-| `device` | 41 | Distance mesurée par la montre sur chaque point | Écart avec Strava : 0,0 % |
-| `device_interpolated` | 70 | Distance mesurée sur environ 40 % des points seulement (enregistrement téléphone), interpolée dans le temps entre les deux | Écart moyen +0,6 %, jusqu'à +5 % |
-| `haversine` | 16 | Aucune distance dans le fichier (9 GPX et 7 FIT). Recalculée à partir des positions GPS | Écart moyen +0,8 %, jusqu'à +3,5 %. Le bruit GPS gonfle la distance |
+| `device` | 41 Strava et toutes les Garmin | Mesurée par la montre sur chaque point | Écart avec Strava : 0,0 % |
+| `device_interpolated` | 70 | Mesurée sur environ 40 % des points (téléphone), interpolée entre les deux | Écart moyen +0,6 %, jusqu'à +5 % |
+| `haversine` | 16 | Recalculée à partir des positions GPS | Écart moyen +0,8 %, jusqu'à +3,5 %. Jamais utilisée par les modèles |
 
-## Table `raw_garmin_activities`
+## Schéma `staging`
 
-Une ligne par course Garmin (Forerunner 165), lue depuis `data/staging/garmin_activities.parquet`.
-51 lignes au 2026-11-28, dont 41 en double avec Strava (table `garmin_pairs`).
-Seuls les champs de la liste blanche de `src/garmin/ingest.py` sont gardés. Aucune coordonnée GPS, aucun champ du propriétaire.
-
-| Colonne | Type | Contenu |
-|---|---|---|
-| `activityId` | BIGINT | Identifiant Garmin. Devient `activity_id` des courses Garmin seules et `garmin_activity_id` dans `runs_clean` |
-| `activityName` | VARCHAR | Titre Garmin. Contient la ville, jamais utilisé |
-| `startTimeGMT` | VARCHAR | Départ en UTC, `YYYY-MM-DD HH:MM:SS`. Sert à l'appariement avec Strava |
-| `startTimeLocal` | VARCHAR | Départ en heure de Paris |
-| `distance` | DOUBLE | Distance en mètres |
-| `duration`, `elapsedDuration`, `movingDuration` | DOUBLE | Durées en secondes. `elapsedDuration` inclut les pauses |
-| `averageHR`, `maxHR` | DOUBLE | bpm |
-| `elevationGain` | DOUBLE | D+ en mètres |
-| `averageRunningCadenceInStepsPerMinute` | DOUBLE | Cadence en pas par minute, déjà pour les deux pieds |
-| `fastestSplit_1000`, `fastestSplit_1609`, `fastestSplit_5000`, `fastestSplit_10000` | DOUBLE | Meilleurs temps Garmin en secondes. Non utilisés, les efforts sont recalculés par `sql/03` |
-| `typeKey` | VARCHAR | Type d'activité Garmin. `ingest.py` ne garde que la course à pied |
-
-La correspondance avec les colonnes de `runs_clean` est dans `sql/02_clean_runs.sql` (CTE `garmin_only`).
-
-## Table `raw_garmin_track_points`
-
-Une ligne par point des fichiers FIT Garmin, lue depuis `data/staging/garmin_track_points.parquet`. Mêmes colonnes que `track_points`, sans `lat`, `lon` ni `source`.
-`distance_source` vaut toujours `device`. Seuls les points des courses Garmin seules sont copiés dans `track_points`. Pour les 41 paires, les points Strava sont gardés.
+| Table | Source |
+|---|---|
+| `strava_activities` | `activities.csv` de l'export figé, sans titre ni description |
+| `strava_track_points` | Traces GPX et FIT de l'export, sans position |
+| `garmin_activities` | Liste des courses Garmin, champs de la liste blanche, noms de colonnes d'origine |
+| `garmin_track_points`, `garmin_laps` | Fichiers FIT Garmin |
+| `garmin_splits` | Découpage de la sortie par Garmin (`splitType`) |
+| `weather` | Archives Open-Meteo |
+| `gear_overrides`, `excluded_activities` | Fichiers de `config/` |
+| `mois_fr` | Mois abrégés en français, pour lire les dates de Strava |
 
 ## Problèmes de qualité connus
 
-Problèmes connus de l'export Strava brut :
-
-1. **Une course sans trace** : `16496860446`. Elle est dans `raw_activities` mais pas dans `track_points`. C'est un doublon de `16774797052`, exclu via `config/excluded_activities.csv`.
-2. **Une course de 0,32 km** : manifestement un enregistrement raté.
-3. **FC partielle** : 11 traces sans aucune FC, et environ 70 traces où la FC n'est présente que sur une partie des points (enregistrement téléphone, ceinture qui décroche).
-4. **Points sans position GPS** : environ 4 500 points ont `lat` et `lon` vides (perte de signal). La distance reste renseignée.
-5. **Pauses** : l'écart entre deux points peut atteindre près de 10 minutes (feu rouge, pause). `elapsed_s` les inclut.
-6. **Distances recalculées** : les efforts calculés sur des traces `haversine` sont probablement un peu trop rapides.
+1. **Un doublon Strava** : `16496860446`, même course que `16774797052`, exclu par `config/excluded_activities.csv`.
+2. **Une course de 0,32 km** : un enregistrement raté.
+3. **Cardio partiel** au téléphone : aucun segment utilisable avant novembre 2025. Les trous de plus de 30 s ne sont jamais comblés.
+4. **Pauses** : `elapsed_s` les inclut. Les durées des segments excluent les trous de plus de 30 s.
+5. **Distances `haversine`** : le bruit GPS gonfle la distance, donc les temps calculés sont un peu trop rapides.
 
 ## Confidentialité
 
-`lat` et `lon` révèlent le lieu de départ des courses, souvent le domicile. Tout `data/` est dans le `.gitignore`.
-Aucune carte ni coordonnée n'est publiée dans le README, le dashboard, les exports ou une capture d'écran.
-Les noms et descriptions d'activités Strava restent dans `raw_activities`. `activityName` côté Garmin contient la ville et n'est jamais utilisé.
+- Tout `data/` est ignoré par Git. Aucune position n'entre dans la base.
+- Les titres et descriptions Strava ne quittent pas `data/raw/strava_export/activities.csv`. Le titre Garmin, qui contient la ville, n'est jamais lu.
+- Le cardio de repos et le cardio maximal restent dans `config/athlete.csv`, ignoré par Git. Aucune table ne les contient.

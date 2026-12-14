@@ -21,7 +21,9 @@ flowchart LR
     P --> M
     M --> K{"make check"}
     K --> O["OneDrive<br>puis Power BI"]
-    K --> RE["make report<br>README, fiches, graphiques"]
+    M --> L["Journal des prévisions<br>hors de la base"]
+    L --> M
+    K --> RE["make report<br>fiches, graphiques, results.json"]
 ```
 
 ## Couches
@@ -42,8 +44,11 @@ src/running/
   ingest/      strava.py, garmin.py, weather.py
   features/    heart_rate.py (prolongation, TRIMP), segments.py
   models/      fitness.py, forecast.py, endurance.py, load.py, marathon.py, stride.py,
-               progression.py (projections de record de la v1), common.py (validation, bootstrap)
-  report/      readme.py, figures.py
+               corrected.py (étude 2b), progression.py (courbe et calibration partagées par les études 2 et 2b),
+               common.py (validation, bootstrap)
+  report/      collect.py (chiffres), fiches.py (résultats des fiches), figures.py
+  forecast_log.py  journal des prévisions, en ajout seulement
+  publish.py   export des marts vers OneDrive
   pipeline.py  enchaîne les étapes
 tests/         tests unitaires sur données synthétiques
 ```
@@ -55,7 +60,7 @@ tests/         tests unitaires sur données synthétiques
 | `make refresh` | Collecte, transformations, modèles, contrôles, publication (lancé chaque matin) |
 | `make check` | Contrôles des données et des résultats |
 | `make test` | Tests unitaires |
-| `make report` | Régénère les chiffres du README, les résultats des fiches et les graphiques |
+| `make report` | Régénère les résultats des fiches, les graphiques et `docs/results.json`. Lancé à la main, car il modifie des fichiers versionnés |
 | `make privacy` | Recherche de données personnelles dans le dépôt et son historique |
 
 ## Qualité
@@ -63,6 +68,7 @@ tests/         tests unitaires sur données synthétiques
 - **Contrôles** (`make check`) : schémas, volumes, dédoublonnage, couverture du cardio, cohérence des résultats de chaque étude. Si un contrôle échoue, rien n'est publié.
 - **Tests** (`make test`) : chaque calcul (TRIMP, dérive, segments, prolongation du cardio, validation) est testé sur des données inventées dont le résultat est connu.
 - **Intégration continue** : GitHub Actions lance les tests et le linter à chaque envoi, sans aucune donnée personnelle.
+- **Journal des prévisions** (étude 2b) : stocké hors de la base, avec une copie dans `data/raw/`. Chaque ligne porte une empreinte liée à la précédente, donc une ligne passée modifiée ou supprimée fait échouer `make check`.
 - **Critères des études** : commités avant les premiers calculs. L'historique Git en fait foi.
 
 ## Confidentialité
