@@ -10,8 +10,10 @@ Garmin ne fournit pas de charge d'entraînement. Je la calcule pour chaque sorti
 
 `TRIMP = minutes × r × 0,64 × e^(1,92 × r)`, avec `r = (cardio − cardio repos) / (cardio max − cardio repos)`
 
-- Il est calculé seconde par seconde sur la trace.
-- Pour les 11 sorties sans cardio, il est estimé à partir de la durée et de l'allure (modèle ajusté sur les autres sorties), et ces sorties sont signalées.
+- Il est calculé seconde par seconde sur la trace, avec le cardio interpolé sur les trous de 30 s ou moins.
+- Si le cardio couvre moins de 100 % de la durée, le TRIMP est multiplié par durée totale / durée couverte, et la sortie est signalée.
+- Pour les 11 sorties sans cardio, et pour celles couvertes à moins de 50 %, il est estimé à partir de la durée et de l'allure (modèle ajusté sur les sorties couvertes à 80 % ou plus), et ces sorties sont signalées.
+- Ces règles viennent de l'[amendement](README.md#amendement-du-10122026-appliqué-le-14122026-avant-tout-résultat), écrit avant tout résultat.
 
 À partir de la charge quotidienne, on calcule :
 - la **forme de fond** (CTL), moyenne de la charge sur environ 42 jours ;

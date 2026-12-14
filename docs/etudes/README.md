@@ -15,9 +15,39 @@ La section « Résultat » de chaque fiche est générée par `make report` à p
 ## Règles communes
 
 - **Sources** : 142 sorties au 09/12/2026. Strava (septembre 2025 à août 2026, téléphone) et Garmin Forerunner 165 (depuis le 13/08/2026). La montre n'est portée que pendant les sorties : aucune donnée de journée ni de nuit.
-- **Fréquence cardiaque** : sur les enregistrements téléphone, le cardio n'arrive qu'environ un point sur cinq. Il est prolongé jusqu'à 10 s maximum. Une sortie est utilisable si au moins 80 % de ses points ont un cardio après prolongation.
+- **Fréquence cardiaque** : sur les enregistrements téléphone, le cardio n'arrive qu'environ un point sur cinq. La règle d'origine (prolongation de 10 s, seuil de 80 % par sortie) est remplacée par celle de l'[amendement](#amendement-du-10122026-appliqué-le-14122026-avant-tout-résultat) : interpolation sur 30 s maximum, seuil de 80 % par segment de 1 km.
 - **Zones cardiaques** : celles de Garmin (cardio max et cardio de repos réglés dans le profil), appliquées à tout l'historique.
 - **Météo** : température, humidité et vent de l'air, pris dans les archives Open-Meteo à l'heure de départ. La position de départ est arrondie à 0,1° (environ 10 km), utilisée seulement pour la requête et jamais publiée. La température de la montre n'est pas utilisée, car la chaleur du corps la fausse.
 - **Efforts appuyés** : un effort est appuyé s'il est à 5 % ou moins du record à date sur sa distance.
 - **Incertitude** : chaque effet est donné avec un intervalle à 95 %, calculé par bootstrap par semaine (on tire des semaines entières au hasard, pour respecter la dépendance entre sorties proches).
 - **Confidentialité** : aucune donnée brute ni série quotidienne n'est publiée. Seuls les résultats agrégés le sont.
+
+## Amendement du 10/12/2026, appliqué le 14/12/2026 (avant tout résultat)
+
+Au moment de cet amendement, aucun résultat des études 1 à 5 n'existait : ni code de modèle, ni table de résultats. Les seuls chiffres regardés sont les taux de couverture ci-dessous. **Aucun critère de réussite ne change.**
+
+**Ce qui change**
+
+| Sujet | Règle d'origine | Règle amendée |
+|---|---|---|
+| Trous de cardio | Dernière valeur prolongée de 10 s maximum | Interpolation linéaire sur les trous de 30 s ou moins. Les trous plus longs restent vides |
+| Utilisable | Par sortie : 80 % des points | Par segment de 1 km : le cardio interpolé couvre au moins 80 % de la durée |
+| Cardio d'un segment | Moyenne des points | Moyenne pondérée par le temps |
+| Dérive cardiaque (étude 3) | Sortie utilisable | Même règle sur chaque moitié : les deux doivent atteindre 80 % |
+| TRIMP (étude 4) | Somme sur la trace, sans correction des trous | Calculé sur la trace interpolée, puis multiplié par durée totale / durée couverte si la couverture est sous 100 %. Sous 50 %, estimé par la durée et l'allure, comme les sorties sans cardio. Les deux cas sont signalés dans `core.daily_load` |
+| Pente manquante (étude 1) | Non précisé | Segment exclu de l'étude 1 |
+
+**Durée** : c'est le temps enregistré. Une pause (aucun point pendant plus de 30 s) ne compte ni dans la durée totale, ni dans la durée couverte, car elle n'ajoute pas d'effort.
+
+**Modèle d'estimation du TRIMP** : il est ajusté sur les sorties couvertes à 80 % ou plus, comme avant.
+
+**Pourquoi** : sur le téléphone, le cardio est rare mais régulier. L'ancienne règle écartait des sorties entières à cause de quelques trous, y compris leurs bons kilomètres. Couverture mesurée le 14/12/2026 sur les 86 sorties au téléphone, dont 75 avec du cardio et 756 segments de 1 km :
+
+| Mesure | Valeur |
+|---|---|
+| Écart entre deux mesures de cardio | médiane 1 s, 90e percentile 7 s, 99e percentile 11 s |
+| Règle d'origine | 45 sorties utilisables, soit 492 segments |
+| Règle amendée | 537 segments utilisables, répartis sur 74 sorties |
+| Couverture par sortie, règle amendée | 49 sorties à 80 % ou plus, 23 entre 50 et 80 %, 3 sous 50 % |
+
+**Limite** : la correction du TRIMP suppose que l'intensité est la même pendant les trous que pendant le reste de la sortie.
