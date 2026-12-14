@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from running.models import fitness, forecast
+from running.features.heart_rate import fitness_fatigue
+from running.models import fitness, forecast, load
 
 
 def segments(gain_per_month=0.02, switch=0.0, seed=0):
@@ -78,3 +79,48 @@ def test_forecast_verdicts():
     assert forecast.verdict(7, 1, 10, 10) == "données insuffisantes"
     assert forecast.verdict(8, 9, 10, 10) == "validé"
     assert forecast.verdict(8, 9, 10, 8) == "non validé"
+
+
+def load_data(rest_effect=3.0, n_days=400):
+    """Runs on random days, with a quality that depends on rest only."""
+    rng = np.random.default_rng(5)
+    days = pd.date_range("2025-01-06", periods=n_days, freq="D")
+    ran = rng.random(n_days) < 0.45
+    daily = pd.DataFrame({"load": np.where(ran, rng.uniform(40, 120, n_days), 0.0), "n_runs": ran.astype(int)}, index=days)
+    daily = daily.join(fitness_fatigue(daily["load"]))
+    runs = pd.DataFrame({"run_id": range(ran.sum()), "local_date": days[ran], "quality_pct": 0.0})
+    data = load.before_run(runs, daily)
+    rested = data.set_index("run_id")["rest_days"].reindex(runs["run_id"]).to_numpy() >= 3
+    runs["quality_pct"] = rng.normal(0, 1, len(runs)) + rest_effect * rested
+    return runs, daily
+
+
+def test_load_study_finds_a_planted_rest_effect():
+    table = load.analyse(*load_data())[1].set_index("factor")
+    assert table.loc["rest", "effect"] == pytest.approx(3, abs=0.8)
+    assert table["has_effect"].tolist() == [False, True, False]
+
+
+def test_load_study_stays_silent_without_effect():
+    assert not load.analyse(*load_data(rest_effect=0))[1]["has_effect"].any()
+
+
+def test_rest_days_and_eve_values():
+    runs, daily = load_data()
+    data = load.before_run(runs, daily)
+    assert data["local_date"].min() >= daily.index.min() + pd.Timedelta(days=42)
+    row = data.iloc[10]
+    eve = row["local_date"] - pd.Timedelta(days=1)
+    assert row["tsb"] == daily.loc[eve, "tsb"]
+    rested = daily.loc[row["local_date"] - pd.Timedelta(days=row["rest_days"]) : eve, "n_runs"]
+    assert rested.sum() == 0 and len(rested) == row["rest_days"]
+
+
+def test_run_quality_is_the_gap_to_the_model():
+    seg = segments()
+    seg["run_id"] = np.arange(len(seg)) // 5
+    boosted = seg["run_id"] == 60
+    seg.loc[boosted, "speed_mps"] *= 1.1
+    quality = load.run_quality(seg).set_index("run_id")["quality_pct"]
+    assert quality.idxmax() == 60
+    assert quality[60] == pytest.approx(10, abs=1.0)
