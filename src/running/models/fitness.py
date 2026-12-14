@@ -20,6 +20,7 @@ from scipy.stats import spearmanr
 
 from running import DB_PATH
 from running.models.common import (
+    fmt_num,
     interval,
     load_efforts,
     month_start,
@@ -162,9 +163,9 @@ def main() -> int:
              "value": 100 * gap, "low": 100 * low[m + k + 2], "high": 100 * high[m + k + 2], "n": n_before + n_after,
              "criterion": "signalé si plus de 2 fois l'écart mensuel habituel",
              "verdict": "rupture possible due au capteur" if broken else "pas de rupture",
-             "note": f"écart mensuel habituel {100 * usual:.1f} %, {n_before} segments avant et {n_after} après"},
+             "note": f"écart mensuel habituel {fmt_num(100 * usual)} %, {n_before} segments avant et {n_after} après"},
             {"item": "garmin_vo2max", "label": "VO2 max Garmin, pour information", "n": vo2max[0],
-             "verdict": "information", "note": f"de {vo2max[1]} à {vo2max[2]}"},
+             "verdict": "information", "note": f"de {fmt_num(vo2max[1], 0)} à {fmt_num(vo2max[2], 0)}"},
         ])  # fmt: skip
     return 0
 

@@ -45,3 +45,31 @@ Le contrôle par la formule de Riegel utilise désormais mon **exposant personne
 ## Résultat
 
 <!-- généré par make report -->
+
+**Je ne sais pas encore prévoir mes temps : la méthode fait moins bien qu'une règle simple sur le 5 km et le 10 km, et les données manquent pour conclure sur le semi.**
+
+![Erreur moyenne de la méthode et des deux règles simples, par distance](../img/etude2_erreurs.png)
+
+| Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
+|---|---|---|---|---|
+| Erreur moyenne sur 5 km | 176,1 s [142,1 ; 212,0] | MAE sous R1 et R2, avec au moins 8 efforts | non validé | R1 37,8 s (écart 110,8 à 168,0), R2 37,3 s (écart 110,8 à 167,9), 42 tests, biais moyen 176,1 s |
+| Erreur moyenne sur 10 km | 376,0 s [327,3 ; 422,9] | MAE sous R1 et R2, avec au moins 8 efforts | non validé | R1 176,7 s (écart 161,7 à 242,2), R2 191,0 s (écart 144,9 à 233,0), 32 tests, biais moyen 376,0 s |
+| Erreur moyenne sur semi | 411,2 s [108,4 ; 941,5] | MAE sous R1 et R2, avec au moins 8 efforts | données insuffisantes | R1 171,7 s (écart -2,6 à 431,1), R2 163,6 s (écart 68,1 à 431,1), 7 tests, biais moyen 390,6 s |
+
+R1 est le record à date, R2 le dernier effort appuyé. L'écart est l'erreur de la méthode moins celle de la règle : positif, la méthode fait moins bien.
+
+**Si je courais à fond aujourd'hui**
+
+Une distance non validée n'a pas de prévision, seulement une estimation du jour, avec la marge d'erreur du 10 km appliquée en pourcentage.
+
+| Distance | Type | Mois | Temps | Marge |
+|---|---|---|---|---|
+| 5 km | estimation du jour | 12/2026 | 19:21 | ± 2:47 |
+| 10 km | estimation du jour | 12/2026 | 41:03 | ± 5:54 |
+| semi | estimation du jour | 12/2026 | 1:43:34 | ± 14:52 |
+
+**Marathon** (aucune validation possible, je n'en ai pas couru) : 3:14:00 (optimiste), 3:48:48 (réaliste), 4:18:06 (prudent). Contrôle de Riegel avec mon exposant personnel : 4:00:26.
+
+**À savoir** : la méthode a un défaut, décrit et corrigé dans l'[étude 2b](02b_previsions_corrigees.md). Le résultat ci-dessus reste celui de la méthode fixée au départ.
+
+*Données au 14/12/2026.*

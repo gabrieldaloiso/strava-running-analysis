@@ -32,3 +32,23 @@ L'**indice de forme** d'un mois est la vitesse prévue par le modèle dans des c
 ## Résultat
 
 <!-- généré par make report -->
+
+**Oui, je progresse : à effort cardiaque égal, je cours 15,4 % plus vite qu'au début.**
+
+À 150 bpm sur terrain plat, mon allure est passée de **7:29 /km** (11/2025 à 01/2026) à **6:29 /km** (09/2026 à 11/2026). L'indice suit bien mes performances à fond, donc il peut servir à l'étude 2.
+
+![Indice de forme par mois, en allure à 150 bpm](../img/etude1_indice.png)
+
+| Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
+|---|---|---|---|---|
+| Corrélation entre l'indice et le meilleur VDOT du mois | 0,87 [0,45 ; 0,93] | Spearman >= 0,5 | validé | 12 mois avec un effort appuyé |
+| Gain de vitesse, 3 derniers mois complets contre 3 premiers | 15,4 % [5,0 ; 25,0] | gain > 0, intervalle sans zéro | progression | 11/2025 à 01/2026 : 449 s/km, 09/2026 à 11/2026 : 389 s/km |
+| Écart d'indice au passage du téléphone à la montre | -8,1 % [-14,3 ; -0,2] | signalé si plus de 2 fois l'écart mensuel habituel | pas de rupture | écart mensuel habituel 4,4 %, 34 segments avant et 69 après |
+| VO2 max Garmin, pour information | – | – | information | de 62 à 63 |
+
+**À savoir**
+
+- L'indice commence en 11/2025 : avant, aucun segment n'a un cardio utilisable.
+- Au passage du téléphone à la montre, en août 2026, l'indice change de -8,1 %. Verdict de la règle fixée : pas de rupture. Précision : écart mensuel habituel 4,4 %, 34 segments avant et 69 après. Une baisse joue contre la progression mesurée, elle ne peut pas l'expliquer.
+
+*Données au 14/12/2026.*

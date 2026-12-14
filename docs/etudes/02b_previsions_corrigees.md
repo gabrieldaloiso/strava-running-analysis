@@ -38,3 +38,29 @@ Si la méthode change, une nouvelle fiche est écrite et le compteur repart de z
 ## Résultat
 
 <!-- généré par make report -->
+
+**Trop tôt pour dire si la correction marche (en cours, 0 effort sur 8 pour chaque distance).**
+
+Le journal contient 9 prévisions. Les premiers efforts testés seront ceux de janvier 2027.
+
+| Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
+|---|---|---|---|---|
+| Verdict officiel sur 5 km | – | MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026 | en cours, 0 effort sur 8 | – |
+| Verdict officiel sur 10 km | – | MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026 | en cours, 0 effort sur 8 | – |
+| Verdict officiel sur semi | – | MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026 | en cours, 0 effort sur 8 | – |
+
+### Sur le passé : exploratoire, après coup
+
+Ce résultat **ne valide rien**, car la correction a été trouvée sur ces mêmes données.
+
+L'erreur passe de 176 à 75 s sur le 5 km, de 376 à 160 s sur le 10 km, de 411 à 346 s sur le semi. La méthode corrigée y fait mieux que les deux règles simples sur le 10 km, mais elle y fait encore moins bien qu'une règle simple sur le 5 km et le semi.
+
+![Erreur moyenne de la méthode corrigée sur le passé, par distance](../img/etude2b_passe.png)
+
+| Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
+|---|---|---|---|---|
+| Erreur moyenne sur le passé, 5 km | 75,1 s [49,2 ; 106,5] | aucun, ne valide rien | exploratoire, après coup | R1 37,8 s (écart 17,3 à 63,6), R2 37,3 s (écart 17,5 à 63,6), 42 tests, biais moyen 70,7 s |
+| Erreur moyenne sur le passé, 10 km | 159,5 s [120,0 ; 196,7] | aucun, ne valide rien | exploratoire, après coup | R1 176,7 s (écart -53,8 à 26,9), R2 191,0 s (écart -75,4 à 21,0), 32 tests, biais moyen 153,5 s |
+| Erreur moyenne sur le passé, semi | 346,3 s [202,9 ; 483,8] | aucun, ne valide rien | exploratoire, après coup | R1 171,7 s (écart -67,2 à 332,8), R2 163,6 s (écart -222,2 à 403,5), 7 tests, biais moyen -157,5 s |
+
+*Données au 14/12/2026.*

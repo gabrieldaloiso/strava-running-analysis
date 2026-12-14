@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check test privacy sql notebook refresh publish schedule-install schedule-uninstall
+.PHONY: setup build ingest check test privacy sql notebook refresh publish report schedule-install schedule-uninstall
 
 AGENT := local.strava-running-analysis.refresh
 AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT).plist
@@ -47,6 +47,10 @@ notebook:
 # Run the whole pipeline: ingest, build, models, checks, publish
 refresh:
 	$(PY) -m running.pipeline
+
+# Write the result sections of the study sheets, their figures and docs/results.json
+report:
+	$(PY) -m running.report
 
 # Copy the exports to PUBLISH_DIR (set in .env) for Power BI
 publish:

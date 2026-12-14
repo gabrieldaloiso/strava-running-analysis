@@ -27,3 +27,21 @@ L'étude est **exploratoire** : environ 4 mois de données et un seul appareil. 
 ## Résultat
 
 <!-- généré par make report -->
+
+**Piste à confirmer, sans conclusion : en fin de sortie longue, ma foulée change (en hausse : cadence ; en baisse : longueur de pas, temps de contact au sol et oscillation verticale), et aucune paire de chaussures ne se détache nettement.**
+
+![Changement de la foulée entre le premier et le dernier quart des sorties longues](../img/etude5_foulee.png)
+
+| Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
+|---|---|---|---|---|
+| Cadence, dernier quart contre premier | 1,6 % [0,9 ; 2,2] | aucun | exploratoire | 4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement |
+| Longueur de pas, dernier quart contre premier | -2,5 % [-3,0 ; -1,7] | aucun | exploratoire | 4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement |
+| Temps de contact au sol, dernier quart contre premier | -1,6 % [-2,4 ; -0,6] | aucun | exploratoire | 4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement |
+| Oscillation verticale, dernier quart contre premier | -3,2 % [-4,6 ; -1,4] | aucun | exploratoire | 4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement |
+| Ratio vertical, dernier quart contre premier | -0,8 % [-2,0 ; 0,7] | aucun | exploratoire | 4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement |
+| Puissance, dernier quart contre premier | -1,7 % [-5,9 ; 2,4] | aucun | exploratoire | 4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement |
+| Qualité avec Adidas EVO SL, contre ASICS Novablast 6 | 6,0 % de vitesse [-0,8 ; 12,2] | aucun | exploratoire | ASICS Novablast 6 : 45 sorties, 6,9 km en médiane ; Adidas EVO SL : 13 sorties, 6,8 km en médiane |
+
+**À savoir** : la foulée repose sur 4 sorties longues. Les intervalles sont donc fragiles.
+
+*Données au 14/12/2026.*
