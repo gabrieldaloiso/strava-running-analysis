@@ -27,7 +27,7 @@ build:
 check:
 	$(PY) checks/check.py
 
-# Search the repo, its history and the exports for Strava names (report only)
+# Search the repo, its history and the exports for Strava titles. Fails on a match outside the history
 privacy:
 	$(PY) checks/privacy_audit.py
 

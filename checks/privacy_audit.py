@@ -2,10 +2,14 @@
 
 Run it with: make privacy
 It prints only paths, commits and counts. It never prints a value.
-It is not part of make check: short names also match common words,
-so every match needs a human look before it counts as a leak.
+A match is a whole title: it starts and ends on a word boundary, whatever the case and the spacing.
+Titles under MIN_LENGTH characters are common words, so they are not searched. Their number is printed.
+Ordinary phrases that are also titles go in ALLOWED.
+It fails when a title is in a tracked file or in an export. History matches are only reported,
+because a new commit cannot remove them.
+Text inside compressed files (PDF, images) is not searched.
 """
-import io, json, re, subprocess, warnings
+import io, json, re, subprocess, sys, unicodedata, warnings
 from collections import Counter, defaultdict
 from pathlib import Path
 import duckdb, openpyxl
@@ -14,10 +18,27 @@ import duckdb, openpyxl
 warnings.filterwarnings("ignore", module="openpyxl")
 
 repo = Path(__file__).resolve().parents[1]
+MIN_LENGTH = 5
+ALLOWED = {"pas assez"}
 GENERIC = re.compile(
     r"^((morning|afternoon|evening|night|lunch) run"
     r"|course à pied( (le matin|dans l'après-midi|en soirée|le midi|de nuit|la nuit|nocturne|en matinée))?)$",
     re.I)
+
+
+def normal(text: str) -> str:
+    """Same form for accents, case and spaces, so a title is found however it is written."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", text)).strip().lower()
+
+
+def title_pattern(title: str) -> re.Pattern:
+    """Whole title only: no letter or digit right before or right after it."""
+    return re.compile(rf"(?<!\w){re.escape(normal(title))}(?!\w)")
+
+
+# Self check with invented titles.
+assert title_pattern("Sortie  Test").search(normal("une SORTIE\ntest."))
+assert not title_pattern("Sortie test").search(normal("sortie testée"))
 
 # The names are read from the raw export only. They never reach the database.
 con = duckdb.connect()
@@ -27,11 +48,12 @@ values = {}
 for col, kind in (("Nom de l'activité", "name"), ("Description de l'activité", "description")):
     rows = con.execute(f'SELECT DISTINCT trim("{col}") FROM raw_activities WHERE trim(coalesce("{col}", \'\')) <> \'\'').fetchall()
     total = len(rows)
-    kept = [r[0] for r in rows if not GENERIC.match(r[0])]
-    print(f"{kind}: {total} distinct non empty values, {total - len(kept)} generic ignored, {len(kept)} searched"
-          f" (min length {min(map(len, kept)) if kept else 0})")
+    own = [r[0] for r in rows if not GENERIC.match(r[0]) and normal(r[0]) not in ALLOWED]
+    kept = [v for v in own if len(normal(v)) >= MIN_LENGTH]
+    print(f"{kind}: {total} distinct non empty values, {total - len(own)} generic or allowed ignored, "
+          f"{len(own) - len(kept)} under {MIN_LENGTH} characters ignored, {len(kept)} searched")
     for v in kept:
-        values[v.lower()] = kind
+        values[v] = (kind, title_pattern(v))
 
 def texts(path: str, data: bytes):
     """Yield the searchable text of a file version."""
@@ -65,9 +87,9 @@ def count(path, data):
     """Distinct values found in the file, split by kind."""
     found = set()
     for t in texts(path, data):
-        low = t.lower()
-        found |= {v for v in values if v in low}
-    return Counter(values[v] for v in found)
+        text = normal(t)
+        found |= {v for v, (_, pattern) in values.items() if pattern.search(text)}
+    return Counter(values[v][0] for v in found)
 
 def git(*a):
     return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, check=True).stdout
@@ -81,6 +103,7 @@ for path in git("ls-files", "-z").decode().split("\0"):
         hits += 1
         print(f"  {path}: {sum(c.values())} distinct values ({dict(c)})")
 print(f"  files with matches: {hits}")
+leaks = hits
 
 print("\n== Part 2.3: git history (every commit, every file version)")
 seen = {}
@@ -107,4 +130,9 @@ print("\n== Part 2.4: data/exports/")
 for p in sorted((repo / "data/exports").iterdir()):
     if p.is_file():
         c = count(p.name, p.read_bytes())
+        leaks += bool(c)
         print(f"  data/exports/{p.name}: {sum(c.values())} distinct values" + (f" ({dict(c)})" if c else ""))
+
+if leaks:
+    sys.exit(f"\nFAIL: {leaks} files contain an activity title")
+print("\nOK: no activity title in the tracked files or in the exports")
