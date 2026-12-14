@@ -163,7 +163,7 @@ WHERE previous_record_s IS NULL
 
 -- ---------------------------------------------------------------------
 -- 6. Vue marts.monthly_best
--- Meilleur temps par distance et par mois. Lu par le notebook de modélisation.
+-- Meilleur temps par distance et par mois.
 -- start_time est converti en TIMESTAMP puis ramené au premier jour du mois.
 -- arg_min donne l'activité et la source de distance du meilleur temps du mois.
 -- nb_efforts indique sur combien de courses le meilleur temps du mois est calculé.
@@ -185,7 +185,6 @@ GROUP BY b.target_m, month;
 -- ---------------------------------------------------------------------
 -- Exports
 -- personal_records.csv est contrôlé par make check.
--- monthly_best.csv est lu par le notebook de modélisation.
 -- pr_progression.csv et pr_progression_reliable.csv alimentent la courbe en escalier de Power BI.
 -- ---------------------------------------------------------------------
 COPY (

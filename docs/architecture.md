@@ -41,7 +41,8 @@ Les transformations entre couches sont en SQL (`sql/`). Les modèles statistique
 src/running/
   ingest/      strava.py, garmin.py, weather.py
   features/    heart_rate.py (prolongation, TRIMP), segments.py
-  models/      fitness.py, forecast.py, endurance.py, load.py, marathon.py, stride.py
+  models/      fitness.py, forecast.py, endurance.py, load.py, marathon.py, stride.py,
+               progression.py (projections de record de la v1), common.py (validation, bootstrap)
   report/      readme.py, figures.py
   pipeline.py  enchaîne les étapes
 tests/         tests unitaires sur données synthétiques

@@ -281,11 +281,11 @@ def check_marathon_scenarios() -> None:
     print("\nScénarios marathon : data/exports/marathon_scenarios.csv")
     df = read_export("marathon_scenarios.csv")
     if df is None:
-        report(False, "data/exports/marathon_scenarios.csv absent (lance le notebook 02_modeling)")
+        report(False, "data/exports/marathon_scenarios.csv absent (lance make build)")
         return
     runs_csv = EXPORTS / "runs_clean.csv"
     fresh = runs_csv.exists() and (EXPORTS / "marathon_scenarios.csv").stat().st_mtime > runs_csv.stat().st_mtime
-    report(fresh, "marathon_scenarios.csv plus récent que runs_clean.csv (sinon relance le notebook)")
+    report(fresh, "marathon_scenarios.csv plus récent que runs_clean.csv (sinon lance make build)")
     if not require_columns(df, ["scénario", "marathon_s"]):
         return
     order = list(df["scénario"])
@@ -304,11 +304,11 @@ def check_progression_forecasts() -> None:
     print("\nProjections : data/exports/progression_forecasts.csv")
     df = read_export("progression_forecasts.csv")
     if df is None:
-        report(False, "data/exports/progression_forecasts.csv absent (lance le notebook 02_modeling)")
+        report(False, "data/exports/progression_forecasts.csv absent (lance make build)")
         return
     runs_csv = EXPORTS / "runs_clean.csv"
     fresh = runs_csv.exists() and (EXPORTS / "progression_forecasts.csv").stat().st_mtime > runs_csv.stat().st_mtime
-    report(fresh, "progression_forecasts.csv plus récent que runs_clean.csv (sinon relance le notebook)")
+    report(fresh, "progression_forecasts.csv plus récent que runs_clean.csv (sinon lance make build)")
     if not require_columns(df, ["distance_m", "month", "kind", "time_s", "low_s", "high_s", "validated"]):
         return
     report({5000.0, 10000.0, 21097.5} <= set(df["distance_m"].astype(float)), "les 3 distances présentes (5 km, 10 km, semi)")

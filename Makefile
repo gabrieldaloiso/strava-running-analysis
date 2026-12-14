@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check privacy sql notebook refresh publish schedule-install schedule-uninstall
+.PHONY: setup build ingest check test privacy sql notebook refresh publish schedule-install schedule-uninstall
 
 AGENT := local.strava-running-analysis.refresh
 AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT).plist
@@ -17,15 +17,21 @@ ingest:
 	$(PY) -m running.ingest.strava
 	$(PY) -m running.ingest.weather
 
-# Rebuild the DuckDB schemas staging, core and marts from the staging files
+# Rebuild the DuckDB schemas staging, core and marts from the staging files, then run the models
 build:
 	$(PY) -m running.sql sql/10_staging.sql sql/20_core.sql
 	$(PY) -m running.features.build
 	$(PY) -m running.sql sql/21_efforts.sql sql/30_marts.sql
+	$(PY) -m running.models
 
 # Run the data checks on the database and the exports
 check:
 	$(PY) checks/check.py
+
+# Run the linter and the unit tests (synthetic data only)
+test:
+	.venv/bin/ruff check .
+	.venv/bin/pytest -q
 
 # Search the repo, its history and the exports for Strava titles. Fails on a match outside the history
 privacy:
@@ -38,7 +44,7 @@ sql:
 notebook:
 	.venv/bin/jupyter lab notebooks/
 
-# Run the whole pipeline: ingest, build, SQL views, notebook, checks, publish
+# Run the whole pipeline: ingest, build, models, checks, publish
 refresh:
 	$(PY) -m running.pipeline
 

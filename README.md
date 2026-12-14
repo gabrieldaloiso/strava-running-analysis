@@ -26,7 +26,7 @@ flowchart LR
     R --> S["Staging<br>parquet"]
     S -->|build.py| D[("DuckDB")]
     D --> Q["SQL 02 à 04<br>runs_clean, best_efforts,<br>records"]
-    Q --> N["Notebook<br>modélisation"]
+    Q --> N["Modèles Python<br>src/running/models"]
     Q --> E["Exports CSV"]
     N --> E
     E --> C{"make check"}
@@ -84,7 +84,8 @@ Données au 28/11/2026.
 make setup                 # environnement virtuel et dépendances
 cp .env.example .env       # puis renseigner PUBLISH_DIR (dossier lu par Power BI)
 # clé API Garmin dans ~/.config/garmin/connect-personal-api-key (jamais dans le dépôt)
-make refresh               # ingestion, build, SQL, notebook, contrôles, publication
+make refresh               # ingestion, build, SQL, modèles, contrôles, publication
+make test                  # linter et tests unitaires sur données synthétiques
 make schedule-install      # agent launchd quotidien (macOS)
 ```
 
@@ -103,7 +104,8 @@ make schedule-install      # agent launchd quotidien (macOS)
 config/        exclusions, chaussures, modèle de l'agent launchd
 sql/           vues runs_clean, best_efforts, records et progression
 src/           ingestion Garmin, build DuckDB, refresh, publish
-notebooks/     modélisation et prévisions
+notebooks/     exemple de lecture de la base
+tests/         tests unitaires sur données synthétiques
 checks/        make check et audit de confidentialité
 excel/         analyse de l'entraînement (Power Query)
 docs/          dictionnaire de données, captures, rapport PDF

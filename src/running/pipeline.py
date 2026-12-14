@@ -7,7 +7,6 @@ Each run writes logs/refresh-YYYY-MM-DD-HHMM.log.
 The wrapper shows the macOS notification on failure. This mode:
 - skips the run if a run already succeeded today (logs/last_success)
 - waits for the network before the first step
-- executes the notebook to a copy in logs/notebook/, so no tracked file changes
 """
 
 import subprocess
@@ -16,7 +15,6 @@ import time
 import urllib.error
 import urllib.request
 from datetime import date, datetime
-from pathlib import Path
 
 from garmin_personal_api import DEFAULT_BASE_URL
 
@@ -25,32 +23,22 @@ from running import ROOT
 LOGS = ROOT / "logs"
 LAST_SUCCESS = LOGS / "last_success"
 PY = ".venv/bin/python"
-CELL_TIMEOUT_S = 300
 NETWORK_WAIT_S = 300
 NETWORK_EVERY_S = 30
 
 
-def steps(scheduled: bool) -> list[tuple[str, list[str]]]:
-    # Manual runs update the notebook in place. Scheduled runs write a copy in an ignored folder.
-    notebook_out = (["--output", "02_modeling.ipynb", "--output-dir", str(LOGS / "notebook")]
-                    if scheduled else ["--inplace"])
-    return [
-        ("garmin", [PY, "-m", "running.ingest.garmin"]),
-        ("strava", [PY, "-m", "running.ingest.strava"]),
-        ("weather", [PY, "-m", "running.ingest.weather"]),
-        ("staging", [PY, "-m", "running.sql", "sql/10_staging.sql"]),
-        ("core", [PY, "-m", "running.sql", "sql/20_core.sql"]),
-        ("features", [PY, "-m", "running.features.build"]),
-        ("marts", [PY, "-m", "running.sql", "sql/21_efforts.sql", "sql/30_marts.sql"]),
-        ("notebook", [
-            ".venv/bin/jupyter", "nbconvert", "--to", "notebook", "--execute", *notebook_out,
-            f"--ExecutePreprocessor.timeout={CELL_TIMEOUT_S}",
-            "--ExecutePreprocessor.kernel_name=python3",
-            "notebooks/02_modeling.ipynb",
-        ]),
-        ("check", ["make", "check"]),
-        ("publish", ["make", "publish"]),
-    ]
+STEPS = [
+    ("garmin", [PY, "-m", "running.ingest.garmin"]),
+    ("strava", [PY, "-m", "running.ingest.strava"]),
+    ("weather", [PY, "-m", "running.ingest.weather"]),
+    ("staging", [PY, "-m", "running.sql", "sql/10_staging.sql"]),
+    ("core", [PY, "-m", "running.sql", "sql/20_core.sql"]),
+    ("features", [PY, "-m", "running.features.build"]),
+    ("marts", [PY, "-m", "running.sql", "sql/21_efforts.sql", "sql/30_marts.sql"]),
+    ("models", [PY, "-m", "running.models"]),
+    ("check", ["make", "check"]),
+    ("publish", ["make", "publish"]),
+]
 
 
 def network_up() -> bool:
@@ -95,10 +83,9 @@ def main(scheduled: bool) -> int:
                 time.sleep(NETWORK_EVERY_S)
             out("network OK\n")
 
-        plan = steps(scheduled)
         summary: list[str] = []
-        for i, (name, cmd) in enumerate(plan, 1):
-            out(f"\n=== step {i}/{len(plan)} {name}: {' '.join(cmd)}\n")
+        for i, (name, cmd) in enumerate(STEPS, 1):
+            out(f"\n=== step {i}/{len(STEPS)} {name}: {' '.join(cmd)}\n")
             start = time.monotonic()
             # Output goes to the console and to the log at the same time.
             proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE,
@@ -108,11 +95,11 @@ def main(scheduled: bool) -> int:
             code = proc.wait()
             duration = time.monotonic() - start
             result = "OK" if code == 0 else f"FAIL (exit code {code})"
-            summary.append(f"{i}/{len(plan)} {name:<9} {duration:7.1f} s  {result}")
+            summary.append(f"{i}/{len(STEPS)} {name:<9} {duration:7.1f} s  {result}")
             out(f"=== {name}: {result} in {duration:.1f} s\n")
             if code != 0:
                 out("\nSummary\n" + "\n".join(summary) + "\n")
-                return fail(f"refresh failed at step {i}/{len(plan)} ({name}), exit code {code}", code)
+                return fail(f"refresh failed at step {i}/{len(STEPS)} ({name}), exit code {code}", code)
 
         LAST_SUCCESS.write_text(today + "\n")
         out("\nSummary\n" + "\n".join(summary) + "\nrefresh OK\n")
