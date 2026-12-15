@@ -19,6 +19,8 @@ def fake() -> dict:
         "preregistration": {"commit": "abc1234", "date": "2026-12-10"}, "n_checks": 85, "n_tests": 60,
         "past_errors_2": [{"distance": "5 km", "r2_s": 37.3}, {"distance": "10 km", "r2_s": 191.0},
                           {"distance": "semi", "r2_s": 163.6}],
+        "records": [{"target_m": 5000.0, "time_s": 1167.0, "run_date": "2026-12-07"},
+                    {"target_m": 21097.5, "time_s": 6691.0, "run_date": "2026-05-15"}],
         "hard_efforts": {"5000": 29, "10000": 20, "21097.5": 6},
         "intensity_total": {"easy_pct": 29.9, "moderate_pct": 36.8, "hard_pct": 33.3},
         "fitness_ends": {"first": {"from": "2025-11", "to": "2026-01", "pace_s_per_km": 449.0},
@@ -54,12 +56,13 @@ def set_(path: str, **fields):
 
 CASES = {
     "today": ([], ["Je progresse, et c'est mesuré", "Je cours trop souvent trop vite", "n'est pas un point faible démontré",
-                   "vient surtout de la fatigue récente", "n'ont pas passé leur test", "0 effort sur 8",
+                   "vient surtout de la fatigue récente. Une explication possible", "(moyennes sur 3 mois)",
+                   "| semi | 1:51:31 | 5:17 /km | 15/05/2026 |", "baisse de 8,1 % [0,2 ; 14,3]", "ce projet mesurera", "n'ont pas passé leur test", "0 effort sur les 8 nécessaires",
                    "Avec seulement 6 efforts appuyés sur semi"]),
     "index not valid": ([set_("studies.1.index_validity", verdict="non validé", value=0.3)], ["ne suit pas assez"]),
-    "no progress": ([set_("studies.1.progress", verdict="progression non démontrée", low=-2.0)], ["contient zéro"]),
+    "no progress": ([set_("studies.1.progress", verdict="progression non démontrée", low=-2.0)], ["contient zéro", "(moyennes sur 3 mois)"]),
     "slower": ([set_("studies.1.progress", verdict="progression non démontrée", value=-6.0, low=-9.0, high=-2.0)],
-               ["plus lent à effort égal"]),
+               ["plus lent à effort égal", "(moyennes sur 3 mois)"]),
     "easy enough": ([set_("intensity_total", easy_pct=75.0)], ["proche du repère"]),
     "endurance limits": ([set_("studies.3.endurance_limits", verdict="oui"),
                           set_("studies.3.fatigue_exponent", verdict="condition remplie"),
@@ -75,6 +78,9 @@ CASES = {
     "nothing testable": ([set_(f"studies.2.mae_{k}", verdict="données insuffisantes") for k in ("5000", "10000")],
                          ["ne peuvent pas encore être testées"]),
     "2b decided": ([set_("studies.2b.prospective_10000", verdict="validé", n=9)], ["validé sur 10 km"]),
+    "index up at the switch": ([set_("studies.1.device_switch", value=3.0, low=1.0, high=5.0)], ["monte de 3,0 %"]),
+    "2b three efforts": ([set_(f"studies.2b.prospective_{k}", n=3, verdict="en cours, 3 efforts sur 8") for k in ("5000", "10000", "21097.5")],
+                         ["3 efforts sur les 8 nécessaires"]),
     "half tested": ([set_("studies.2.mae_21097.5", verdict="non validé", n=9)], ["les prévisions y sont testées"]),
 }  # fmt: skip
 

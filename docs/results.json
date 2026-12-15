@@ -783,6 +783,33 @@
     "moderate_pct": 36.756,
     "hard_pct": 33.349
   },
+  "records": [
+    {
+      "target_m": 5000.0,
+      "time_s": 1167.0,
+      "run_date": "2026-12-07"
+    },
+    {
+      "target_m": 10000.0,
+      "time_s": 2364.0,
+      "run_date": "2026-12-07"
+    },
+    {
+      "target_m": 15000.0,
+      "time_s": 3882.0,
+      "run_date": "2026-12-09"
+    },
+    {
+      "target_m": 21097.5,
+      "time_s": 6691.0,
+      "run_date": "2026-05-15"
+    },
+    {
+      "target_m": 30000.0,
+      "time_s": 9982.0,
+      "run_date": "2026-11-03"
+    }
+  ],
   "forecast_log_rows": 18,
   "report_date": "2026-12-15",
   "preregistration": {
@@ -790,5 +817,5 @@
     "date": "2026-12-10"
   },
   "n_checks": 85,
-  "n_tests": 72
+  "n_tests": 74
 }

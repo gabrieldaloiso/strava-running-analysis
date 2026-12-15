@@ -25,6 +25,10 @@ Chaque question est une étude dont le critère de réussite a été écrit et c
 
 {{headline_marathon}}
 
+## Mes records
+
+{{records_table}}
+
 ## Comment je mesure ma forme
 
 Un record ne bouge que les jours où je cours à fond. Ma forme, elle, se mesure à **chaque sortie** : c'est la vitesse que je tiens à une fréquence cardiaque donnée. Un modèle statistique compare chaque kilomètre couru dans les mêmes conditions (150 bpm, terrain plat, 15 °C, 20 minutes après le départ). La chaleur vient des archives météo, la pente de la trace GPS.
@@ -74,7 +78,7 @@ Détail : [docs/architecture.md](docs/architecture.md).
 
 ## Outils
 
-DuckDB et SQL, Python (pandas, statsmodels, scikit-learn, SciPy), Power BI, Make, launchd, GitHub Actions.
+DuckDB et SQL, Python (pandas, statsmodels, SciPy), Power BI, Make, launchd, GitHub Actions.
 Le dossier `excel/` contient une étude ponctuelle de l'entraînement faite dans Excel (Power Query, tableaux croisés dynamiques), sur l'export Strava de septembre 2025 à octobre 2026.
 
 ## Lancer le projet

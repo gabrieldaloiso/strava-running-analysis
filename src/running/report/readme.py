@@ -59,13 +59,13 @@ def headline_fitness(d: dict) -> str:
     start, end = race_time(ends["first"]["pace_s_per_km"]), race_time(ends["last"]["pace_s_per_km"])
     first, last = month_name(ends["first"]["from"]), month_name(ends["last"]["to"])
     if gain["verdict"] == "progression":
-        return (f"**Je progresse, et c'est mesuré.** À 150 bpm, je suis passé de {start} à {end} /km entre {first} et {last}, "
+        return (f"**Je progresse, et c'est mesuré.** À 150 bpm, je suis passé de {start} à {end} /km (moyennes sur 3 mois) entre {first} et {last}, "
                 f"soit {pct(gain['value'])} de vitesse pour le même effort cardiaque (intervalle à 95 % : {span(gain)}).")  # fmt: skip
     if gain["high"] < 0:
         return (f"**Je suis plus lent à effort égal.** À 150 bpm, mon allure est passée de {start} à {end} /km "
-                f"entre {first} et {last}, soit {pct(-gain['value'])} de vitesse en moins (intervalle à 95 % : {span(gain)}).")  # fmt: skip
+                f"(moyennes sur 3 mois) entre {first} et {last}, soit {pct(-gain['value'])} de vitesse en moins (intervalle à 95 % : {span(gain)}).")  # fmt: skip
     return (f"**Ma progression à effort égal n'est pas démontrée.** À 150 bpm, mon allure est passée de {start} à {end} /km "
-            f"entre {first} et {last}, mais l'intervalle à 95 % ({span(gain)}) contient zéro.")  # fmt: skip
+            f"(moyennes sur 3 mois) entre {first} et {last}, mais l'intervalle à 95 % ({span(gain)}) contient zéro.")  # fmt: skip
 
 
 def headline_intensity(d: dict) -> str:
@@ -103,7 +103,9 @@ def headline_load(d: dict) -> str:
         if tsb["value"] < 0:
             ctl, atl = s["split_ctl"], s["split_atl"]
             if clear(atl) and abs(atl["value"]) > abs(ctl["value"]):
-                origin = "montre que l'effet vient surtout de la fatigue récente."
+                origin = ("montre que l'effet vient surtout de la fatigue récente. Une explication possible : la fatigue "
+                          "fait baisser le cardio, ce qui donne l'impression de courir plus vite au même cardio. "
+                          "Mes données ne permettent pas de trancher.")  # fmt: skip
             elif clear(ctl) and abs(ctl["value"]) > abs(atl["value"]):
                 origin = "montre que l'effet vient surtout de la forme de fond."
             else:
@@ -154,7 +156,7 @@ def headline_forecast(d: dict) -> str:
     since = REGISTERED_ON.strftime("%d/%m/%Y")
     if all(r["verdict"].startswith("en cours") for r in official.values()):
         n = min(r["n"] for r in official.values())
-        parts.append(f"Une version corrigée est suivie en direct depuis le {since} : {efforts(n)} sur {MIN_EFFORTS} "
+        parts.append(f"Une version corrigée est suivie en direct depuis le {since} : {efforts(n)} sur les {MIN_EFFORTS} "
                      "nécessaires pour la juger.")  # fmt: skip
     else:
         parts.append(f"La version corrigée, suivie en direct depuis le {since}, est "
@@ -215,14 +217,32 @@ def action_forecast(d: dict) -> str:
     return f"{lead} Avec {n} efforts appuyés sur semi, les prévisions y sont testées, mais l'échantillon reste petit."
 
 
+def device_change(r: dict) -> str:
+    """Change of the index at the device switch, told by its direction."""
+    if r["value"] < 0:
+        return (f"baisse de {pct(-r['value'])} [{fmt_num(-r['high'])} ; {fmt_num(-r['low'])}] : cette baisse va contre "
+                "la progression mesurée, elle ne l'explique donc pas")  # fmt: skip
+    return (f"monte de {pct(r['value'])} {span(r)} : une partie de la progression mesurée "
+            "pourrait venir du changement de capteur")  # fmt: skip
+
+
+def records_table(d: dict) -> str:
+    lines = ["| Distance | Temps | Allure | Date |", "|---|---|---|---|"]
+    for r in d["records"]:
+        label = "semi" if r["target_m"] == 21097.5 else f"{r['target_m'] / 1000:g} km"
+        pace = race_time(r["time_s"] / (r["target_m"] / 1000))
+        lines.append(f"| {label} | {race_time(r['time_s'])} | {pace} /km | {french_date(r['run_date'])} |")
+    return "\n".join(lines)
+
+
 def limits(d: dict) -> str:
     switch = d["studies"]["1"]["device_switch"]
     s3, s2 = d["studies"]["3"], d["studies"]["2"]
     stride = next(r["n"] for k, r in d["studies"]["5"].items() if k.startswith("late_"))
     return "\n".join([
         "- Les efforts sont mesurés à l'entraînement et non en compétition, pauses comprises.",
-        "- Le cardio est mesuré au poignet, au téléphone puis à la montre. Au changement d'appareil, en août 2026, "
-        f"l'indice de forme change de {pct(switch['value'])} {span(switch)}.",
+        "- Le cardio vient d'abord des enregistrements du téléphone, puis de la montre Garmin à partir d'août 2026. "
+        f"Au changement d'appareil, l'indice de forme {device_change(switch)}.",
         f"- {d['runs']['no_hr']} sorties n'ont pas de cardio : leur charge est estimée par la durée et l'allure.",
         "- Ce sont des études d'observation : un lien n'est pas une cause.",
         f"- Certains échantillons sont petits : {s3['recent_drift']['n']} sorties longues pour la dérive récente, "
@@ -251,8 +271,9 @@ def values(d: dict) -> dict[str, str]:
         "figure_fitness": f"![Indice de forme par mois, en allure à 150 bpm]({FIGURE})\n\n"
         "*Allure à 150 bpm, sur plat et à 15 °C, mois par mois. La bande est l'intervalle à 95 %. Plus haut : plus rapide.*",
         "studies_table": studies_table(d),
+        "records_table": records_table(d),
         "action_intensity": "**Plus de footing facile.** Je passe à trois séances par semaine (fractionné, footing facile, "
-        "sortie longue). L'objectif est de faire remonter la part d'intensité facile, et ce tableau de bord dira si ça marche.",
+        "sortie longue). L'objectif est de faire remonter la part d'intensité facile, et ce projet mesurera si ça marche.",
         "action_forecast": action_forecast(d),
         "limits": limits(d),
     }

@@ -66,5 +66,9 @@ def collect(con: duckdb.DuckDBPyConnection) -> dict:
     ).fetchall()[0]
     total = con.execute("SELECT sum(covered_h) FROM marts.intensity_monthly").fetchall()[0][0]
     out["intensity_total"] = {k: rounded(v / total) for k, v in zip(("easy_pct", "moderate_pct", "hard_pct"), shares)}
+    out["records"] = records(con.execute(
+        "SELECT target_m, min(time_s) AS time_s, arg_min(run_date, time_s) AS run_date FROM marts.best_efforts "
+        "WHERE distance_source <> 'haversine' AND target_m IN (5000, 10000, 15000, 21097.5, 30000) GROUP BY 1 ORDER BY 1"
+    ).df())  # fmt: skip
     out["forecast_log_rows"] = con.execute("SELECT count(*) FROM marts.forecast_log").fetchall()[0][0]
     return out
