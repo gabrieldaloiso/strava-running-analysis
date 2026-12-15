@@ -300,6 +300,13 @@ def check_marathon_scenarios() -> None:
     if require_columns(df, ["hypothese_courte"]):
         lengths = df["hypothese_courte"].fillna("").str.len()
         report(lengths.between(1, 50).all(), f"hypothese_courte de 50 caractères ou moins (max {lengths.max()})")
+    report(list(df.get("scenario_order", [])) == [1, 2, 3], "scenario_order 1, 2, 3")
+    monthly = pd.read_csv(publish.PUBLIC / "marathon_scenarios_monthly.csv")
+    current = monthly[monthly["month"] == monthly["month"].max()]
+    same = (list(current["scenario"]) == order and list(current["marathon_s"]) == list(df["marathon_s"])
+            and list(current["riegel_perso_s"]) == list(df["riegel_perso_s"]))  # fmt: skip
+    report(same and current["month"].iloc[0] == f"{date.today():%Y-%m}-01",
+           "marathon_scenarios_monthly : le mois en cours est égal à marathon_scenarios.csv")
 
 
 def check_performance_forecasts() -> None:

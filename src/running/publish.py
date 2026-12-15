@@ -45,6 +45,11 @@ PUBLIC_SQL = {
     "marathon_scenarios": "SELECT * FROM marts.marathon_scenarios",
     "performance_forecasts": None,
     "load_monthly": None,
+    "marathon_scenarios_monthly": """
+        SELECT month, scenario, scenario_order, marathon_s, marts.clock(marathon_s) AS marathon_label,
+               round(marathon_s / 3600, 3) AS marathon_h, marts.clock(marathon_s / 42.195) AS pace_label,
+               riegel_perso_s, marts.clock(riegel_perso_s) AS riegel_perso_label
+        FROM marts.marathon_scenarios_monthly ORDER BY month, scenario_order""",
     # Reliable record to date at the end of each month, from the first month with an effort to the current month.
     "record_progression_monthly": """
         WITH best AS (

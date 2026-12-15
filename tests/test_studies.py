@@ -178,3 +178,23 @@ def test_split_finds_which_of_ctl_and_atl_matters():
     ctl, atl = load.split_effects(data, steps)
     assert ctl == pytest.approx(0.4 * steps["ctl"], rel=0.25)
     assert abs(atl) < 0.5
+
+
+def test_marathon_history_uses_data_up_to_each_month_end():
+    from datetime import date, timedelta
+
+    import pandas as pd
+
+    from running.models.marathon import history, with_check
+
+    days = [date(2026, 1, 5) + timedelta(days=7 * i) for i in range(16)]
+    runs = pd.DataFrame({"date": days, "distance_km": 12.0})
+    pace = {5000: 280, 10000: 290, 15000: 300, 21097.5: 310}
+    rows = [(d, t, p * t / 1000 - i, True) for i, d in enumerate(days) for t, p in pace.items()
+            if t < 15000 or d >= date(2026, 2, 1)]  # fmt: skip
+    efforts = pd.DataFrame(rows, columns=["date", "target_m", "time_s", "is_hard"])
+    table = history(runs, efforts, date(2026, 4, 20))
+    assert list(table["month"].unique()) == [date(2026, m, 1) for m in (2, 3, 4)]  # January has no 15 km
+    current = with_check(runs, efforts)[0]
+    assert list(table[table["month"] == date(2026, 4, 1)]["marathon_s"]) == list(current["marathon_s"])
+    assert table[table["month"] == date(2026, 2, 1)]["marathon_s"].min() > current["marathon_s"].min()

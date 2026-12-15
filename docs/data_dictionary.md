@@ -23,7 +23,8 @@ Une sortie est identifiée par `run_id` : l'identifiant Strava, ou l'identifiant
 | `monthly_best` | distance et mois | `target_m`, `month`, `best_time_s`, `activity_id`, `distance_source`, `nb_efforts` |
 | `pr_progression` | record battu | `target_m`, `start_time`, `activity_id`, `time_s`, `previous_record_s`, `gain_s`, `distance_source` |
 | `pr_progression_reliable` | record battu, sans les distances `haversine` | mêmes colonnes |
-| `marathon_scenarios` | scénario | `scénario`, `marathon_s`, `hypothèse`, `marathon` (texte), `allure_par_km` (texte), `hypothese_courte`, `riegel_perso_s` (contrôle de Riegel avec l'exposant personnel) |
+| `marathon_scenarios` | scénario | `scénario`, `marathon_s`, `hypothèse`, `marathon` (texte), `allure_par_km` (texte), `hypothese_courte`, `riegel_perso_s` (contrôle de Riegel avec l'exposant personnel), `scenario_order` (1 optimiste, 2 réaliste, 3 prudent) |
+| `marathon_scenarios_monthly` | mois, scénario | `month`, `scenario`, `scenario_order`, `marathon_s`, `riegel_perso_s` : le même calcul à chaque fin de mois, avec les seules données datées jusque-là. Exporté seulement dans le sous-ensemble public |
 
 ### Études
 

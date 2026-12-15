@@ -21,7 +21,7 @@ Tableau Desktop Public Edition s'y connecte en fichiers texte, sans pilote DuckD
 | Tableau de bord | Fichiers |
 |---|---|
 | Forme | `fitness_index` (indice et sa bande), `intensity_monthly` (répartition par mois) |
-| Performances | `personal_records`, `record_progression_monthly` (courbe des records, publique), `performance_forecasts` (filtre `kind = dernier effort appuyé`), `marathon_scenarios`, `forecast_log` et `study_results` (étude 2b) pour l'état du suivi |
+| Performances | `personal_records`, `record_progression_monthly` (courbe des records, publique), `performance_forecasts` (filtre `kind = dernier effort appuyé`), `marathon_scenarios` et `marathon_scenarios_monthly` (évolution, publique), `forecast_log` et `study_results` (étude 2b) pour l'état du suivi |
 | Charge | `load_monthly` (km, CTL et ATL par mois) |
 | Études | `study_results` |
 
@@ -29,7 +29,7 @@ Les autres fichiers ne nourrissent aucun tableau de bord prévu. Ils servent à 
 
 ## Sous-ensemble public (`PUBLISH_DIR/public/`)
 
-Huit fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune valeur du cardio de repos ou max. Dans les textes, une date au jour près devient son mois (« 15 km de décembre 2026 »). `make check` échoue si une de ces règles n'est pas tenue.
+Neuf fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune valeur du cardio de repos ou max. Dans les textes, une date au jour près devient son mois (« 15 km de décembre 2026 »). `make check` échoue si une de ces règles n'est pas tenue.
 
 | Fichier | Différence avec le fichier complet |
 |---|---|
@@ -41,10 +41,11 @@ Huit fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `performance_forecasts.csv` | Aucune |
 | `load_monthly.csv` | Aucune |
 | `record_progression_monthly.csv` | Fichier public seulement (voir Performances) |
+| `marathon_scenarios_monthly.csv` | Fichier public seulement (voir Performances) |
 
 ## Google Sheets pour Tableau Public
 
-Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les huit fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
+Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les neuf fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
 
 - Chaque onglet est vidé puis réécrit, à la taille exacte des données, avec la ligne d'en-tête figée. Les autres onglets ne sont pas touchés.
 - Une colonne dont toutes les valeurs sont des nombres est envoyée en nombres, de même pour les booléens. Une colonne de dates est envoyée en vraies dates, affichées `yyyy-mm-dd`. Toute autre colonne reste du texte (`study` mêle `1` et `2b`, les libellés `m:ss` aussi).
@@ -127,6 +128,20 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `hypothèse`, `hypothese_courte` | D'où vient le temps, en long et en court | texte |
 | `riegel_perso_s` | Contrôle par la formule de Riegel avec mon exposant de fatigue | s |
 | `marathon_label`, `riegel_perso_label` | Les deux temps en `h:mm:ss` | texte |
+| `scenario_order` | Ordre de tri : 1 optimiste, 2 réaliste, 3 prudent | entier |
+
+**`marathon_scenarios_monthly.csv`** (public seulement) : une ligne par mois et par scénario, depuis le premier mois où existent un effort fiable sur 5 km, 10 km, 15 km et semi, jusqu'au mois en cours. Chaque mois refait le calcul de `marathon_scenarios` avec les seules données datées jusqu'à la fin du mois. Le mois en cours a toutes les données, donc ses lignes sont celles de `marathon_scenarios.csv` (`make check` le vérifie). Tableau de bord Performances (évolution des scénarios).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `month` | Mois (son premier jour) | date |
+| `scenario`, `scenario_order` | `optimiste`, `réaliste` ou `prudent`, et son ordre 1, 2, 3 | texte, entier |
+| `marathon_s`, `marathon_label` | Temps du marathon | s, `h:mm:ss` |
+| `marathon_h` | Le même en heures décimales, pour un axe | h |
+| `pace_label` | Allure du marathon | `m:ss` par km |
+| `riegel_perso_s`, `riegel_perso_label` | Contrôle de Riegel avec mon exposant de fatigue, à la même date | s, `h:mm:ss` |
+
+Les prédictions de course de la montre Garmin ne sont pas lisibles par l'API personnelle (HTTP 404 le 15/12/2026), donc aucun scénario Garmin.
 
 **`forecast_log.csv`** : une ligne par jour, distance et horizon. Tableau de bord Performances (état du suivi de l'étude 2b). Journal en ajout seulement.
 

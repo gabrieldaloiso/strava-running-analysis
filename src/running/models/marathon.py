@@ -10,11 +10,14 @@
 Recent means the last RECENT_WEEKS complete ISO weeks (Europe/Paris). The week of the latest run is
 not complete, so it is left out. Without a recent effort, the best reliable one is used and the text says so.
 No marathon exists in the data, so no scenario can be validated.
+marathon_scenarios_monthly repeats the same computation at each month end, with only the runs and efforts
+dated up to it, from the first month with a 5 km, 10 km, 15 km and semi effort to the current month.
+The current month holds all the data, so its rows equal marathon_scenarios.
 The Vickers and Vertosick coefficients come from a secondary source (Dracopoulos et al., 2017).
 """
 
 import sys
-from datetime import timedelta
+from datetime import date, timedelta
 
 import duckdb
 import numpy as np
@@ -150,13 +153,38 @@ def scenarios(runs: pd.DataFrame, efforts: pd.DataFrame) -> tuple[pd.DataFrame, 
     return table, {**longest[["target_m", "time_s", "date"]], "fallback": recent.empty}
 
 
+ORDER = {"optimiste": 1, "réaliste": 2, "prudent": 3}
+INPUTS = {5000, 10000, 15000, SEMI_M}
+
+
+def with_check(runs: pd.DataFrame, efforts: pd.DataFrame) -> tuple[pd.DataFrame, dict, float]:
+    """Scenarios with the personal Riegel check and the scenario order, then the longest effort and k."""
+    table, longest = scenarios(runs, efforts)
+    k = fatigue_exponent(efforts)
+    table["riegel_perso_s"] = round(riegel(longest["target_m"], longest["time_s"], k))
+    table["scenario_order"] = table["scénario"].map(ORDER)
+    return table, longest, k
+
+
+def history(runs: pd.DataFrame, efforts: pd.DataFrame, today: date) -> pd.DataFrame:
+    """Scenarios at each month end, from the data dated up to it. The current month uses all the data."""
+    out = []
+    for month in pd.period_range(runs["date"].min(), today, freq="M"):
+        end = month.end_time.date()
+        known = efforts[efforts["date"] <= end]
+        if INPUTS <= set(known["target_m"]):
+            table = with_check(runs[runs["date"] <= end], known)[0]
+            out.append(table.assign(month=month.start_time.date()))
+    table = pd.concat(out, ignore_index=True).rename(columns={"scénario": "scenario"})
+    return table[["month", "scenario", "scenario_order", "marathon_s", "riegel_perso_s"]]
+
+
 def main() -> int:
     with duckdb.connect(str(DB_PATH)) as con:
-        efforts = load_efforts(con)
-        table, longest = scenarios(load_runs(con), efforts)
-        k = fatigue_exponent(efforts)
-        table["riegel_perso_s"] = round(riegel(longest["target_m"], longest["time_s"], k))
+        runs, efforts = load_runs(con), load_efforts(con)
+        table, longest, k = with_check(runs, efforts)
         write_mart(con, "marathon_scenarios", table)
+        write_mart(con, "marathon_scenarios_monthly", history(runs, efforts, date.today()))
     table.to_csv(EXPORTS / "marathon_scenarios.csv", index=False)
     print("Marathon:", ", ".join(f"{s} {t}" for s, t in zip(table["scénario"], table["marathon"])))
     print(f"Riegel checks from the {describe(longest)}: "
