@@ -45,6 +45,27 @@ PUBLIC_SQL = {
     "marathon_scenarios": "SELECT * FROM marts.marathon_scenarios",
     "performance_forecasts": None,
     "load_monthly": None,
+    # Reliable record to date at the end of each month, from the first month with an effort to the current month.
+    "record_progression_monthly": """
+        WITH best AS (
+            SELECT CAST(target_m AS DOUBLE) AS target_m, CAST(date_trunc('month', run_date) AS DATE) AS month,
+                   min(time_s) AS best
+            FROM marts.best_efforts WHERE distance_source <> 'haversine' GROUP BY ALL),
+        grid AS (
+            SELECT target_m, CAST(unnest(generate_series(min(month), date_trunc('month', current_date),
+                                                         INTERVAL 1 MONTH)) AS DATE) AS month
+            FROM best GROUP BY target_m),
+        progression AS (
+            SELECT g.target_m, g.month, b.best,
+                   min(b.best) OVER (PARTITION BY g.target_m ORDER BY g.month) AS record_s,
+                   min(b.best) OVER (PARTITION BY g.target_m ORDER BY g.month
+                                     ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS before
+            FROM grid g LEFT JOIN best b USING (target_m, month))
+        SELECT month, target_m, marts.distance_label(target_m) AS distance_label, record_s,
+               marts.clock(record_s) AS record_label, round(record_s / (target_m / 1000) / 60, 2) AS pace_min,
+               marts.clock(record_s / (target_m / 1000)) AS pace_label,
+               coalesce(best < before, before IS NULL) AS is_new_record
+        FROM progression ORDER BY target_m, month""",
 }  # fmt: skip
 PUBLIC_FILES = [f"{name}.csv" for name in PUBLIC_SQL]
 # Marts with paces or times in seconds. Their CSV get readable columns at the end, in both folders.

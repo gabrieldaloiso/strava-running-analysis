@@ -60,7 +60,7 @@ tests/         tests unitaires sur données synthétiques
 | Commande | Rôle |
 |---|---|
 | `make refresh` | Collecte, transformations, modèles, contrôles, publication vers OneDrive puis Google Sheets (lancé chaque matin) |
-| `make sheets` | Écrit les sept fichiers publics dans Google Sheets, un onglet par fichier, pour Tableau Public |
+| `make sheets` | Écrit les huit fichiers publics dans Google Sheets, un onglet par fichier, pour Tableau Public |
 | `make check` | Contrôles des données et des résultats |
 | `make test` | Tests unitaires |
 | `make report` | Régénère les résultats des fiches, les graphiques et `docs/results.json`. Lancé à la main, car il modifie des fichiers versionnés |

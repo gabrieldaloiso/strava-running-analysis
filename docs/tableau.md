@@ -21,7 +21,7 @@ Tableau Desktop Public Edition s'y connecte en fichiers texte, sans pilote DuckD
 | Tableau de bord | Fichiers |
 |---|---|
 | Forme | `fitness_index` (indice et sa bande), `intensity_monthly` (répartition par mois) |
-| Performances | `personal_records`, `performance_forecasts` (filtre `kind = dernier effort appuyé`), `marathon_scenarios`, `forecast_log` et `study_results` (étude 2b) pour l'état du suivi |
+| Performances | `personal_records`, `record_progression_monthly` (courbe des records, publique), `performance_forecasts` (filtre `kind = dernier effort appuyé`), `marathon_scenarios`, `forecast_log` et `study_results` (étude 2b) pour l'état du suivi |
 | Charge | `load_monthly` (km, CTL et ATL par mois) |
 | Études | `study_results` |
 
@@ -29,7 +29,7 @@ Les autres fichiers ne nourrissent aucun tableau de bord prévu. Ils servent à 
 
 ## Sous-ensemble public (`PUBLISH_DIR/public/`)
 
-Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune valeur du cardio de repos ou max. Dans les textes, une date au jour près devient son mois (« 15 km de décembre 2026 »). `make check` échoue si une de ces règles n'est pas tenue.
+Huit fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune valeur du cardio de repos ou max. Dans les textes, une date au jour près devient son mois (« 15 km de décembre 2026 »). `make check` échoue si une de ces règles n'est pas tenue.
 
 | Fichier | Différence avec le fichier complet |
 |---|---|
@@ -40,10 +40,11 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `marathon_scenarios.csv` | Dates des hypothèses ramenées au mois |
 | `performance_forecasts.csv` | Aucune |
 | `load_monthly.csv` | Aucune |
+| `record_progression_monthly.csv` | Fichier public seulement (voir Performances) |
 
 ## Google Sheets pour Tableau Public
 
-Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les sept fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
+Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les huit fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
 
 - Chaque onglet est vidé puis réécrit, à la taille exacte des données, avec la ligne d'en-tête figée. Les autres onglets ne sont pas touchés.
 - Une colonne dont toutes les valeurs sont des nombres est envoyée en nombres, de même pour les booléens. Une colonne de dates est envoyée en vraies dates, affichées `yyyy-mm-dd`. Toute autre colonne reste du texte (`study` mêle `1` et `2b`, les libellés `m:ss` aussi).
@@ -91,6 +92,17 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `time_s` | Record | s |
 | `start_time`, `run_date` | Départ de la sortie (UTC) et sa date locale | horodatage, date |
 | `time_label` | Record en `m:ss` ou `h:mm:ss` | texte |
+
+**`record_progression_monthly.csv`** (public seulement) : une ligne par mois et par distance (1 km, 5 km, 10 km, 15 km, semi, 30 km), du premier mois avec un effort fiable à cette distance jusqu'au mois en cours. Les efforts `haversine` sont exclus. Tableau de bord Performances (courbe en escalier des records).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `month` | Mois (son premier jour) | date |
+| `target_m`, `distance_label` | Distance et son libellé | m, texte |
+| `record_s` | Meilleur temps fiable à la fin du mois, tous mois précédents compris | s |
+| `record_label` | Record en `m:ss` ou `h:mm:ss` | texte |
+| `pace_min`, `pace_label` | Allure du record | min/km décimales, texte `m:ss` |
+| `is_new_record` | Le record s'est amélioré pendant ce mois (vrai pour le premier mois) | booléen |
 
 **`performance_forecasts.csv`** : une ligne par distance et type de chiffre. Tableau de bord Performances.
 
