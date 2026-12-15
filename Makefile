@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check test privacy sql notebook refresh publish report schedule-install schedule-uninstall
+.PHONY: setup build ingest check test privacy sql notebook refresh publish sheets report schedule-install schedule-uninstall
 
 AGENT := local.strava-running-analysis.refresh
 AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT).plist
@@ -44,7 +44,7 @@ sql:
 notebook:
 	.venv/bin/jupyter lab notebooks/
 
-# Run the whole pipeline: ingest, build, models, checks, publish
+# Run the whole pipeline: ingest, build, models, checks, publish, Google Sheets
 refresh:
 	$(PY) -m running.pipeline
 
@@ -55,6 +55,10 @@ report:
 # Copy the exports to PUBLISH_DIR (set in .env) for Power BI
 publish:
 	$(PY) -m running.publish
+
+# Write the public subset to Google Sheets (GOOGLE_SA_KEY and PUBLIC_SHEET_ID in .env) for Tableau Public
+sheets:
+	$(PY) -m running.sheets
 
 # Install the daily launchd agent (06:00 or the first wake or login after, once a day)
 schedule-install:

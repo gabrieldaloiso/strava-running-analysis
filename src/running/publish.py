@@ -64,6 +64,25 @@ DAY = re.compile(r"\b(?:(du|au|le) )?(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b(?!/)")
 PREPOSITION = {"du": "de", "au": "jusqu'à", "le": "en"}
 
 
+# Columns that would give a run, a day or a heart rate limit in the public subset.
+PUBLIC_FORBIDDEN = {"run_id", "activity_id", "garmin_activity_id", "start_time", "local_date", "run_date", "day",
+                    "logged_on", "hr_rest", "hr_max", "easy_below", "hard_above", "avg_hr", "max_hr"}  # fmt: skip
+TIME_OF_DAY = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:")
+ISO_DAY = re.compile(r"\b\d{4}-\d{2}-(\d{2})\b")
+
+
+def public_problems(text: str, body) -> list[str]:
+    """What makes a public CSV text unfit to publish. body holds the heart rate limits (running.athlete)."""
+    problems = sorted(set(text.splitlines()[0].split(",")) & PUBLIC_FORBIDDEN)
+    if TIME_OF_DAY.search(text):
+        problems.append("heure")
+    if any(day != "01" for day in ISO_DAY.findall(text)) or DAY.search(text):
+        problems.append("date au jour près")
+    if re.search(rf"(?<![\d.,])(?:{body.hr_rest:g}|{body.hr_max:g})(?:\.0)?\s*bpm", text):
+        problems.append("cardio de repos ou max")
+    return problems
+
+
 def month_only(text: str) -> str:
     """Text where every day date becomes its month, for the public subset."""
 

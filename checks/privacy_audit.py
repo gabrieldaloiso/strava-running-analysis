@@ -8,6 +8,7 @@ Ordinary phrases that are also titles go in ALLOWED.
 It fails when a title is in a tracked file or in an export. History matches are only reported,
 because a new commit cannot remove them.
 Text inside compressed files (PDF, images) is not searched.
+It also fails when a tracked file or an export holds a private key or a service account key.
 """
 import io
 import json
@@ -102,6 +103,8 @@ def count(path, data):
         found |= {v for v, (_, pattern) in values.items() if pattern.search(text)}
     return Counter(values[v][0] for v in found)
 
+KEY = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|"type"\s*:\s*"service_account"')
+
 def git(*a):
     return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, check=True).stdout
 
@@ -110,7 +113,11 @@ hits = 0
 for path in git("ls-files", "-z").decode().split("\0"):
     if not path:
         continue
-    c = count(path, (repo / path).read_bytes())
+    data = (repo / path).read_bytes()
+    if KEY.search(data):
+        hits += 1
+        print(f"  {path}: holds a private key")
+    c = count(path, data)
     if c:
         hits += 1
         print(f"  {path}: {sum(c.values())} distinct values ({dict(c)})")
@@ -128,7 +135,8 @@ for sha in commits:
         meta, path = line.split("\t", 1)
         blob = meta.split()[2]
         if blob not in seen:
-            seen[blob] = count(path, git("cat-file", "blob", blob))
+            data = git("cat-file", "blob", blob)
+            seen[blob] = count(path, data) + (Counter(key=1) if KEY.search(data) else Counter())
         if seen[blob]:
             per_commit[sha].append((path, sum(seen[blob].values())))
 for sha in commits:
@@ -142,10 +150,10 @@ print(f"  commits scanned: {len(commits)}, commits with matches: {len(per_commit
 print("\n== Part 2.4: data/exports/")
 for p in sorted((repo / "data/exports").rglob("*")):
     if p.is_file():
-        c = count(p.name, p.read_bytes())
+        c = count(p.name, p.read_bytes()) + (Counter(key=1) if KEY.search(p.read_bytes()) else Counter())
         leaks += bool(c)
         print(f"  {p.relative_to(repo)}: {sum(c.values())} distinct values" + (f" ({dict(c)})" if c else ""))
 
 if leaks:
-    sys.exit(f"\nFAIL: {leaks} files contain an activity title")
-print("\nOK: no activity title in the tracked files or in the exports")
+    sys.exit(f"\nFAIL: {leaks} files contain an activity title or a key")
+print("\nOK: no activity title and no key in the tracked files or in the exports")

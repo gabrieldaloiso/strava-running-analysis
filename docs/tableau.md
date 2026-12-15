@@ -1,6 +1,6 @@
 # Données pour Tableau
 
-`make publish` copie les CSV dans `PUBLISH_DIR` (fichier `.env`), et un sous-ensemble public dans `PUBLISH_DIR/public/`.
+`make publish` copie les CSV dans `PUBLISH_DIR` (fichier `.env`), et un sous-ensemble public dans `PUBLISH_DIR/public/`. `make sheets` écrit ce sous-ensemble dans Google Sheets pour Tableau Public (voir plus bas).
 Tableau Desktop Public Edition s'y connecte en fichiers texte, sans pilote DuckDB.
 
 ## Format
@@ -40,6 +40,20 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `marathon_scenarios.csv` | Dates des hypothèses ramenées au mois |
 | `performance_forecasts.csv` | Aucune |
 | `load_monthly.csv` | Aucune |
+
+## Google Sheets pour Tableau Public
+
+Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les sept fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
+
+- Chaque onglet est vidé puis réécrit, à la taille exacte des données, avec la ligne d'en-tête figée. Les autres onglets ne sont pas touchés.
+- Une colonne dont toutes les valeurs sont des nombres est envoyée en nombres, de même pour les booléens. Une colonne de dates est envoyée en vraies dates, affichées `yyyy-mm-dd`. Toute autre colonne reste du texte (`study` mêle `1` et `2b`, les libellés `m:ss` aussi).
+- La feuille est en paramètres régionaux `en_US` : point décimal.
+- Le contrôle du sous-ensemble public de `make check` est refait sur chaque fichier juste avant l'envoi. Un fichier qui échoue n'est pas envoyé.
+- En cas d'erreur HTTP 429 ou 5xx, l'envoi est retenté avec une attente croissante. Un échec arrête `make refresh` à l'étape `sheets`, et la notification macOS le signale.
+- Réglages dans `.env` : `GOOGLE_SA_KEY` (clé JSON d'un compte de service, hors du dépôt, droits 600) et `PUBLIC_SHEET_ID` (identifiant de la feuille). La feuille est partagée avec le compte de service en éditeur. Aucun fichier `.json` ne peut être versionné, sauf `checks/expected.json` et `docs/results.json`, et `make privacy` échoue sur une clé privée dans un fichier suivi ou un export.
+- Dans Tableau Public : se connecter à Google Sheets, choisir un onglet par source, puis cocher « Garder ces données à jour ».
+
+Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit encore.
 
 ## Fichiers
 

@@ -38,6 +38,7 @@ STEPS = [
     ("models", [PY, "-m", "running.models"]),
     ("check", ["make", "check"]),
     ("publish", ["make", "publish"]),
+    ("sheets", ["make", "sheets"]),
 ]
 
 

@@ -21,6 +21,7 @@ flowchart LR
     P --> M
     M --> K{"make check"}
     K --> O["OneDrive<br>puis Power BI"]
+    K --> GS["Google Sheets<br>sous-ensemble public<br>puis Tableau Public"]
     M --> L["Journal des prévisions<br>hors de la base"]
     L --> M
     K --> RE["make report<br>fiches, graphiques, results.json"]
@@ -49,6 +50,7 @@ src/running/
   report/      collect.py (chiffres), fiches.py (résultats des fiches), figures.py
   forecast_log.py  journal des prévisions, en ajout seulement
   publish.py   export des marts vers OneDrive
+  sheets.py    sous-ensemble public vers Google Sheets (Tableau Public)
   pipeline.py  enchaîne les étapes
 tests/         tests unitaires sur données synthétiques
 ```
@@ -57,7 +59,8 @@ tests/         tests unitaires sur données synthétiques
 
 | Commande | Rôle |
 |---|---|
-| `make refresh` | Collecte, transformations, modèles, contrôles, publication (lancé chaque matin) |
+| `make refresh` | Collecte, transformations, modèles, contrôles, publication vers OneDrive puis Google Sheets (lancé chaque matin) |
+| `make sheets` | Écrit les sept fichiers publics dans Google Sheets, un onglet par fichier, pour Tableau Public |
 | `make check` | Contrôles des données et des résultats |
 | `make test` | Tests unitaires |
 | `make report` | Régénère les résultats des fiches, les graphiques et `docs/results.json`. Lancé à la main, car il modifie des fichiers versionnés |
