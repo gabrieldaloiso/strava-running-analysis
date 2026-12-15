@@ -178,7 +178,7 @@ def main() -> int:
              "value": slope, "low": s_low, "high": s_high, "n": len(used),
              "criterion": "pente négative, intervalle sans zéro",
              "verdict": "l'endurance progresse" if s_high < 0 else "progression non démontrée",
-             "note": f"{len(used)} sorties sur {len(runs)} longues, dont {(used['device'] == 'phone').sum()} au téléphone"},
+             "note": f"{len(used)} sorties sur {len(runs)} longues, dont {(used['device'] == 'phone').sum()} avec l'Apple Watch SE 3"},
             {"item": "easy_share", "label": "Part du temps en facile", "unit": "%",
              "value": split[0], "low": z_low[0], "high": z_high[0], "n": len(zones),
              "criterion": f"aucun, repère {BENCHMARK_EASY} %", "verdict": "descriptif",

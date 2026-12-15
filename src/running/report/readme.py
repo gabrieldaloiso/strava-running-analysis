@@ -241,8 +241,9 @@ def limits(d: dict) -> str:
     stride = next(r["n"] for k, r in d["studies"]["5"].items() if k.startswith("late_"))
     return "\n".join([
         "- Les efforts sont mesurés à l'entraînement et non en compétition, pauses comprises.",
-        "- Le cardio vient d'abord des enregistrements du téléphone, puis de la montre Garmin à partir d'août 2026. "
-        f"Au changement d'appareil, l'indice de forme {device_change(switch)}.",
+        f"- Le cardio vient d'une Apple Watch SE 3 à partir de {month_name(d['runs']['first_hr'])}, puis d'une montre Garmin "
+        "à partir d'août 2026, deux capteurs au poignet. Les premières sorties, avant la montre, n'ont pas de cardio. "
+        f"Au changement de montre, l'indice de forme {device_change(switch)}.",
         f"- {d['runs']['no_hr']} sorties n'ont pas de cardio : leur charge est estimée par la durée et l'allure.",
         "- Ce sont des études d'observation : un lien n'est pas une cause.",
         f"- Certains échantillons sont petits : {s3['recent_drift']['n']} sorties longues pour la dérive récente, "

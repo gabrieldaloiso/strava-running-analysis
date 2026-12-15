@@ -59,7 +59,7 @@ Une ligne par sortie. Pour les 41 paires Strava et Garmin, la ligne Strava est g
 |---|---|
 | `run_id`, `source`, `strava_activity_id`, `garmin_activity_id` | Identifiants et origine |
 | `start_time` (UTC), `local_date` (Europe/Paris) | Départ |
-| `device` | `phone` ou `fr165` |
+| `device` | `phone` (enregistrement Strava, cardio de l'Apple Watch SE 3 à partir de novembre 2025) ou `fr165` (montre Garmin) |
 | `distance_km`, `elapsed_time_s`, `moving_time_s`, `pace_s_per_km`, `elevation_gain_m`, `avg_hr`, `max_hr`, `avg_cadence_spm`, `gear`, `is_paused_a_lot` | Comme `runs_clean` |
 | `distance_source` | Voir plus bas |
 | `temperature_c`, `humidity_pct`, `wind_kmh` | Météo au départ (Open-Meteo) |
@@ -85,7 +85,7 @@ Dit comment la distance a été mesurée, pas d'où vient la ligne (c'est `sourc
 | Valeur | Sorties | Signification | Fiabilité |
 |---|---|---|---|
 | `device` | 41 Strava et toutes les Garmin | Mesurée par la montre sur chaque point | Écart avec Strava : 0,0 % |
-| `device_interpolated` | 70 | Mesurée sur environ 40 % des points (téléphone), interpolée entre les deux | Écart moyen +0,6 %, jusqu'à +5 % |
+| `device_interpolated` | 70 | Mesurée sur environ 40 % des points (enregistrements Strava), interpolée entre les deux | Écart moyen +0,6 %, jusqu'à +5 % |
 | `haversine` | 16 | Recalculée à partir des positions GPS | Écart moyen +0,8 %, jusqu'à +3,5 %. Jamais utilisée par les modèles |
 
 ## Schéma `staging`
@@ -105,7 +105,7 @@ Dit comment la distance a été mesurée, pas d'où vient la ligne (c'est `sourc
 
 1. **Un doublon Strava** : `16496860446`, même course que `16774797052`, exclu par `config/excluded_activities.csv`.
 2. **Une course de 0,32 km** : un enregistrement raté.
-3. **Cardio partiel** au téléphone : aucun segment utilisable avant novembre 2025. Les trous de plus de 30 s ne sont jamais comblés.
+3. **Cardio partiel** sur les enregistrements Strava : aucun cardio avant novembre 2025, date de la première sortie avec l'Apple Watch SE 3. Ensuite, le cardio n'arrive qu'environ un point sur cinq. Les trous de plus de 30 s ne sont jamais comblés.
 4. **Pauses** : `elapsed_s` les inclut. Les durées des segments excluent les trous de plus de 30 s.
 5. **Distances `haversine`** : le bruit GPS gonfle la distance, donc les temps calculés sont un peu trop rapides.
 

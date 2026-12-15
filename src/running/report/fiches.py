@@ -81,7 +81,7 @@ def study_1(data: dict) -> list[str]:
         table(list(s.values())),
         "**À savoir**\n\n"
         f"- L'indice commence en {month(data['fitness_index'][0]['month'])} : avant, aucun segment n'a un cardio utilisable.\n"
-        f"- Au passage du téléphone à la montre, en août 2026, l'indice change de {fmt_num(switch['value'])} %. "
+        f"- Au passage de l'Apple Watch SE 3 à la montre Garmin, en août 2026, l'indice change de {fmt_num(switch['value'])} %. "
         f"Verdict de la règle fixée : {switch['verdict']}."
         + f" Précision : {switch['note']}."
         + (" Une baisse joue contre la progression mesurée, elle ne peut pas l'expliquer." if switch["value"] < 0 else ""),

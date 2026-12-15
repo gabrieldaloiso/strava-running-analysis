@@ -111,7 +111,7 @@ make test                                        # tests unitaires
 ## Limites
 
 - Les efforts sont mesurés à l'entraînement et non en compétition, pauses comprises.
-- Le cardio vient d'abord des enregistrements du téléphone, puis de la montre Garmin à partir d'août 2026. Au changement d'appareil, l'indice de forme baisse de 8,1 % [0,2 ; 14,3] : cette baisse va contre la progression mesurée, elle ne l'explique donc pas.
+- Le cardio vient d'une Apple Watch SE 3 à partir de novembre 2025, puis d'une montre Garmin à partir d'août 2026, deux capteurs au poignet. Les premières sorties, avant la montre, n'ont pas de cardio. Au changement de montre, l'indice de forme baisse de 8,1 % [0,2 ; 14,3] : cette baisse va contre la progression mesurée, elle ne l'explique donc pas.
 - 11 sorties n'ont pas de cardio : leur charge est estimée par la durée et l'allure.
 - Ce sont des études d'observation : un lien n'est pas une cause.
 - Certains échantillons sont petits : 4 sorties longues pour la dérive récente, 4 pour la foulée, 3 efforts appuyés testés sur semi.

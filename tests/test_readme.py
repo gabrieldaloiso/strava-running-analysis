@@ -15,7 +15,7 @@ def fake() -> dict:
     late = {f"late_{m}": r(1.0, 0.5, 1.5, "exploratoire", 4) for m in ("cadence", "power_w")}
     return {
         "data_until": "2026-12-14", "report_date": "2026-12-15",
-        "runs": {"n": 144, "km": 1283.6, "first": "2025-09", "longest_km": 30.11, "no_hr": 11},
+        "runs": {"n": 144, "km": 1283.6, "first": "2025-09", "longest_km": 30.11, "no_hr": 11, "first_hr": "2025-11-03"},
         "preregistration": {"commit": "abc1234", "date": "2026-12-10"}, "n_checks": 85, "n_tests": 60,
         "past_errors_2": [{"distance": "5 km", "r2_s": 37.3}, {"distance": "10 km", "r2_s": 191.0},
                           {"distance": "semi", "r2_s": 163.6}],
@@ -57,7 +57,7 @@ def set_(path: str, **fields):
 CASES = {
     "today": ([], ["Je progresse, et c'est mesuré", "Je cours trop souvent trop vite", "n'est pas un point faible démontré",
                    "vient surtout de la fatigue récente. Une explication possible", "(moyennes sur 3 mois)",
-                   "| semi | 1:51:31 | 5:17 /km | 15/05/2026 |", "baisse de 8,1 % [0,2 ; 14,3]", "ce projet mesurera", "n'ont pas passé leur test", "0 effort sur les 8 nécessaires",
+                   "| semi | 1:51:31 | 5:17 /km | 15/05/2026 |", "Apple Watch SE 3 à partir de novembre 2025", "baisse de 8,1 % [0,2 ; 14,3]", "ce projet mesurera", "n'ont pas passé leur test", "0 effort sur les 8 nécessaires",
                    "Avec seulement 6 efforts appuyés sur semi"]),
     "index not valid": ([set_("studies.1.index_validity", verdict="non validé", value=0.3)], ["ne suit pas assez"]),
     "no progress": ([set_("studies.1.progress", verdict="progression non démontrée", low=-2.0)], ["contient zéro", "(moyennes sur 3 mois)"]),

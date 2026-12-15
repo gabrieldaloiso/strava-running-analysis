@@ -56,9 +56,9 @@ def collect(con: duckdb.DuckDBPyConnection) -> dict:
     out["intensity_monthly"] = records(con.execute(
         "SELECT month, covered_h, easy_pct, moderate_pct, hard_pct FROM marts.intensity_monthly ORDER BY month").df())  # fmt: skip
     runs = con.execute(
-        "SELECT count(*), sum(distance_km), min(local_date), max(distance_km), count(*) FILTER (WHERE avg_hr IS NULL) FROM core.runs"
+        "SELECT count(*), sum(distance_km), min(local_date), max(distance_km), count(*) FILTER (WHERE avg_hr IS NULL), min(local_date) FILTER (WHERE avg_hr IS NOT NULL) FROM core.runs"
     ).fetchall()[0]
-    out["runs"] = {k: rounded(v, 2) for k, v in zip(("n", "km", "first", "longest_km", "no_hr"), runs)}
+    out["runs"] = {k: rounded(v, 2) for k, v in zip(("n", "km", "first", "longest_km", "no_hr", "first_hr"), runs)}
     hard = fitness.hard_vdot(load_efforts(con))
     out["hard_efforts"] = {f"{t:g}": int((hard["target_m"] == t).sum()) for t in (5000, 10000, SEMI_M)}
     shares = con.execute(

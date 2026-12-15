@@ -408,7 +408,7 @@ def check_v2_layers() -> None:
         watch_bad = one("SELECT count(*) FROM core.runs WHERE device <> 'phone' AND hr_coverage < 0.8")[0]
         report(watch_bad == 0, "chaque sortie de la montre a un cardio sur 80 % de sa durée ou plus")
         phone_usable = one("SELECT count(*) FROM core.segments_1km WHERE device = 'phone' AND hr_usable")[0]
-        report(phone_usable == PHONE_USABLE, f"{PHONE_USABLE} segments du téléphone avec cardio utilisable"
+        report(phone_usable == PHONE_USABLE, f"{PHONE_USABLE} segments Strava (Apple Watch SE 3) avec cardio utilisable"
                + ("" if phone_usable == PHONE_USABLE else f" (trouvé {phone_usable})"))
         filled_gap = one(
             "SELECT count(*) FROM core.track_points WHERE heart_rate IS NOT NULL AND heart_rate_filled IS DISTINCT FROM heart_rate"

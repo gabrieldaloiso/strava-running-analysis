@@ -15,8 +15,8 @@ La section « Résultat » de chaque fiche est générée par `make report` à p
 
 ## Règles communes
 
-- **Sources** : 142 sorties au 09/12/2026. Strava (septembre 2025 à août 2026, téléphone) et Garmin Forerunner 165 (depuis le 13/08/2026). La montre n'est portée que pendant les sorties : aucune donnée de journée ni de nuit.
-- **Fréquence cardiaque** : sur les enregistrements téléphone, le cardio n'arrive qu'environ un point sur cinq. La règle d'origine (prolongation de 10 s, seuil de 80 % par sortie) est remplacée par celle de l'[amendement](#amendement-du-10122026-appliqué-le-14122026-avant-tout-résultat) : interpolation sur 30 s maximum, seuil de 80 % par segment de 1 km.
+- **Sources** : 142 sorties au 09/12/2026. Strava (septembre 2025 à août 2026, Apple Watch SE 3 via l'application Strava, cardio à partir de novembre 2025) et Garmin Forerunner 165 (depuis le 13/08/2026). La montre n'est portée que pendant les sorties : aucune donnée de journée ni de nuit.
+- **Fréquence cardiaque** : sur les enregistrements de l'Apple Watch SE 3 via l'application Strava, le cardio n'arrive qu'environ un point sur cinq. La règle d'origine (prolongation de 10 s, seuil de 80 % par sortie) est remplacée par celle de l'[amendement](#amendement-du-10122026-appliqué-le-14122026-avant-tout-résultat) : interpolation sur 30 s maximum, seuil de 80 % par segment de 1 km.
 - **Cardio de repos, cardio max et zones** : mesurés et stockés localement, jamais publiés. Les zones de Garmin ne sont plus utilisées, voir l'[amendement du 14/12/2026](#amendement-du-14122026-avant-tout-résultat-des-études-3-à-5).
 - **Météo** : température, humidité et vent de l'air, pris dans les archives Open-Meteo à l'heure de départ. La position de départ est arrondie à 0,1° (environ 10 km), utilisée seulement pour la requête et jamais publiée. La température de la montre n'est pas utilisée, car la chaleur du corps la fausse.
 - **Efforts appuyés** : un effort est appuyé s'il est à 5 % ou moins du record à date sur sa distance.
@@ -70,3 +70,9 @@ Au moment de cet amendement, aucun résultat des études 1 à 5 n'existait : ni 
 | Robustesse (étude 4) | Non prévue | Les résultats fondés sur le TRIMP sont aussi calculés avec un cardio de repos 10 bpm plus bas et 10 bpm plus haut. Le résultat dit si un verdict change |
 
 **Confidentialité** : ces valeurs sont dans `config/athlete.csv`, un fichier local ignoré par Git. Elles ne figurent dans aucun résultat, graphique ou fiche. Le modèle de fichier est `config/athlete.example.csv`, avec des valeurs fictives.
+
+## Précision du 15/12/2026 (pas un amendement)
+
+Avant la montre Garmin, les fiches et les amendements appelaient la source du cardio « le téléphone ». Le cardio venait en fait d'une Apple Watch SE 3, reliée à l'application Strava, à partir de novembre 2025. Les sorties d'avant n'ont pas de cardio.
+
+C'est une précision sur l'appareil. Aucune règle, aucun critère et aucun résultat ne change. Les amendements gardent leur texte d'origine. Dans les données, ces sorties gardent la valeur `phone` de la colonne `device`.

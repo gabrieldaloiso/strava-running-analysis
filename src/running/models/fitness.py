@@ -159,7 +159,7 @@ def main() -> int:
              "criterion": "gain > 0, intervalle sans zéro",
              "verdict": "progression" if low[m + k] > 0 else "progression non démontrée",
              "note": f"{span(first3)}, {span(last3)}"},
-            {"item": "device_switch", "label": "Écart d'indice au passage du téléphone à la montre", "unit": "%",
+            {"item": "device_switch", "label": "Écart d'indice au passage de l'Apple Watch SE 3 à la montre Garmin", "unit": "%",
              "value": 100 * gap, "low": 100 * low[m + k + 2], "high": 100 * high[m + k + 2], "n": n_before + n_after,
              "criterion": "signalé si plus de 2 fois l'écart mensuel habituel",
              "verdict": "rupture possible due au capteur" if broken else "pas de rupture",
