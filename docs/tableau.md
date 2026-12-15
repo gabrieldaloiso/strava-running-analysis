@@ -10,7 +10,10 @@ Tableau Desktop Public Edition s'y connecte en fichiers texte, sans pilote DuckD
 - `start_time` est un horodatage ISO en UTC (`2026-12-14T12:48:23`). `run_date` est la date locale (Europe/Paris) de la même sortie.
 - Booléens `true` et `false`. Une valeur manquante est une case vide.
 - Chaque code a son libellé français dans une colonne `_label` : `distance_label` (`5 km`, `semi`), `distance_source_label`, `device_label`, `factor_label`, `measure_label`, `study_label`.
-- Durées en secondes, allures en secondes par km. Pour afficher `m:ss` dans Tableau : `STR(INT([time_s] / 60)) + ":" + RIGHT("0" + STR(INT([time_s] % 60)), 2)`.
+- Durées en secondes, allures en secondes par km. Dans `fitness_index`, `performance_forecasts`, `personal_records` et `marathon_scenarios` (complets et publics), chaque colonne en secondes a deux formes lisibles à la fin du fichier :
+  - une allure `x_s_per_km` donne `x_min` (minutes décimales, par exemple `6.48`, pour un axe) et `x_label` (texte `m:ss`, par exemple `6:29`, pour une étiquette) ;
+  - un temps `x_s` donne `x_label` (texte `m:ss`, ou `h:mm:ss` à partir d'une heure).
+  Les libellés sont du texte : trier et calculer sur la colonne en secondes ou en minutes.
 - Si Tableau lit les nombres comme du texte, ouvrir les propriétés du fichier texte et choisir les paramètres régionaux « Anglais (États-Unis) » et le jeu de caractères UTF-8.
 
 ## Tableaux de bord prévus
@@ -33,7 +36,7 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `fitness_index.csv` | Aucune |
 | `intensity_monthly.csv` | Aucune |
 | `study_results.csv` | Dates des textes ramenées au mois |
-| `personal_records.csv` | Records fiables seulement (sans `haversine`), avec `month` au lieu de la date et de l'heure. Colonnes : `target_m`, `distance_label`, `time_s`, `pace_s_per_km`, `month` |
+| `personal_records.csv` | Records fiables seulement (sans `haversine`), avec `month` au lieu de la date et de l'heure. Colonnes : `target_m`, `distance_label`, `time_s`, `pace_s_per_km` (allure du record), `month`, `time_label`, `pace_min`, `pace_label` |
 | `marathon_scenarios.csv` | Dates des hypothèses ramenées au mois |
 | `performance_forecasts.csv` | Aucune |
 | `load_monthly.csv` | Aucune |
@@ -52,6 +55,8 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `n_segments`, `n_runs` | Kilomètres et sorties utilisés | nombre |
 | `best_hard_vdot` | Meilleur VDOT des efforts appuyés du mois | VDOT |
 | `is_complete` | Faux pour le mois en cours | booléen |
+| `pace_min`, `pace_label` | Indice de forme en minutes décimales et en `m:ss` | min/km, texte |
+| `low_min`, `low_label`, `high_min`, `high_label` | Bornes de la bande, de même | min/km, texte |
 
 **`intensity_monthly.csv`** : une ligne par mois. Tableau de bord Forme.
 
@@ -71,6 +76,7 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `target_m`, `distance_label` | Distance et son libellé | m, texte |
 | `time_s` | Record | s |
 | `start_time`, `run_date` | Départ de la sortie (UTC) et sa date locale | horodatage, date |
+| `time_label` | Record en `m:ss` ou `h:mm:ss` | texte |
 
 **`performance_forecasts.csv`** : une ligne par distance et type de chiffre. Tableau de bord Performances.
 
@@ -83,6 +89,7 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `time_s` | Temps | s |
 | `margin_s` | Marge d'erreur : erreur moyenne de la règle R2 pour le dernier effort appuyé, erreur du 10 km en pourcentage pour l'estimation du jour | s |
 | `low_s`, `high_s` | Temps moins et plus la marge | s |
+| `time_label`, `margin_label`, `low_label`, `high_label` | Les mêmes en `m:ss` ou `h:mm:ss` | texte |
 
 **`marathon_scenarios.csv`** : une ligne par scénario. Tableau de bord Performances.
 
@@ -93,6 +100,7 @@ Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, auc
 | `allure_par_km` | Allure | `mm:ss` |
 | `hypothèse`, `hypothese_courte` | D'où vient le temps, en long et en court | texte |
 | `riegel_perso_s` | Contrôle par la formule de Riegel avec mon exposant de fatigue | s |
+| `marathon_label`, `riegel_perso_label` | Les deux temps en `h:mm:ss` | texte |
 
 **`forecast_log.csv`** : une ligne par jour, distance et horizon. Tableau de bord Performances (état du suivi de l'étude 2b). Journal en ajout seulement.
 

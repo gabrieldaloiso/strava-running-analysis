@@ -8,6 +8,15 @@
 CREATE OR REPLACE MACRO marts.distance_label(m) AS
     CASE WHEN m = 21097.5 THEN 'semi' ELSE printf('%d km', CAST(m / 1000 AS INTEGER)) END;
 
+-- Seconds as m:ss, or h:mm:ss from one hour.
+CREATE OR REPLACE MACRO marts.clock(x) AS
+    CASE
+        WHEN x IS NULL THEN NULL
+        WHEN round(x) >= 3600 THEN printf('%d:%02d:%02d', CAST(round(x) AS BIGINT) // 3600,
+                                          CAST(round(x) AS BIGINT) % 3600 // 60, CAST(round(x) AS BIGINT) % 60)
+        ELSE printf('%d:%02d', CAST(round(x) AS BIGINT) // 60, CAST(round(x) AS BIGINT) % 60)
+    END;
+
 CREATE OR REPLACE MACRO marts.distance_source_label(s) AS
     CASE s WHEN 'device' THEN 'mesurée' WHEN 'device_interpolated' THEN 'interpolée' WHEN 'haversine' THEN 'recalculée par GPS' END;
 

@@ -47,6 +47,8 @@ PUBLIC_SQL = {
     "load_monthly": None,
 }  # fmt: skip
 PUBLIC_FILES = [f"{name}.csv" for name in PUBLIC_SQL]
+# Marts with paces or times in seconds. Their CSV get readable columns at the end, in both folders.
+TIMED = ["fitness_index", "performance_forecasts", "personal_records", "marathon_scenarios"]
 
 LABELS = {
     "device": ("device_label", {"phone": "Apple Watch SE 3 (Strava)", "fr165": "Garmin Forerunner 165"}),
@@ -91,6 +93,23 @@ def labelled(con: duckdb.DuckDBPyConnection, table: str) -> str:
     return f"SELECT *{''.join(', ' + e for e in extra)} FROM marts.{table}"
 
 
+def add_clock(con: duckdb.DuckDBPyConnection, path: Path) -> None:
+    """Add pace in decimal minutes and m:ss labels at the end of a CSV. The other columns stay as text, unchanged."""
+    columns = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_csv('{path}', all_varchar = true)").fetchall()]
+    extra = []
+    for c in columns:
+        value = f"CAST({c} AS DOUBLE)"
+        if c.endswith("_s_per_km") and f"{c[:-9]}_label" not in columns:
+            extra += [f"round({value} / 60, 2) AS {c[:-9]}_min", f"marts.clock({value}) AS {c[:-9]}_label"]
+        elif c.endswith("_s") and f"{c[:-2]}_label" not in columns:
+            extra.append(f"marts.clock({value}) AS {c[:-2]}_label")
+    if extra:
+        # Read in full before writing, because the file is written over.
+        con.execute(f"CREATE OR REPLACE TEMP TABLE timed AS SELECT *, {', '.join(extra)} FROM read_csv('{path}', all_varchar = true)")
+        con.execute(f"COPY timed TO '{path}' (HEADER)")
+        con.execute("DROP TABLE timed")
+
+
 def export(con: duckdb.DuckDBPyConnection) -> None:
     """Write the study marts and the public subset to data/exports as standard CSV."""
     for name in STUDY_MARTS:
@@ -105,6 +124,9 @@ def export(con: duckdb.DuckDBPyConnection) -> None:
         con.register("public_df", df)
         con.execute(f"COPY (SELECT * FROM public_df) TO '{PUBLIC / name}.csv' (HEADER)")
         con.unregister("public_df")
+    for name in TIMED:
+        for folder in (EXPORTS, PUBLIC):
+            add_clock(con, folder / f"{name}.csv")
 
 
 def header(path: Path) -> str:
