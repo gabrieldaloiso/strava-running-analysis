@@ -17,7 +17,7 @@ import duckdb
 import pandas as pd
 import pyarrow.parquet as pq
 
-from running import forecast_log
+from running import athlete, forecast_log, publish
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORTS = ROOT / "data" / "exports"
@@ -492,11 +492,40 @@ def check_studies() -> None:
     report(not log.duplicated(["logged_on", "distance_m", "horizon"]).any(), "journal : une prévision par jour, distance et horizon")
 
 
+# Columns that would give a run, a day or a heart rate limit in the public subset.
+PUBLIC_FORBIDDEN = {"run_id", "activity_id", "garmin_activity_id", "start_time", "local_date", "run_date", "day",
+                    "logged_on", "hr_rest", "hr_max", "easy_below", "hard_above", "avg_hr", "max_hr"}  # fmt: skip
+TIME_OF_DAY = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:")
+ISO_DAY = re.compile(r"\b\d{4}-\d{2}-(\d{2})\b")
+
+
+def check_public() -> None:
+    print("\nSous-ensemble public : data/exports/public/")
+    folder = publish.PUBLIC
+    found = sorted(p.name for p in folder.glob("*.csv")) if folder.exists() else []
+    report(found == sorted(publish.PUBLIC_FILES), f"exactement les {len(publish.PUBLIC_FILES)} fichiers prévus"
+           + ("" if found == sorted(publish.PUBLIC_FILES) else f" (trouvé {found})"))  # fmt: skip
+    body = athlete.load()
+    limits = re.compile(rf"(?<![\d.,])(?:{body.hr_rest:g}|{body.hr_max:g})(?:\.0)?\s*bpm")
+    for name in found:
+        text = (folder / name).read_text(encoding="utf-8")
+        columns = set(text.splitlines()[0].split(","))
+        problems = sorted(columns & PUBLIC_FORBIDDEN)
+        if TIME_OF_DAY.search(text):
+            problems.append("heure")
+        if any(day != "01" for day in ISO_DAY.findall(text)) or publish.DAY.search(text):
+            problems.append("date au jour près")
+        if limits.search(text):
+            problems.append("cardio de repos ou max")
+        report(not problems, f"public/{name} : aucune sortie, aucun jour, aucune limite de cardio"
+               + (f" (trouvé : {', '.join(problems)})" if problems else ""))  # fmt: skip
+
+
 def main() -> int:
     print("Contrôles des données et des exports")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
                   check_pr_progression_reliable, check_v2_layers,
-                  check_marathon_scenarios, check_performance_forecasts, check_studies):
+                  check_marathon_scenarios, check_performance_forecasts, check_studies, check_public):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

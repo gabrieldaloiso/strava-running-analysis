@@ -2,7 +2,14 @@
 -- Marts of v1: the runs, efforts and records read by Power BI, Excel and make check.
 -- Inputs: core.runs and core.efforts. Every view keeps its v1 columns.
 -- All exports are standard CSV: comma, decimal point, UTF-8, start_time as ISO text in UTC.
+-- Codes get a French label in their own column, for Tableau. Dates are ISO (YYYY-MM-DD).
 -- =====================================================================
+
+CREATE OR REPLACE MACRO marts.distance_label(m) AS
+    CASE WHEN m = 21097.5 THEN 'semi' ELSE printf('%d km', CAST(m / 1000 AS INTEGER)) END;
+
+CREATE OR REPLACE MACRO marts.distance_source_label(s) AS
+    CASE s WHEN 'device' THEN 'mesurée' WHEN 'device_interpolated' THEN 'interpolée' WHEN 'haversine' THEN 'recalculée par GPS' END;
 
 
 -- ---------------------------------------------------------------------
@@ -29,8 +36,12 @@ SELECT
     garmin_activity_id
 FROM core.runs;
 
+-- run_date is the local date (Europe/Paris), added at the end for Tableau.
 COPY (
-    SELECT * FROM marts.runs_clean ORDER BY start_time DESC
+    SELECT c.*, r.local_date AS run_date
+    FROM marts.runs_clean AS c
+    JOIN core.runs AS r ON r.run_id = c.activity_id
+    ORDER BY c.start_time DESC
 ) TO 'data/exports/runs_clean.csv' (HEADER);
 
 
@@ -50,7 +61,8 @@ SELECT
 FROM core.efforts;
 
 COPY (
-    SELECT activity_id, target_m, time_s, distance_source
+    SELECT activity_id, run_date, target_m, marts.distance_label(target_m) AS distance_label, time_s,
+           marts.distance_source_label(distance_source) AS distance_source_label, distance_source
     FROM marts.best_efforts
     ORDER BY activity_id, target_m
 ) TO 'data/exports/best_efforts.csv' (HEADER);
@@ -188,26 +200,62 @@ GROUP BY b.target_m, month;
 -- pr_progression.csv et pr_progression_reliable.csv alimentent la courbe en escalier de Power BI.
 -- ---------------------------------------------------------------------
 COPY (
-    SELECT target_m, time_s, start_time
-    FROM marts.personal_records
-    ORDER BY target_m
+    SELECT p.target_m, p.time_s, p.start_time, marts.distance_label(p.target_m) AS distance_label, r.local_date AS run_date
+    FROM marts.personal_records AS p
+    JOIN core.runs AS r ON r.run_id = p.activity_id
+    ORDER BY p.target_m
 ) TO 'data/exports/personal_records.csv' (HEADER);
 
 COPY (
-    SELECT *
+    SELECT *, marts.distance_label(target_m) AS distance_label,
+           marts.distance_source_label(distance_source) AS distance_source_label
     FROM marts.monthly_best
     ORDER BY target_m, month
 ) TO 'data/exports/monthly_best.csv' (HEADER);
 
 COPY (
-    SELECT *
-    FROM marts.pr_progression
-    ORDER BY target_m, start_time
+    SELECT p.*, marts.distance_label(p.target_m) AS distance_label,
+           marts.distance_source_label(p.distance_source) AS distance_source_label, r.local_date AS run_date
+    FROM marts.pr_progression AS p
+    JOIN core.runs AS r ON r.run_id = p.activity_id
+    ORDER BY p.target_m, p.start_time
 ) TO 'data/exports/pr_progression.csv' (HEADER);
 
 -- Reliable progression for the dashboard step chart. No haversine effort.
 COPY (
-    SELECT *
-    FROM marts.pr_progression_reliable
-    ORDER BY target_m, start_time
+    SELECT p.*, marts.distance_label(p.target_m) AS distance_label,
+           marts.distance_source_label(p.distance_source) AS distance_source_label, r.local_date AS run_date
+    FROM marts.pr_progression_reliable AS p
+    JOIN core.runs AS r ON r.run_id = p.activity_id
+    ORDER BY p.target_m, p.start_time
 ) TO 'data/exports/pr_progression_reliable.csv' (HEADER);
+
+
+-- ---------------------------------------------------------------------
+-- marts.load_monthly: one row per month, for the Charge dashboard.
+-- CTL and ATL come from core.daily_load. The current month is not complete.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE VIEW marts.load_monthly AS
+WITH days AS (
+    SELECT CAST(date_trunc('month', day) AS DATE) AS month, day, load, ctl, atl
+    FROM core.daily_load
+),
+runs AS (
+    SELECT CAST(date_trunc('month', local_date) AS DATE) AS month, count(*) AS n_runs, sum(distance_km) AS distance_km
+    FROM core.runs
+    GROUP BY 1
+)
+SELECT
+    d.month,
+    coalesce(any_value(r.n_runs), 0)              AS n_runs,
+    round(coalesce(any_value(r.distance_km), 0), 1) AS distance_km,
+    round(sum(d.load), 1)                         AS trimp,
+    round(avg(d.ctl), 1)                          AS ctl_mean,
+    round(avg(d.atl), 1)                          AS atl_mean,
+    round(arg_max(d.ctl, d.day), 1)               AS ctl_end,
+    round(arg_max(d.atl, d.day), 1)               AS atl_end,
+    max(d.day) = last_day(d.month)                AS is_complete
+FROM days AS d
+LEFT JOIN runs AS r ON r.month = d.month
+GROUP BY d.month
+ORDER BY d.month;

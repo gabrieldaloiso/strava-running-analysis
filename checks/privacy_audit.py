@@ -140,11 +140,11 @@ for sha in commits:
 print(f"  commits scanned: {len(commits)}, commits with matches: {len(per_commit)}, blobs scanned: {len(seen)}")
 
 print("\n== Part 2.4: data/exports/")
-for p in sorted((repo / "data/exports").iterdir()):
+for p in sorted((repo / "data/exports").rglob("*")):
     if p.is_file():
         c = count(p.name, p.read_bytes())
         leaks += bool(c)
-        print(f"  data/exports/{p.name}: {sum(c.values())} distinct values" + (f" ({dict(c)})" if c else ""))
+        print(f"  {p.relative_to(repo)}: {sum(c.values())} distinct values" + (f" ({dict(c)})" if c else ""))
 
 if leaks:
     sys.exit(f"\nFAIL: {leaks} files contain an activity title")

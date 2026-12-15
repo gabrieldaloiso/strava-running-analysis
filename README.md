@@ -71,7 +71,7 @@ flowchart LR
     W["Archives météo"] --> R
     R --> ST["staging"] --> C["core"] --> M["marts"]
     M <--> P["Modèles Python"]
-    M --> K{"85 contrôles"}
+    M --> K{"93 contrôles"}
     K --> PB["Power BI"]
     K --> RE["README et fiches"]
 ```
@@ -79,7 +79,7 @@ flowchart LR
 1. **Collecte** chaque matin : sorties Garmin (cardio seconde par seconde, cadence, foulée, puissance), historique Strava, météo.
 2. **Transformations en SQL** dans DuckDB, en trois couches : données nettoyées, tables métier (sorties, kilomètres, efforts, charge quotidienne), tables d'analyse.
 3. **Modèles en Python** : indice de forme, charge d'entraînement (TRIMP de Banister), dérive cardiaque, prévisions validées en rejouant le passé.
-4. **85 contrôles automatiques** : si un seul échoue, rien n'est publié.
+4. **93 contrôles automatiques** : si un seul échoue, rien n'est publié.
 5. **Publication** vers Power BI, et ce README régénéré par `make report`.
 
 Détail : [docs/architecture.md](docs/architecture.md).
@@ -88,7 +88,7 @@ Détail : [docs/architecture.md](docs/architecture.md).
 
 - **Pré-enregistrement** : les critères sont commités avant les résultats, et les amendements sont datés et faits avant tout résultat de l'étude concernée ([docs/etudes/README.md](docs/etudes/README.md)).
 - **Prévisions suivies dans le temps** : chaque jour, les prévisions sont ajoutées à un journal qu'on ne réécrit jamais ([docs/forecast_log.csv](docs/forecast_log.csv)). Elles seront jugées sur mes futurs efforts.
-- **74 tests unitaires** sur données synthétiques, lancés par GitHub Actions à chaque envoi.
+- **81 tests unitaires** sur données synthétiques, lancés par GitHub Actions à chaque envoi.
 - **Incertitude** : chaque effet est donné avec son intervalle à 95 %.
 
 ## Outils

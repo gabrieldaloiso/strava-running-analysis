@@ -45,9 +45,9 @@ Le journal contient 18 prévisions. Les premiers efforts testés seront ceux de 
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|
-| Verdict officiel sur 5 km | – | MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026 | en cours, 0 effort sur 8 | – |
-| Verdict officiel sur 10 km | – | MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026 | en cours, 0 effort sur 8 | – |
-| Verdict officiel sur semi | – | MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026 | en cours, 0 effort sur 8 | – |
+| Verdict officiel sur 5 km | – | MAE sous R1 et R2, avec au moins 8 efforts datés après l'enregistrement (14/12/2026) | en cours, 0 effort sur 8 | – |
+| Verdict officiel sur 10 km | – | MAE sous R1 et R2, avec au moins 8 efforts datés après l'enregistrement (14/12/2026) | en cours, 0 effort sur 8 | – |
+| Verdict officiel sur semi | – | MAE sous R1 et R2, avec au moins 8 efforts datés après l'enregistrement (14/12/2026) | en cours, 0 effort sur 8 | – |
 
 ### Sur le passé : exploratoire, après coup
 

@@ -103,7 +103,7 @@ def study_2(data: dict) -> list[str]:
         parts.append(f"les données manquent pour conclure sur {join(groups['données insuffisantes'])}")
     estimates = [f for f in data["performance_forecasts"]]
     rows = "\n".join(
-        f"| {f['distance']} | {f['kind']} | {month(f['month'])} | {race_time(f['time_s'])} | ± {race_time(f['margin_s'])} |"
+        f"| {f['distance_label']} | {f['kind']} | {month(f['month'])} | {race_time(f['time_s'])} | ± {race_time(f['margin_s'])} |"
         for f in estimates
     )
     marathon = {m["scénario"]: m for m in data["marathon"]}

@@ -1,0 +1,243 @@
+# Données pour Tableau
+
+`make publish` copie les CSV dans `PUBLISH_DIR` (fichier `.env`), et un sous-ensemble public dans `PUBLISH_DIR/public/`.
+Tableau Desktop Public Edition s'y connecte en fichiers texte, sans pilote DuckDB.
+
+## Format
+
+- Une ligne d'en-tête, virgule comme séparateur, point décimal, UTF-8.
+- Dates ISO `YYYY-MM-DD`. Un mois est la date de son premier jour (`2026-12-01`).
+- `start_time` est un horodatage ISO en UTC (`2026-12-14T12:48:23`). `run_date` est la date locale (Europe/Paris) de la même sortie.
+- Booléens `true` et `false`. Une valeur manquante est une case vide.
+- Chaque code a son libellé français dans une colonne `_label` : `distance_label` (`5 km`, `semi`), `distance_source_label`, `device_label`, `factor_label`, `measure_label`, `study_label`.
+- Durées en secondes, allures en secondes par km. Pour afficher `m:ss` dans Tableau : `STR(INT([time_s] / 60)) + ":" + RIGHT("0" + STR(INT([time_s] % 60)), 2)`.
+- Si Tableau lit les nombres comme du texte, ouvrir les propriétés du fichier texte et choisir les paramètres régionaux « Anglais (États-Unis) » et le jeu de caractères UTF-8.
+
+## Tableaux de bord prévus
+
+| Tableau de bord | Fichiers |
+|---|---|
+| Forme | `fitness_index` (indice et sa bande), `intensity_monthly` (répartition par mois) |
+| Performances | `personal_records`, `performance_forecasts` (filtre `kind = dernier effort appuyé`), `marathon_scenarios`, `forecast_log` et `study_results` (étude 2b) pour l'état du suivi |
+| Charge | `load_monthly` (km, CTL et ATL par mois) |
+| Études | `study_results` |
+
+Les autres fichiers ne nourrissent aucun tableau de bord prévu. Ils servent à explorer le détail.
+
+## Sous-ensemble public (`PUBLISH_DIR/public/`)
+
+Sept fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune valeur du cardio de repos ou max. Dans les textes, une date au jour près devient son mois (« 15 km de décembre 2026 »). `make check` échoue si une de ces règles n'est pas tenue.
+
+| Fichier | Différence avec le fichier complet |
+|---|---|
+| `fitness_index.csv` | Aucune |
+| `intensity_monthly.csv` | Aucune |
+| `study_results.csv` | Dates des textes ramenées au mois |
+| `personal_records.csv` | Records fiables seulement (sans `haversine`), avec `month` au lieu de la date et de l'heure. Colonnes : `target_m`, `distance_label`, `time_s`, `pace_s_per_km`, `month` |
+| `marathon_scenarios.csv` | Dates des hypothèses ramenées au mois |
+| `performance_forecasts.csv` | Aucune |
+| `load_monthly.csv` | Aucune |
+
+## Fichiers
+
+### Forme
+
+**`fitness_index.csv`** : une ligne par mois. Tableau de bord Forme.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `month` | Mois | date |
+| `pace_s_per_km` | Indice de forme : allure à 150 bpm, sur plat, à 15 °C, 20 min après le départ | s/km |
+| `low_s_per_km`, `high_s_per_km` | Bornes de l'intervalle à 95 % (la bande) | s/km |
+| `n_segments`, `n_runs` | Kilomètres et sorties utilisés | nombre |
+| `best_hard_vdot` | Meilleur VDOT des efforts appuyés du mois | VDOT |
+| `is_complete` | Faux pour le mois en cours | booléen |
+
+**`intensity_monthly.csv`** : une ligne par mois. Tableau de bord Forme.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `month` | Mois | date |
+| `covered_h` | Temps de course avec cardio | heures |
+| `easy_pct`, `moderate_pct`, `hard_pct` | Part du temps en facile, modéré et dur (zones de Seiler) | % |
+| `display_under_z1_pct`, `display_z1_pct` à `display_z5_pct` | Part du temps par zone d'affichage (50 à 90 % du cardio max), pour les graphiques seulement | % |
+
+### Performances
+
+**`personal_records.csv`** : une ligne par distance. Tableau de bord Performances.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `target_m`, `distance_label` | Distance et son libellé | m, texte |
+| `time_s` | Record | s |
+| `start_time`, `run_date` | Départ de la sortie (UTC) et sa date locale | horodatage, date |
+
+**`performance_forecasts.csv`** : une ligne par distance et type de chiffre. Tableau de bord Performances.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `distance_m`, `distance_label` | Distance et son libellé | m, texte |
+| `month` | Mois de l'estimation | date |
+| `kind` | `dernier effort appuyé` (chiffre principal, la meilleure règle sur le passé), `estimation du jour` (méthode de l'étude 2) ou `prévision` (seulement pour une distance validée) | texte |
+| `validated` | La méthode de l'étude 2 est validée sur cette distance | booléen |
+| `time_s` | Temps | s |
+| `margin_s` | Marge d'erreur : erreur moyenne de la règle R2 pour le dernier effort appuyé, erreur du 10 km en pourcentage pour l'estimation du jour | s |
+| `low_s`, `high_s` | Temps moins et plus la marge | s |
+
+**`marathon_scenarios.csv`** : une ligne par scénario. Tableau de bord Performances.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `scénario` | `optimiste`, `réaliste` ou `prudent` | texte |
+| `marathon_s`, `marathon` | Temps du marathon | s, `h:mm:ss` |
+| `allure_par_km` | Allure | `mm:ss` |
+| `hypothèse`, `hypothese_courte` | D'où vient le temps, en long et en court | texte |
+| `riegel_perso_s` | Contrôle par la formule de Riegel avec mon exposant de fatigue | s |
+
+**`forecast_log.csv`** : une ligne par jour, distance et horizon. Tableau de bord Performances (état du suivi de l'étude 2b). Journal en ajout seulement.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `logged_on` | Jour où la prévision a été enregistrée | date |
+| `distance_m`, `distance_label` | Distance et son libellé | m, texte |
+| `horizon` | Écart entre l'enregistrement et le mois visé | mois (1 à 3) |
+| `target_month` | Mois visé | date |
+| `predicted_s` | Prévision de la méthode corrigée | s |
+| `r1_s`, `r2_s` | Règles simples : record à date, dernier effort appuyé | s |
+| `chain` | Empreinte de la ligne et de la précédente | texte |
+
+**`monthly_best.csv`** : une ligne par distance et mois.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `target_m`, `distance_label` | Distance et son libellé | m, texte |
+| `month` | Mois | date |
+| `best_time_s` | Meilleur temps du mois | s |
+| `activity_id` | Sortie de ce meilleur temps | identifiant |
+| `distance_source`, `distance_source_label` | Mesure de la distance : `device` (mesurée), `device_interpolated` (interpolée), `haversine` (recalculée par GPS) | code, texte |
+| `nb_efforts` | Efforts du mois sur cette distance | nombre |
+
+**`pr_progression.csv`** et **`pr_progression_reliable.csv`** : une ligne par record battu. La version `reliable` exclut les distances `haversine`.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `target_m`, `distance_label` | Distance et son libellé | m, texte |
+| `start_time`, `run_date` | Départ (UTC) et date locale | horodatage, date |
+| `activity_id` | Sortie | identifiant |
+| `time_s`, `previous_record_s`, `gain_s` | Nouveau record, ancien record, gain | s |
+| `distance_source`, `distance_source_label` | Mesure de la distance | code, texte |
+
+**`best_efforts.csv`** : une ligne par sortie et distance. `distance_source` reste la dernière colonne.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `activity_id`, `run_date` | Sortie et date locale | identifiant, date |
+| `target_m`, `distance_label` | Distance et son libellé | m, texte |
+| `time_s` | Meilleur temps sur cette distance dans la sortie | s |
+| `distance_source_label`, `distance_source` | Mesure de la distance | texte, code |
+
+**`forecast_backtest.csv`** et **`forecast_backtest_2b.csv`** : une ligne par prévision rejouée sur le passé et effort appuyé (études 2 et 2b).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `distance_m`, `distance_label` | Distance et son libellé | m, texte |
+| `origin` | Mois où la prévision est faite | date |
+| `horizon` | Écart avec le mois de l'effort | mois |
+| `run_id` | Sortie de l'effort | identifiant |
+| `actual_s`, `predicted_s` | Temps réel et prévu | s |
+| `err_s`, `err_r1_s`, `err_r2_s` | Erreur absolue de la méthode, de R1 et de R2 | s |
+
+### Charge
+
+**`load_monthly.csv`** : une ligne par mois. Tableau de bord Charge.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `month` | Mois | date |
+| `n_runs`, `distance_km` | Sorties et kilomètres du mois | nombre, km |
+| `trimp` | Charge du mois (TRIMP de Banister) | TRIMP |
+| `ctl_mean`, `atl_mean` | Forme de fond (42 jours) et fatigue (7 jours), en moyenne sur le mois | TRIMP par jour |
+| `ctl_end`, `atl_end` | Les mêmes au dernier jour connu du mois | TRIMP par jour |
+| `is_complete` | Faux pour le mois en cours | booléen |
+
+**`run_quality.csv`** : une ligne par sortie (étude 4).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `run_id`, `local_date` | Sortie et date locale | identifiant, date |
+| `n_segments` | Kilomètres avec cardio utilisable | nombre |
+| `avg_hr` | Cardio moyen de ces kilomètres | bpm |
+| `quality_pct` | Écart de vitesse à cardio égal, par rapport au modèle | % |
+| `tsb`, `acwr`, `rest_days` | Fraîcheur, rapport aigu sur chronique et jours de repos, la veille | TRIMP, ratio, jours |
+
+**`load_effects.csv`** : une ligne par facteur et réglage du cardio de repos (étude 4). Filtrer sur `hr_rest_shift = 0` pour le résultat principal.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `factor`, `factor_label` | `tsb`, `rest` ou `acwr`, et son libellé | code, texte |
+| `effect`, `low`, `high` | Effet sur la vitesse à cardio égal et son intervalle à 95 % | % |
+| `detectable` | Plus petit effet que les données peuvent détecter | % |
+| `has_effect` | Le critère de l'étude est rempli | booléen |
+| `hr_rest_shift` | Réglage du cardio de repos : 0, -10 ou +10 | bpm |
+
+### Études
+
+**`study_results.csv`** : une ligne par résultat d'étude. Tableau de bord Études.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `study`, `study_label` | Étude (`1`, `2`, `2b`, `3`, `4`, `5`) et son nom | code, texte |
+| `item` | Clé stable du résultat | code |
+| `label` | Ce qui est mesuré | texte |
+| `unit` | Unité de `value`, `low` et `high` | texte |
+| `value`, `low`, `high` | Valeur et intervalle à 95 % | selon `unit` |
+| `n` | Taille de l'échantillon | nombre |
+| `criterion` | Critère fixé avant le calcul | texte |
+| `verdict` | Verdict du jour | texte |
+| `note` | Détail | texte |
+
+**`long_run_drift.csv`** : une ligne par sortie longue (étude 3).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `run_id`, `local_date` | Sortie et date locale | identifiant, date |
+| `device`, `device_label` | Capteur de cardio | code, texte |
+| `duration_s` | Durée enregistrée | s |
+| `drift_pct` | Dérive cardiaque entre les deux moitiés | % |
+| `variation` | Écart type sur moyenne de la vitesse par km | ratio |
+| `is_steady` | Allure assez régulière pour mesurer la dérive | booléen |
+
+**`stride_late_change.csv`** : une ligne par mesure de foulée (étude 5).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `measure`, `measure_label` | Mesure et son libellé | code, texte |
+| `change_pct`, `low`, `high` | Changement du dernier quart contre le premier, à vitesse égale, et son intervalle | % |
+| `n_runs` | Sorties longues utilisées | nombre |
+
+**`shoe_effects.csv`** : une ligne par paire de chaussures (étude 5).
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `gear` | Chaussures | texte |
+| `n_runs` | Sorties | nombre |
+| `effect_pct`, `low`, `high` | Écart de vitesse à cardio égal contre la paire de référence (vide pour elle) | % |
+
+### Sorties
+
+**`runs_clean.csv`** : une ligne par sortie. Colonnes du contrat de `CLAUDE.md`, puis `run_date`.
+
+| Colonne | Sens | Unité |
+|---|---|---|
+| `activity_id`, `garmin_activity_id` | Identifiants Strava et Garmin | identifiant |
+| `start_time`, `run_date` | Départ (UTC) et date locale | horodatage, date |
+| `name` | Libellé neutre `Course à pied` | texte |
+| `distance_km` | Distance | km |
+| `elapsed_time_s`, `moving_time_s` | Temps écoulé (pauses comprises) et en mouvement | s |
+| `pace_s_per_km` | Allure en mouvement | s/km |
+| `elevation_gain_m` | Dénivelé positif | m |
+| `avg_hr`, `max_hr` | Cardio moyen et maximal de la sortie | bpm |
+| `avg_cadence_spm` | Cadence | pas par minute |
+| `gear` | Chaussures | texte |
+| `is_paused_a_lot` | Temps écoulé supérieur à 1,2 fois le temps en mouvement | booléen |
+| `source` | Origine de la ligne : `strava` ou `garmin` | texte |

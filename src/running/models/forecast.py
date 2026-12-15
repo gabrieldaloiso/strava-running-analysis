@@ -166,7 +166,7 @@ def main() -> int:
             if future is not None:
                 rows += [(target, m, "prévision", validated, t, found["value"]) for m, t in zip(ahead, future)]
         table = pd.DataFrame(rows, columns=["distance_m", "month", "kind", "validated", "time_s", "margin_s"])
-        table.insert(1, "distance", table["distance_m"].map(dist_label))
+        table.insert(1, "distance_label", table["distance_m"].map(dist_label))
         table["month"] = table["month"].dt.date
         table["low_s"], table["high_s"] = table["time_s"] - table["margin_s"], table["time_s"] + table["margin_s"]
         write_mart(con, "performance_forecasts", table)

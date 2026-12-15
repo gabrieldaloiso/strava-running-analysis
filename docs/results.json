@@ -91,7 +91,7 @@
         "low": null,
         "high": null,
         "n": 0,
-        "criterion": "MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026",
+        "criterion": "MAE sous R1 et R2, avec au moins 8 efforts datés après l'enregistrement (14/12/2026)",
         "verdict": "en cours, 0 effort sur 8",
         "note": null
       },
@@ -102,7 +102,7 @@
         "low": null,
         "high": null,
         "n": 0,
-        "criterion": "MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026",
+        "criterion": "MAE sous R1 et R2, avec au moins 8 efforts datés après l'enregistrement (14/12/2026)",
         "verdict": "en cours, 0 effort sur 8",
         "note": null
       },
@@ -113,7 +113,7 @@
         "low": null,
         "high": null,
         "n": 0,
-        "criterion": "MAE sous R1 et R2, avec au moins 8 efforts après le 14/12/2026",
+        "criterion": "MAE sous R1 et R2, avec au moins 8 efforts datés après l'enregistrement (14/12/2026)",
         "verdict": "en cours, 0 effort sur 8",
         "note": null
       },
@@ -570,7 +570,7 @@
   "performance_forecasts": [
     {
       "distance_m": 5000.0,
-      "distance": "5 km",
+      "distance_label": "5 km",
       "month": "2026-12-01",
       "kind": "estimation du jour",
       "validated": false,
@@ -581,7 +581,7 @@
     },
     {
       "distance_m": 5000.0,
-      "distance": "5 km",
+      "distance_label": "5 km",
       "month": "2026-12-01",
       "kind": "dernier effort appuyé",
       "validated": false,
@@ -592,7 +592,7 @@
     },
     {
       "distance_m": 10000.0,
-      "distance": "10 km",
+      "distance_label": "10 km",
       "month": "2026-12-01",
       "kind": "estimation du jour",
       "validated": false,
@@ -603,7 +603,7 @@
     },
     {
       "distance_m": 10000.0,
-      "distance": "10 km",
+      "distance_label": "10 km",
       "month": "2026-12-01",
       "kind": "dernier effort appuyé",
       "validated": false,
@@ -614,7 +614,7 @@
     },
     {
       "distance_m": 21097.5,
-      "distance": "semi",
+      "distance_label": "semi",
       "month": "2026-12-01",
       "kind": "estimation du jour",
       "validated": false,
@@ -625,7 +625,7 @@
     },
     {
       "distance_m": 21097.5,
-      "distance": "semi",
+      "distance_label": "semi",
       "month": "2026-12-01",
       "kind": "dernier effort appuyé",
       "validated": false,
@@ -817,6 +817,6 @@
     "commit": "9a3eacd",
     "date": "2026-12-10"
   },
-  "n_checks": 85,
-  "n_tests": 74
+  "n_checks": 93,
+  "n_tests": 81
 }

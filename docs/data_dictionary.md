@@ -11,15 +11,15 @@ Une sortie est identifiée par `run_id` : l'identifiant Strava, ou l'identifiant
 
 ## Marts publiés vers OneDrive
 
-`make publish` copie ces tables, un CSV par table, et affiche leurs colonnes. Format : virgule, point décimal, UTF-8.
+`make publish` copie ces tables, un CSV par table, et affiche leurs colonnes. Format : virgule, point décimal, UTF-8, dates ISO. Les CSV ajoutent un libellé français à chaque code (`distance_label`, `distance_source_label`, `device_label`, `factor_label`, `measure_label`, `study_label`) et `run_date`, la date locale, aux tables qui ont `start_time`. Le détail colonne par colonne, et le sous-ensemble public, sont dans [tableau.md](tableau.md).
 
 ### Sorties et records
 
 | Table | Une ligne par | Colonnes |
 |---|---|---|
 | `runs_clean` | sortie | `activity_id`, `start_time` (texte ISO, UTC), `name` (libellé neutre), `distance_km`, `elapsed_time_s` (pauses comprises), `moving_time_s`, `pace_s_per_km`, `elevation_gain_m`, `avg_hr`, `max_hr`, `avg_cadence_spm` (deux pieds), `gear`, `is_paused_a_lot` (temps écoulé > 1,2 × temps en mouvement), `source` (`strava` ou `garmin`), `garmin_activity_id` |
-| `best_efforts` | sortie et distance | `activity_id`, `target_m`, `time_s`, `distance_source`. Dans la base seulement : `run_date`, `pace_s_per_km`, `avg_hr` |
-| `personal_records` | distance | `target_m`, `time_s`, `start_time`. Dans la base seulement : `activity_id`, `pace_s_per_km`, `distance_source` |
+| `best_efforts` | sortie et distance | `activity_id`, `run_date`, `target_m`, `time_s`, `distance_source` (dernière colonne du CSV). Dans la base seulement : `pace_s_per_km`, `avg_hr` |
+| `personal_records` | distance | `target_m`, `time_s`, `start_time`, `run_date`. Dans la base seulement : `activity_id`, `pace_s_per_km`, `distance_source` |
 | `monthly_best` | distance et mois | `target_m`, `month`, `best_time_s`, `activity_id`, `distance_source`, `nb_efforts` |
 | `pr_progression` | record battu | `target_m`, `start_time`, `activity_id`, `time_s`, `previous_record_s`, `gain_s`, `distance_source` |
 | `pr_progression_reliable` | record battu, sans les distances `haversine` | mêmes colonnes |
@@ -31,7 +31,7 @@ Une sortie est identifiée par `run_id` : l'identifiant Strava, ou l'identifiant
 |---|---|---|
 | `study_results` | résultat d'une étude | `study` (texte : 1, 2, 2b, 3, 4, 5), `item` (clé stable), `label`, `unit`, `value`, `low`, `high`, `n`, `criterion`, `verdict`, `note` |
 | `fitness_index` | mois (étude 1) | `month`, `pace_s_per_km` (allure à 150 bpm, plat, 15 °C, 20 min après le départ), `low_s_per_km`, `high_s_per_km`, `n_segments`, `n_runs`, `best_hard_vdot` (meilleur VDOT des efforts appuyés), `is_complete` (faux pour le mois en cours) |
-| `performance_forecasts` | distance et mois (étude 2) | `distance_m`, `distance` (libellé), `month`, `kind` (`estimation du jour` ou `prévision`), `validated`, `time_s`, `margin_s`, `low_s`, `high_s` |
+| `performance_forecasts` | distance et mois (étude 2) | `distance_m`, `distance_label`, `month`, `kind` (`dernier effort appuyé`, `estimation du jour` ou `prévision`), `validated`, `time_s`, `margin_s`, `low_s`, `high_s` |
 | `forecast_backtest` | prévision testée sur le passé (étude 2) | `distance_m`, `origin` (mois de la prévision), `horizon` (1 à 3 mois), `run_id`, `actual_s`, `predicted_s`, `err_s` (méthode), `err_r1_s` (record à date), `err_r2_s` (dernier effort appuyé) |
 | `forecast_backtest_2b` | idem, méthode corrigée (étude 2b, exploratoire) | mêmes colonnes |
 | `forecast_log` | prévision enregistrée (étude 2b) | `logged_on`, `distance_m`, `horizon`, `target_month`, `predicted_s`, `r1_s`, `r2_s`, `chain` (empreinte de la ligne et de la précédente) |
@@ -41,6 +41,7 @@ Une sortie est identifiée par `run_id` : l'identifiant Strava, ou l'identifiant
 | `load_effects` | facteur et réglage du cardio de repos (étude 4) | `factor` (`tsb`, `rest`, `acwr`), `effect` (% de vitesse), `low`, `high`, `detectable` (plus petit effet détectable), `has_effect`, `hr_rest_shift` (0, -10 ou +10 bpm). **Filtrer sur `hr_rest_shift = 0`** pour le résultat principal |
 | `stride_late_change` | mesure de foulée (étude 5) | `measure`, `change_pct`, `low`, `high`, `n_runs` |
 | `shoe_effects` | paire de chaussures (étude 5) | `gear`, `n_runs`, `effect_pct`, `low`, `high` |
+| `load_monthly` | mois | `month`, `n_runs`, `distance_km`, `trimp`, `ctl_mean`, `atl_mean`, `ctl_end`, `atl_end` (CTL et ATL en moyenne et au dernier jour connu), `is_complete` |
 
 `fitness_model` (`term`, `coef_log_speed`, `low`, `high`) reste dans la base : coefficients du modèle de l'étude 1, non publiés.
 

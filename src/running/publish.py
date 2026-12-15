@@ -1,10 +1,12 @@
-"""Copy the pipeline exports to the folder read by Power BI (make publish).
+"""Copy the pipeline exports to the folder read by Tableau and Power BI (make publish).
 
-The target folder is PUBLISH_DIR in the .env file at the repo root.
+The target folder is PUBLISH_DIR in the .env file at the repo root. PUBLISH_DIR/public/ gets only monthly
+or fully aggregated marts: no run row, no day or time of a run, no heart rate limit.
 Each file is written to a temporary name, then renamed, so a reader never sees a half written file.
 """
 
 import os
+import re
 import shutil
 import sys
 import unicodedata
@@ -13,6 +15,7 @@ from pathlib import Path
 import duckdb
 
 from running import EXPORTS, ROOT
+from running.models.stride import MEASURES
 
 # Fixed lists on purpose, so a stray file in data/exports is never published.
 # Written by sql/30_marts.sql and by the marathon model.
@@ -20,23 +23,92 @@ BASE_MARTS = [
     "runs_clean", "best_efforts", "personal_records", "monthly_best",
     "pr_progression", "pr_progression_reliable", "marathon_scenarios",
 ]  # fmt: skip
-# Results of the studies, exported as they are in the marts schema.
+# Exported by export(), with a French label column for each code column.
 STUDY_MARTS = [
     "study_results", "fitness_index", "performance_forecasts", "forecast_backtest", "forecast_backtest_2b",
     "forecast_log", "long_run_drift", "intensity_monthly", "run_quality", "load_effects",
-    "stride_late_change", "shoe_effects",
+    "stride_late_change", "shoe_effects", "load_monthly",
 ]  # fmt: skip
 FILES = [f"{name}.csv" for name in BASE_MARTS + STUDY_MARTS]
 
+PUBLIC = EXPORTS / "public"
+# Public subset: one row per month or fully aggregated. None means the full export query.
+PUBLIC_SQL = {
+    "fitness_index": None,
+    "intensity_monthly": None,
+    "study_results": None,
+    "personal_records": """
+        SELECT target_m, marts.distance_label(target_m) AS distance_label, min(time_s) AS time_s,
+               round(min(time_s) / (target_m / 1000)) AS pace_s_per_km,
+               CAST(date_trunc('month', arg_min(run_date, time_s)) AS DATE) AS month
+        FROM marts.best_efforts WHERE distance_source <> 'haversine' GROUP BY target_m ORDER BY target_m""",
+    "marathon_scenarios": "SELECT * FROM marts.marathon_scenarios",
+    "performance_forecasts": None,
+    "load_monthly": None,
+}  # fmt: skip
+PUBLIC_FILES = [f"{name}.csv" for name in PUBLIC_SQL]
+
+LABELS = {
+    "device": ("device_label", {"phone": "Apple Watch SE 3 (Strava)", "fr165": "Garmin Forerunner 165"}),
+    "factor": ("factor_label", {"tsb": "Fraîcheur (TSB)", "rest": "Jours de repos", "acwr": "Rapport aigu sur chronique"}),
+    "measure": ("measure_label", MEASURES),
+    "study": ("study_label", {"1": "Forme", "2": "Prévisions", "2b": "Prévisions corrigées", "3": "Endurance",
+                              "4": "Charge et récupération", "5": "Foulée et chaussures"}),
+}  # fmt: skip
+MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+          "novembre", "décembre")  # fmt: skip
+# A day written as dd/mm/yyyy or dd/mm, with the word before it. mm/yyyy is a month and stays.
+DAY = re.compile(r"\b(?:(du|au|le) )?(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b(?!/)")
+PREPOSITION = {"du": "de", "au": "jusqu'à", "le": "en"}
+
+
+def month_only(text: str) -> str:
+    """Text where every day date becomes its month, for the public subset."""
+
+    def month(m: re.Match) -> str:
+        name = MONTHS[int(m[3]) - 1] + (f" {m[4]}" if m[4] else "")
+        word = PREPOSITION.get(m[1], "")
+        return f"d'{name}" if word == "de" and name[0] in "ao" else f"{word} {name}".strip()
+
+    return DAY.sub(month, text)
+
+
+def labelled(con: duckdb.DuckDBPyConnection, table: str) -> str:
+    """Query of a mart with a French label column at the end for each code column."""
+    columns = [c for (c,) in con.execute(
+        "SELECT column_name FROM information_schema.columns WHERE table_schema = 'marts' AND table_name = ? "
+        "ORDER BY ordinal_position", [table]).fetchall()]  # fmt: skip
+    extra = []
+    for c in columns:
+        if c in ("distance_m", "target_m") and "distance_label" not in columns:
+            extra.append(f"marts.distance_label({c}) AS distance_label")
+        if c == "distance_source":
+            extra.append("marts.distance_source_label(distance_source) AS distance_source_label")
+        if c in LABELS:
+            name, values = LABELS[c]
+            cases = " ".join(f"WHEN '{k}' THEN '{v}'" for k, v in values.items())
+            extra.append(f"CASE CAST({c} AS VARCHAR) {cases} END AS {name}")
+    return f"SELECT *{''.join(', ' + e for e in extra)} FROM marts.{table}"
+
 
 def export(con: duckdb.DuckDBPyConnection) -> None:
-    """Write the study marts to data/exports as standard CSV."""
+    """Write the study marts and the public subset to data/exports as standard CSV."""
     for name in STUDY_MARTS:
-        con.execute(f"COPY marts.{name} TO '{EXPORTS / name}.csv' (HEADER)")
+        con.execute(f"COPY ({labelled(con, name)}) TO '{EXPORTS / name}.csv' (HEADER)")
+    PUBLIC.mkdir(exist_ok=True)
+    for name, sql in PUBLIC_SQL.items():
+        df = con.execute(sql or labelled(con, name)).df()
+        for c in df.select_dtypes("datetime").columns:
+            df[c] = df[c].dt.date  # pandas reads DATE as a timestamp
+        for c in df.select_dtypes(["object", "string"]).columns:
+            df[c] = df[c].map(lambda v: month_only(v) if isinstance(v, str) else v)
+        con.register("public_df", df)
+        con.execute(f"COPY (SELECT * FROM public_df) TO '{PUBLIC / name}.csv' (HEADER)")
+        con.unregister("public_df")
 
 
-def header(name: str) -> str:
-    with (EXPORTS / name).open(encoding="utf-8") as f:
+def header(path: Path) -> str:
+    with path.open(encoding="utf-8") as f:
         return f.readline().strip().replace(",", ", ")
 
 
@@ -63,18 +135,20 @@ def main() -> int:
         print(f"parent folder of PUBLISH_DIR not found (is OneDrive running?): {target.parent}", file=sys.stderr)
         return 2
 
-    missing = [name for name in FILES if not (EXPORTS / name).exists()]
+    missing = [n for n in FILES if not (EXPORTS / n).exists()]
+    missing += [f"public/{n}" for n in PUBLIC_FILES if not (PUBLIC / n).exists()]
     if missing:
         print(f"exports missing, run make refresh first: {missing}", file=sys.stderr)
         return 1
 
-    target.mkdir(exist_ok=True)
-    for name in FILES:
-        tmp = target / f".{name}.tmp"
-        shutil.copyfile(EXPORTS / name, tmp)
-        os.replace(tmp, target / name)
-        print(f"published {name}: {header(name)}")
-    print(f"{len(FILES)} files published to {target}")
+    for source, folder, names in ((EXPORTS, target, FILES), (PUBLIC, target / "public", PUBLIC_FILES)):
+        folder.mkdir(exist_ok=True)
+        for name in names:
+            tmp = folder / f".{name}.tmp"
+            shutil.copyfile(source / name, tmp)
+            os.replace(tmp, folder / name)
+            print(f"published {folder.relative_to(target)}/{name}: {header(source / name)}".replace("./", ""))
+    print(f"{len(FILES)} files published to {target}, {len(PUBLIC_FILES)} to {target / 'public'}")
     return 0
 
 

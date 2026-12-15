@@ -73,7 +73,7 @@ def main() -> int:
         for target in TARGETS:
             found = error_summary(tests[tests["distance_m"] == target])
             results.append({"item": f"prospective_{target:g}", "label": f"Verdict officiel sur {dist_label(target)}",
-                            "criterion": f"MAE sous R1 et R2, avec au moins {MIN_EFFORTS} efforts après le 14/12/2026",
+                            "criterion": f"MAE sous R1 et R2, avec au moins {MIN_EFFORTS} efforts datés après l'enregistrement (14/12/2026)",
                             "verdict": official_verdict(found), **found})  # fmt: skip
         for target in TARGETS:
             results.append({"item": f"past_{target:g}", "label": f"Erreur moyenne sur le passé, {dist_label(target)}",
