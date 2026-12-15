@@ -7,16 +7,18 @@ The copy catches what the chain cannot see: rows missing at the end, or a log wr
 
 import hashlib
 import io
+import subprocess
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
 
-from running import DATA, RAW
+from running import DATA, RAW, ROOT
 
 PATH = DATA / "forecast_log" / "forecast_log.csv"
 BACKUP = RAW / "forecast_log" / "forecast_log.csv"
 COLUMNS = ["logged_on", "distance_m", "horizon", "target_month", "predicted_s", "r1_s", "r2_s"]
+TRACKED = ROOT / "docs" / "forecast_log.csv"
 HEADER = ",".join([*COLUMNS, "chain"]) + "\n"
 
 
@@ -39,6 +41,18 @@ def problem(path: Path = PATH, backup: Path = BACKUP) -> str | None:
         previous = found
     if backup.exists() and not text.startswith(backup.read_text(encoding="utf-8")):
         return "the forecast log lost or changed rows that are in its copy"
+    return None
+
+
+def committed_problem(path: Path = PATH, tracked: Path = TRACKED) -> str | None:
+    """Every row of the last committed copy must still be there, unchanged, in the log and in the tracked copy."""
+    name = tracked.relative_to(ROOT).as_posix()
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{name}"], capture_output=True, text=True)
+    if shown.returncode:
+        return None  # not committed yet
+    for p in (path, tracked):
+        if not p.exists() or not p.read_text(encoding="utf-8").startswith(shown.stdout):
+            return f"{p.relative_to(ROOT)} lost or changed rows of the last commit of {name}"
     return None
 
 

@@ -312,8 +312,9 @@ def check_performance_forecasts() -> None:
         return
     report({5000.0, 10000.0, 21097.5} <= set(df["distance_m"].astype(float)), "les 3 distances présentes (5 km, 10 km, semi)")
     validated = df["validated"].astype(str).str.lower() == "true"
-    report(not (~validated & (df["kind"] != "estimation du jour")).any(),
-           "seulement une estimation du jour pour une distance non validée")
+    report(not (~validated & (df["kind"] == "prévision")).any(), "aucune prévision pour une distance non validée")
+    headline = df[df["kind"] == "dernier effort appuyé"]
+    report(len(headline) == headline["distance_m"].nunique() == 3, "un dernier effort appuyé par distance (titre Power BI)")
     report((df["margin_s"] > 0).all() and (df["low_s"] < df["time_s"]).all() and (df["time_s"] < df["high_s"]).all(),
            "chaque temps a une marge d'erreur")
 
@@ -483,6 +484,9 @@ def check_studies() -> None:
     # The log only grows. A changed, removed or missing past row is a failure.
     found = forecast_log.problem()
     report(found is None, "journal des prévisions : aucune ligne passée modifiée ou perdue" + (f" ({found})" if found else ""))
+    found = forecast_log.committed_problem()
+    report(found is None, "journal des prévisions : le dernier commit de docs/forecast_log.csv est intact"
+           + (f" ({found})" if found else ""))  # fmt: skip
     log = forecast_log.read()
     report(n_log == len(log) > 0, f"marts.forecast_log : les {len(log)} lignes du journal")
     report(not log.duplicated(["logged_on", "distance_m", "horizon"]).any(), "journal : une prévision par jour, distance et horizon")

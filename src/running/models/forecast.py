@@ -15,6 +15,8 @@ Choices where the study sheet leaves room, written before the first run:
 - The 10 km margin is applied in percent to the other distances.
 
 A distance that is not validated gets an estimate of the day, not a forecast (criterion 3).
+performance_forecasts also gives the last hard effort of each distance with the R2 error as margin.
+R2 is the best rule of the backtest, so Power BI shows it as the headline.
 
 Known limit, seen in the first results and not corrected, because the method was fixed before them:
 the line gives the mean VDOT of the hard efforts, long ones included, while the v1 factor assumes
@@ -157,6 +159,9 @@ def main() -> int:
             if today is not None:
                 margin = found["value"] if validated else ten_share * today[0]
                 rows.append((target, now, "estimation du jour", validated, today[0], margin))
+            last = model.last_hard(target)
+            if found["n"] and not np.isnan(last):
+                rows.append((target, now, "dernier effort appuyé", validated, last, found["r2"]))
             future = model.project(target, ahead) if validated else None
             if future is not None:
                 rows += [(target, m, "prévision", validated, t, found["value"]) for m, t in zip(ahead, future)]

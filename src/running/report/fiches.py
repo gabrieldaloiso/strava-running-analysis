@@ -116,7 +116,8 @@ def study_2(data: dict) -> list[str]:
         "positif, la méthode fait moins bien.",
         "**Si je courais à fond aujourd'hui**\n\n"
         "Une distance non validée n'a pas de prévision, seulement une estimation du jour, avec la marge d'erreur du 10 km "
-        "appliquée en pourcentage.\n\n"
+        "appliquée en pourcentage. Le dernier effort appuyé est donné avec l'erreur de la règle R2 : c'est la meilleure "
+        "règle sur le passé, et le chiffre principal de Power BI.\n\n"
         f"| Distance | Type | Mois | Temps | Marge |\n|---|---|---|---|---|\n{rows}",
         "**Marathon** (aucune validation possible, je n'en ai pas couru) : "
         + ", ".join(f"{fmt_time(m['marathon_s'])} ({name})" for name, m in marathon.items())
