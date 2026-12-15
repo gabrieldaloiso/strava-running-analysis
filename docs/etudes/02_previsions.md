@@ -60,13 +60,16 @@ R1 est le record à date, R2 le dernier effort appuyé. L'écart est l'erreur de
 
 **Si je courais à fond aujourd'hui**
 
-Une distance non validée n'a pas de prévision, seulement une estimation du jour, avec la marge d'erreur du 10 km appliquée en pourcentage.
+Une distance non validée n'a pas de prévision, seulement une estimation du jour, avec la marge d'erreur du 10 km appliquée en pourcentage. Le dernier effort appuyé est donné avec l'erreur de la règle R2 : c'est la meilleure règle sur le passé, et le chiffre principal de Power BI.
 
 | Distance | Type | Mois | Temps | Marge |
 |---|---|---|---|---|
 | 5 km | estimation du jour | 12/2026 | 19:21 | ± 2:47 |
+| 5 km | dernier effort appuyé | 12/2026 | 20:01 | ± 0:37 |
 | 10 km | estimation du jour | 12/2026 | 41:03 | ± 5:54 |
+| 10 km | dernier effort appuyé | 12/2026 | 39:24 | ± 3:11 |
 | semi | estimation du jour | 12/2026 | 1:43:34 | ± 14:52 |
+| semi | dernier effort appuyé | 12/2026 | 1:53:22 | ± 2:44 |
 
 **Marathon** (aucune validation possible, je n'en ai pas couru) : 3:14:00 (optimiste), 3:48:48 (réaliste), 4:18:06 (prudent). Contrôle de Riegel avec mon exposant personnel : 4:00:26.
 
