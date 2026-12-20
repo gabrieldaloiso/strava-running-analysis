@@ -60,14 +60,14 @@ publish:
 sheets:
 	$(PY) -m running.sheets
 
-# Install the daily launchd agent (06:00 or the first wake or login after, once a day)
+# Install the hourly launchd agent (it stops for the day after the first success)
 schedule-install:
 	mkdir -p logs $(HOME)/Library/LaunchAgents
 	sed 's|__REPO__|$(CURDIR)|g' config/launchd/refresh.plist.template > $(AGENT_PLIST)
 	-launchctl bootout gui/$$(id -u)/$(AGENT) 2>/dev/null
 	launchctl bootstrap gui/$$(id -u) $(AGENT_PLIST)
 
-# Remove the daily launchd agent
+# Remove the launchd agent
 schedule-uninstall:
 	-launchctl bootout gui/$$(id -u)/$(AGENT) 2>/dev/null
 	rm -f $(AGENT_PLIST)

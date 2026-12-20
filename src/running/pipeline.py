@@ -5,7 +5,7 @@ Each run writes logs/refresh-YYYY-MM-DD-HHMM.log.
 
 --scheduled is used by the launchd agent, through config/launchd/run_refresh.sh.
 The wrapper shows the macOS notification on failure. This mode:
-- skips the run if a run already succeeded today (logs/last_success)
+- exits at once if a run already succeeded today (logs/last_success), so the hourly agent stops after one success
 - waits for the network before the first step
 """
 
@@ -54,8 +54,11 @@ def network_up() -> bool:
 
 
 def main(scheduled: bool) -> int:
-    LOGS.mkdir(exist_ok=True)
     today = date.today().isoformat()
+    # The agent calls every hour, so a day already done leaves no log and no output.
+    if scheduled and LAST_SUCCESS.exists() and LAST_SUCCESS.read_text().strip() == today:
+        return 0
+    LOGS.mkdir(exist_ok=True)
     log_path = LOGS / f"refresh-{datetime.now():%Y-%m-%d-%H%M}.log"
 
     with log_path.open("a", encoding="utf-8") as log:
@@ -68,10 +71,6 @@ def main(scheduled: bool) -> int:
             out(f"\n{message}\n")
             print(f"log: {log_path}")
             return code
-
-        if scheduled and LAST_SUCCESS.exists() and LAST_SUCCESS.read_text().strip() == today:
-            out(f"{datetime.now():%Y-%m-%d %H:%M:%S} scheduled run skipped: already succeeded today\n")
-            return 0
 
         out(f"refresh started {datetime.now():%Y-%m-%d %H:%M:%S} ({'scheduled' if scheduled else 'manual'})\n")
 

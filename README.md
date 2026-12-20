@@ -73,7 +73,7 @@ Détails : [docs/architecture.md](docs/architecture.md).
 
 ## Qualité
 
-121 contrôles de données, 86 tests automatiques, intégration continue sur GitHub Actions.
+121 contrôles de données, 89 tests automatiques, intégration continue sur GitHub Actions.
 
 ## Lancer le projet
 

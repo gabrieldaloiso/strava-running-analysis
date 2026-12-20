@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Every hour, on the hour. Missed hours give one run at the next wake. The pipeline exits at once after a success that day. -->
 <!-- Template for make schedule-install. __REPO__ is replaced by the repo path. -->
 <plist version="1.0">
 <dict>
@@ -19,8 +20,6 @@
     </dict>
     <key>StartCalendarInterval</key>
     <dict>
-        <key>Hour</key>
-        <integer>6</integer>
         <key>Minute</key>
         <integer>0</integer>
     </dict>

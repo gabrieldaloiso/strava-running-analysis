@@ -1,5 +1,5 @@
 #!/bin/bash
-# Entry point of the daily launchd agent.
+# Entry point of the hourly launchd agent.
 # It runs the scheduled refresh and shows a macOS notification on any failure.
 # This includes the case where Python itself cannot start.
 

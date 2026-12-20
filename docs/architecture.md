@@ -44,7 +44,7 @@ Les tables finales sont écrites dans une feuille Google Sheets publique, un ong
 
 ## 5. Automatisation
 
-Une tâche planifiée du Mac (launchd) lance toute la chaîne chaque jour.
+Une tâche planifiée du Mac (launchd) lance la chaîne toutes les heures, jusqu'à ce que la mise à jour du jour réussisse.
 
 ## Organisation du dépôt
 
