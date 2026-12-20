@@ -40,7 +40,7 @@ L'étude est **exploratoire** : environ 4 mois de données et un seul appareil. 
 | Oscillation verticale, dernier quart contre premier | -3,0 % [-5,0 ; -1,5] | aucun | exploratoire | 5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement |
 | Ratio vertical, dernier quart contre premier | -0,8 % [-2,2 ; 0,3] | aucun | exploratoire | 5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement |
 | Puissance, dernier quart contre premier | -0,8 % [-4,5 ; 3,8] | aucun | exploratoire | 5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement |
-| Qualité avec Adidas EVO SL, contre ASICS Novablast 6 | 6,0 % de vitesse [-0,8 ; 12,2] | aucun | exploratoire | ASICS Novablast 6 : 45 sorties, 6,9 km en médiane ; Adidas EVO SL : 13 sorties, 6,8 km en médiane |
+| Qualité avec Adidas EVO SL, contre ASICS Novablast 6 | 5,5 % de vitesse [-1,2 ; 12,1] | aucun | exploratoire | ASICS Novablast 6 : 47 sorties, 7,0 km en médiane ; Adidas EVO SL : 13 sorties, 6,8 km en médiane |
 
 **À savoir** : la foulée repose sur 5 sorties longues. Les intervalles sont donc fragiles.
 

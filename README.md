@@ -31,7 +31,7 @@ Projet de data analyse sur 16 mois de course à pied : collecte automatique des 
 | 30 km | 2:46:22 | 2:41:58 | 2:14:54 | 2:46:22 |
 | Marathon | 3:58:50 | 3:55:40 | 3:52:30 | – |
 
-**Cardio** : à 150 bpm, l'allure moyenne est passée de 7:22 à 6:22 /km entre novembre 2025 et novembre 2026 (moyennes sur 3 mois).
+**Cardio** : à 150 bpm, l'allure estimée est passée de 7:22 à 6:22 /km entre novembre 2025 et novembre 2026 (moyennes sur 3 mois).
 
 ## Le tableau de bord
 
@@ -67,13 +67,13 @@ Détails : [docs/architecture.md](docs/architecture.md).
 
 ## Données et vie privée
 
-- Seules des tables mensuelles sont publiées : pas de trace GPS, pas de date au jour près, pas de titre de sortie.
+- Le tableau de bord ne publie que des tables mensuelles : pas de trace GPS, pas de date au jour près, pas de titre de sortie.
 - Le cardio de repos et le cardio maximum restent sur la machine locale et ne sont jamais publiés.
 - Les clés d'accès (Garmin, Google) ne sont jamais dans le dépôt.
 
 ## Qualité
 
-121 contrôles de données, 78 tests automatiques, intégration continue sur GitHub Actions.
+121 contrôles de données, 86 tests automatiques, intégration continue sur GitHub Actions.
 
 ## Lancer le projet
 

@@ -34,10 +34,12 @@ FILES = [f"{name}.csv" for name in BASE_MARTS + STUDY_MARTS]
 PUBLIC = EXPORTS / "public"
 
 # Reference band of hr_ref_pace, in s/km: median average pace of the runs with heart rate (279 s/km in December 2026),
-# rounded to the nearest 15 s, plus or minus 15 s. Frozen, so past months never move.
-REF_PACE = (270, 300)
-MIN_REF_RUNS = 3
+# rounded to the nearest 15 s (4:45), plus or minus 30 s. Frozen, so past months never move.
+REF_PACE = (255, 315)
+MIN_REF_RUNS = 2
 MONTHS_TO_DATE = "CAST(unnest(generate_series(min(month), date_trunc('month', current_date), INTERVAL 1 MONTH)) AS DATE) AS month"
+# Months of the two heart rate tabs: they start at the first month with heart rate.
+HEART_MONTHS = f"SELECT {MONTHS_TO_DATE} FROM marts.run_months WHERE avg_hr IS NOT NULL"
 
 
 def forms(seconds: str, name: str) -> str:
@@ -79,23 +81,27 @@ DASHBOARD_SQL = {
         SELECT month, marts.month_label(month) AS month_label, distance_km, n_runs, longest_run_km, {forms("moving", "moving_time")}
         FROM total ORDER BY month""",
     # Three zones of the project, from personal heart rate limits. A month without heart rate has no share.
-    "intensity_monthly": """
+    "intensity_monthly": f"""
+        WITH grid AS ({HEART_MONTHS})
         SELECT month, marts.month_label(month) AS month_label, band, band_order, round(pct / 100, 4) AS share,
                round(coalesce(covered_h * 60 * pct / 100, 0), 1) AS minutes
-        FROM marts.intensity_monthly,
+        FROM grid LEFT JOIN marts.intensity_monthly USING (month),
              LATERAL (VALUES ('Facile', 1, easy_pct), ('Modéré', 2, moderate_pct), ('Intense', 3, hard_pct)) AS b(band, band_order, pct)
         ORDER BY month, band_order""",
     # device is the watch of most runs with heart rate in the month.
     "cardio_monthly": f"""
-        WITH heart AS (
-            SELECT month, mode(device) AS device, avg(avg_hr) FILTER (in_band) AS hr, count(*) FILTER (in_band) AS n
+        WITH grid AS ({HEART_MONTHS}),
+        heart AS (
+            SELECT month, mode(device) AS device, avg(avg_hr) AS hr_avg, count(*) AS n_hr,
+                   avg(avg_hr) FILTER (in_band) AS hr, count(*) FILTER (in_band) AS n
             FROM (SELECT *, pace_s_per_km BETWEEN {REF_PACE[0]} AND {REF_PACE[1]} AS in_band FROM marts.run_months)
             WHERE avg_hr IS NOT NULL GROUP BY month)
         SELECT month, marts.month_label(month) AS month_label,
                CASE device WHEN 'phone' THEN 'Apple Watch' WHEN 'fr165' THEN 'Garmin' END AS device,
                {forms("f.pace_s_per_km", "pace150")},
-               CASE WHEN n >= {MIN_REF_RUNS} THEN round(hr, 1) END AS hr_ref_pace, coalesce(n, 0) AS n_runs_ref
-        FROM marts.fitness_index f LEFT JOIN heart USING (month) ORDER BY month""",
+               CASE WHEN n >= {MIN_REF_RUNS} THEN round(hr, 1) END AS hr_ref_pace, coalesce(n, 0) AS n_runs_ref,
+               round(hr_avg, 1) AS hr_avg, coalesce(n_hr, 0) AS n_runs_hr
+        FROM grid LEFT JOIN marts.fitness_index AS f USING (month) LEFT JOIN heart USING (month) ORDER BY month""",
     "personal_records": """
         WITH best AS (
             SELECT target_m, min(time_s) AS time_s, min(time_s) / (target_m / 1000) AS pace,

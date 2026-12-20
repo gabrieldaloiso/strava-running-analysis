@@ -18,7 +18,7 @@ Projet de data analyse sur {{period_months}} mois de course à pied : collecte a
 
 {{scenarios_table}}
 
-**Cardio** : à 150 bpm, l'allure moyenne est passée de {{pace150_first}} à {{pace150_last}} /km entre {{pace150_first_month}} et {{pace150_last_month}} (moyennes sur 3 mois).
+**Cardio** : à 150 bpm, l'allure estimée est passée de {{pace150_first}} à {{pace150_last}} /km entre {{pace150_first_month}} et {{pace150_last_month}} (moyennes sur 3 mois).
 
 ## Le tableau de bord
 
@@ -54,7 +54,7 @@ Détails : [docs/architecture.md](docs/architecture.md).
 
 ## Données et vie privée
 
-- Seules des tables mensuelles sont publiées : pas de trace GPS, pas de date au jour près, pas de titre de sortie.
+- Le tableau de bord ne publie que des tables mensuelles : pas de trace GPS, pas de date au jour près, pas de titre de sortie.
 - Le cardio de repos et le cardio maximum restent sur la machine locale et ne sont jamais publiés.
 - Les clés d'accès (Garmin, Google) ne sont jamais dans le dépôt.
 

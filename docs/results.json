@@ -357,13 +357,13 @@
       "shoe_1": {
         "label": "Qualité avec Adidas EVO SL, contre ASICS Novablast 6",
         "unit": "% de vitesse",
-        "value": 6.033,
-        "low": -0.76,
-        "high": 12.172,
-        "n": 58,
+        "value": 5.511,
+        "low": -1.231,
+        "high": 12.142,
+        "n": 60,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "ASICS Novablast 6 : 45 sorties, 6,9 km en médiane ; Adidas EVO SL : 13 sorties, 6,8 km en médiane"
+        "note": "ASICS Novablast 6 : 47 sorties, 7,0 km en médiane ; Adidas EVO SL : 13 sorties, 6,8 km en médiane"
       }
     }
   },
@@ -969,5 +969,5 @@
   "forecast_log_rows": 27,
   "report_date": "2026-12-20",
   "n_checks": 121,
-  "n_tests": 78
+  "n_tests": 86
 }

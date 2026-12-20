@@ -38,7 +38,7 @@ Quatorze fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie,
 Les huit onglets du tableau de bord suivent la même forme :
 
 - Une durée ou une allure `x` a trois colonnes : `x_s` (secondes entières), `x_day` (secondes / 86400, pour un axe de Tableau au format durée) et `x_label` (texte `m:ss`, ou `h:mm:ss` à partir d'une heure). Une allure est par km.
-- Un onglet mensuel a `month` (premier jour du mois) et `month_label` (`janv. 2026`). Aucun mois ne manque.
+- Un onglet mensuel a `month` (premier jour du mois) et `month_label` (`janv. 2026`). Aucun mois ne manque. `intensity_monthly` et `cardio_monthly` commencent au premier mois avec cardio (novembre 2025).
 - Les records excluent les efforts `haversine`.
 
 **`overview_kpis`** : une ligne.
@@ -66,14 +66,15 @@ Les huit onglets du tableau de bord suivent la même forme :
 | `share` | Part du temps avec cardio, de 0 à 1. Vide pour un mois sans cardio |
 | `minutes` | Temps passé dans la bande |
 
-**`cardio_monthly`** : une ligne par mois, depuis le premier mois avec cardio.
+**`cardio_monthly`** : une ligne par mois.
 
 | Colonne | Sens |
 |---|---|
 | `device` | `Apple Watch` ou `Garmin` : la montre de la plupart des sorties du mois |
 | `pace150_*` | Allure estimée à 150 bpm, ramenée à un terrain plat et à 15 °C. C'est l'indice de `fitness_index`. Le modèle est recalculé avec toutes les sorties, donc les mois passés peuvent bouger de quelques secondes |
-| `hr_ref_pace` | Moyenne du cardio moyen des sorties courues entre 4:30 et 5:00 /km (allure médiane des sorties avec cardio, arrondie à 15 s, plus ou moins 15 s). Vide sous 3 sorties |
+| `hr_ref_pace` | Moyenne du cardio moyen des sorties courues entre 4:15 et 5:15 /km (4:45, l'allure médiane des sorties avec cardio arrondie à 15 s, plus ou moins 30 s). Vide sous 2 sorties |
 | `n_runs_ref` | Sorties dans cette bande d'allure |
+| `hr_avg`, `n_runs_hr` | Moyenne du cardio moyen de toutes les sorties avec cardio du mois, et leur nombre |
 
 **`personal_records`** : une ligne par distance.
 
@@ -121,7 +122,7 @@ Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 he
 - Une colonne dont toutes les valeurs sont des nombres est envoyée en nombres, de même pour les booléens. Une colonne de dates est envoyée en vraies dates, affichées `yyyy-mm-dd`. Toute autre colonne reste du texte (`study` mêle `1` et `2b`, les libellés `m:ss` aussi).
 - La feuille est en paramètres régionaux `en_US` : point décimal.
 - Le contrôle du sous-ensemble public de `make check` est refait sur chaque fichier juste avant l'envoi. Un fichier qui échoue n'est pas envoyé.
-- En cas d'erreur HTTP 429 ou 5xx, l'envoi est retenté avec une attente croissante. Un échec arrête `make refresh` à l'étape `sheets`, et la notification macOS le signale.
+- En cas d'erreur HTTP 429 ou 5xx, l'envoi est retenté avec une attente croissante. En cas de coupure réseau ou de délai dépassé, il est retenté une fois après 60 s. Un échec arrête `make refresh` à l'étape `sheets`, et la notification macOS le signale.
 - Réglages dans `.env` : `GOOGLE_SA_KEY` (clé JSON d'un compte de service, hors du dépôt, droits 600) et `PUBLIC_SHEET_ID` (identifiant de la feuille). La feuille est partagée avec le compte de service en éditeur. Aucun fichier `.json` ne peut être versionné, sauf `checks/expected.json` et `docs/results.json`, et `make privacy` échoue sur une clé privée dans un fichier suivi ou un export.
 - Dans Tableau Public : se connecter à Google Sheets, choisir un onglet par source, puis cocher « Garder ces données à jour ».
 

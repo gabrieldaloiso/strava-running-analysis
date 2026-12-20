@@ -508,16 +508,20 @@ def check_dashboard() -> None:
     report(tabs["overview_kpis"].notna().all(axis=None), "overview_kpis : aucune valeur vide")
 
     this_month = pd.Timestamp(date.today()).to_period("M")
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        first_hr = con.execute("SELECT min(month) FROM marts.run_months WHERE avg_hr IS NOT NULL").fetchall()[0][0]
+    first_hr = pd.Timestamp(first_hr).to_period("M")
     for name, df in tabs.items():
         if name.endswith("_monthly"):
             key = next((c for c in ("distance_label", "target") if c in df), None)
             groups = [g for _, g in df.groupby(key)] if key else [df]
             found = [pd.PeriodIndex(g["month"].unique(), freq="M") for g in groups]
             ok = all(list(m) == list(pd.period_range(m[0], this_month, freq="M")) for m in found)
-            # The fitness index stops at the last month with a usable segment.
-            if name == "cardio_monthly":
-                ok = all(list(m) == list(pd.period_range(m[0], m[-1], freq="M")) for m in found)
-            report(ok, f"{name} : aucun mois manquant")
+            since = ""
+            if name in ("intensity_monthly", "cardio_monthly"):
+                ok &= found[0][0] == first_hr
+                since = " depuis le premier mois avec cardio"
+            report(ok, f"{name} : aucun mois manquant{since}")
         # record_s of record_progression_monthly is the old name of time_s.
         missing = [c for c in df if c.endswith("_s") and (name, c) != ("record_progression_monthly", "record_s")
                    and not {f"{c[:-2]}_day", f"{c[:-2]}_label"} <= set(df)]  # fmt: skip

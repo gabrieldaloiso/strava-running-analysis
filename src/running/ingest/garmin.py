@@ -27,6 +27,7 @@ from garmin_personal_api import (
 )
 
 from running import RAW, STAGING
+from running.net import retry_once
 
 RAW_GARMIN = RAW / "garmin"
 RAW_JSON = RAW_GARMIN / "activities"
@@ -251,12 +252,17 @@ def build_fit_tables() -> tuple[pd.DataFrame, pd.DataFrame, dict[int, str]]:
     return points, laps, devices
 
 
-def main() -> None:
+def fetch() -> tuple[list[dict], dict[str, int]]:
+    """Get a token, list the runs and download the missing files. Safe to run again: files already saved are kept."""
     with PersonalApiAuthenticator() as auth:
         token = auth.obtain_token(resolve_api_key())
     with GarminPersonalApiClient(token.access_token) as client:
         runs = list_runs(client)
-        counts = download(client, runs)
+        return runs, download(client, runs)
+
+
+def main() -> None:
+    runs, counts = retry_once(fetch)
 
     STAGING.mkdir(parents=True, exist_ok=True)
     activities = build_activities()

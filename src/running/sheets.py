@@ -4,7 +4,7 @@ Tableau Public refreshes a Google Sheets source every 24 hours, and no other sou
 GOOGLE_SA_KEY (service account JSON key, outside the repo) and PUBLIC_SHEET_ID come from .env.
 Each tab is cleared and rewritten. A column of numbers, booleans or dates is sent as values (dates shown
 as yyyy-mm-dd), any other column as text. The public check of make check runs again on each file before it is sent.
-gspread retries on HTTP 429 and 5xx. Any failure ends with exit code 1, so the refresh stops and notifies.
+gspread retries on HTTP 429 and 5xx. A network error gets one retry after 60 s. Any other failure ends with exit code 1, so the refresh stops and notifies.
 """
 
 import csv
@@ -17,6 +17,7 @@ from datetime import date
 import gspread
 
 from running import ROOT, athlete
+from running.net import retry_once
 from running.publish import PUBLIC, PUBLIC_FILES, public_problems, read_env
 
 NUMBER = re.compile(r"-?\d+(\.\d+)?([eE][-+]?\d+)?")
@@ -71,6 +72,12 @@ def write(book, tables: dict[str, list[list[str]]]) -> None:
         print(f"sheets: {name}: {len(rows) - 1} rows, {n_cols} columns")
 
 
+def send(key: str, sheet_id: str, tables: dict[str, list[list[str]]]) -> None:
+    """Connect and write every tab. Safe to run again, because each tab is cleared first."""
+    client = gspread.service_account(filename=os.path.expanduser(key), http_client=gspread.BackOffHTTPClient)
+    write(client.open_by_key(sheet_id), tables)
+
+
 def main() -> int:
     env = read_env(ROOT / ".env")
     key, sheet_id = env.get("GOOGLE_SA_KEY"), env.get("PUBLIC_SHEET_ID")
@@ -79,8 +86,7 @@ def main() -> int:
         return 2
     tables = tabs(athlete.load())
     try:
-        client = gspread.service_account(filename=os.path.expanduser(key), http_client=gspread.BackOffHTTPClient)
-        write(client.open_by_key(sheet_id), tables)
+        retry_once(lambda: send(key, sheet_id, tables))
     except Exception as exc:  # noqa: BLE001
         # The message names the error only. The key file content is never printed.
         print(f"Google Sheets publish failed: {type(exc).__name__}: {exc}", file=sys.stderr)
