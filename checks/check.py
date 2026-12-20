@@ -501,6 +501,13 @@ def check_studies() -> None:
     report(not log.duplicated(["logged_on", "distance_m", "horizon"]).any(), "journal : une prévision par jour, distance et horizon")
 
 
+# The Tableau intensity sheet is built on this format, so it must not change.
+INTENSITY_COLUMNS = [
+    "month", "covered_h", "easy_pct", "moderate_pct", "hard_pct", "display_under_z1_pct",
+    "display_z1_pct", "display_z2_pct", "display_z3_pct", "display_z4_pct", "display_z5_pct",
+]  # fmt: skip
+
+
 def check_dashboard() -> None:
     print("\nOnglets du tableau de bord : data/exports/public/")
     tabs = {name: pd.read_csv(publish.PUBLIC / f"{name}.csv") for name in publish.DASHBOARD_SQL}
@@ -518,7 +525,7 @@ def check_dashboard() -> None:
             found = [pd.PeriodIndex(g["month"].unique(), freq="M") for g in groups]
             ok = all(list(m) == list(pd.period_range(m[0], this_month, freq="M")) for m in found)
             since = ""
-            if name in ("intensity_monthly", "cardio_monthly"):
+            if name == "cardio_monthly":
                 ok &= found[0][0] == first_hr
                 since = " depuis le premier mois avec cardio"
             report(ok, f"{name} : aucun mois manquant{since}")
@@ -527,8 +534,10 @@ def check_dashboard() -> None:
                    and not {f"{c[:-2]}_day", f"{c[:-2]}_label"} <= set(df)]  # fmt: skip
         report(not missing, f"{name} : chaque durée a ses trois formes" + (f" (manque {missing})" if missing else ""))
 
-    shares = tabs["intensity_monthly"].dropna(subset="share").groupby("month")["share"].sum()
-    report(((shares - 1).abs() < 0.001).all(), "intensity_monthly : les parts d'un mois font 1")
+    intensity = pd.read_csv(publish.PUBLIC / "intensity_monthly.csv")
+    report(list(intensity) == INTENSITY_COLUMNS, "intensity_monthly : colonnes lues par Tableau, dans l'ordre")
+    shares = intensity[["easy_pct", "moderate_pct", "hard_pct"]].dropna().sum(axis=1)
+    report(((shares - 100).abs() < 0.001).all(), "intensity_monthly : les parts d'un mois font 100 %")
 
     now = tabs["forecast_scenarios"].set_index("target")
     report((now["optimiste_s"] <= now["realiste_s"]).all() and (now["realiste_s"] <= now["prudent_s"]).all(),

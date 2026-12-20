@@ -35,10 +35,10 @@ Les autres fichiers servent à explorer le détail.
 
 Quatorze fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune semaine, aucun type de séance, aucune valeur du cardio de repos ou max, aucune limite de zone. `make check`, `make sheets` et `make privacy` échouent si une de ces règles n'est pas tenue.
 
-Les huit onglets du tableau de bord suivent la même forme :
+Les onglets du tableau de bord suivent la même forme, sauf `intensity_monthly` :
 
 - Une durée ou une allure `x` a trois colonnes : `x_s` (secondes entières), `x_day` (secondes / 86400, pour un axe de Tableau au format durée) et `x_label` (texte `m:ss`, ou `h:mm:ss` à partir d'une heure). Une allure est par km.
-- Un onglet mensuel a `month` (premier jour du mois) et `month_label` (`janv. 2026`). Aucun mois ne manque. `intensity_monthly` et `cardio_monthly` commencent au premier mois avec cardio (novembre 2025).
+- Un onglet mensuel a `month` (premier jour du mois) et `month_label` (`janv. 2026`). Aucun mois ne manque. `cardio_monthly` commence au premier mois avec cardio (novembre 2025).
 - Les records excluent les efforts `haversine`.
 
 **`overview_kpis`** : une ligne.
@@ -58,13 +58,7 @@ Les huit onglets du tableau de bord suivent la même forme :
 | `distance_km`, `n_runs`, `longest_run_km` | Kilomètres, sorties et plus longue sortie du mois |
 | `moving_time_*` | Temps en mouvement |
 
-**`intensity_monthly`** : une ligne par mois et par bande. Le fichier complet de `PUBLISH_DIR` garde son ancien format, une colonne par zone.
-
-| Colonne | Sens |
-|---|---|
-| `band`, `band_order` | `Facile` (1), `Modéré` (2) ou `Intense` (3). Trois zones calculées à partir de seuils cardiaques personnels |
-| `share` | Part du temps avec cardio, de 0 à 1. Vide pour un mois sans cardio |
-| `minutes` | Temps passé dans la bande |
+**`intensity_monthly`** : une ligne par mois, une colonne par zone, avec les parts en % (de 0 à 100). C'est le même contenu que le fichier complet, décrit plus bas dans Forme. Le classeur Tableau repose sur ce format, donc il ne suit pas la forme commune.
 
 **`cardio_monthly`** : une ligne par mois.
 
@@ -145,7 +139,7 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `pace_min`, `pace_label` | Indice de forme en minutes décimales et en `m:ss` | min/km, texte |
 | `low_min`, `low_label`, `high_min`, `high_label` | Bornes de la bande, de même | min/km, texte |
 
-**`intensity_monthly.csv`** (fichier complet) : une ligne par mois.
+**`intensity_monthly.csv`** (complet et public) : une ligne par mois.
 
 | Colonne | Sens | Unité |
 |---|---|---|

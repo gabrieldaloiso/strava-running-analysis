@@ -38,8 +38,6 @@ PUBLIC = EXPORTS / "public"
 REF_PACE = (255, 315)
 MIN_REF_RUNS = 2
 MONTHS_TO_DATE = "CAST(unnest(generate_series(min(month), date_trunc('month', current_date), INTERVAL 1 MONTH)) AS DATE) AS month"
-# Months of the two heart rate tabs: they start at the first month with heart rate.
-HEART_MONTHS = f"SELECT {MONTHS_TO_DATE} FROM marts.run_months WHERE avg_hr IS NOT NULL"
 
 
 def forms(seconds: str, name: str) -> str:
@@ -80,17 +78,9 @@ DASHBOARD_SQL = {
             FROM grid g LEFT JOIN marts.run_months r USING (month) GROUP BY g.month)
         SELECT month, marts.month_label(month) AS month_label, distance_km, n_runs, longest_run_km, {forms("moving", "moving_time")}
         FROM total ORDER BY month""",
-    # Three zones of the project, from personal heart rate limits. A month without heart rate has no share.
-    "intensity_monthly": f"""
-        WITH grid AS ({HEART_MONTHS})
-        SELECT month, marts.month_label(month) AS month_label, band, band_order, round(pct / 100, 4) AS share,
-               round(coalesce(covered_h * 60 * pct / 100, 0), 1) AS minutes
-        FROM grid LEFT JOIN marts.intensity_monthly USING (month),
-             LATERAL (VALUES ('Facile', 1, easy_pct), ('Modéré', 2, moderate_pct), ('Intense', 3, hard_pct)) AS b(band, band_order, pct)
-        ORDER BY month, band_order""",
     # device is the watch of most runs with heart rate in the month.
     "cardio_monthly": f"""
-        WITH grid AS ({HEART_MONTHS}),
+        WITH grid AS (SELECT {MONTHS_TO_DATE} FROM marts.run_months WHERE avg_hr IS NOT NULL),
         heart AS (
             SELECT month, mode(device) AS device, avg(avg_hr) AS hr_avg, count(*) AS n_hr,
                    avg(avg_hr) FILTER (in_band) AS hr, count(*) FILTER (in_band) AS n
@@ -153,6 +143,8 @@ DASHBOARD_SQL = {
 # Public subset: one row per month or fully aggregated. None means the full export query.
 PUBLIC_SQL = {
     **DASHBOARD_SQL,
+    # Same wide format as the full file: the Tableau intensity sheet is built on it.
+    "intensity_monthly": None,
     # Tabs of the old workbook, to remove after the dashboard rebuild.
     "fitness_index": None,
     "study_results": None,
