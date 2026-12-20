@@ -182,7 +182,7 @@ def main() -> int:
             {"item": "easy_share", "label": "Part du temps en facile", "unit": "%",
              "value": split[0], "low": z_low[0], "high": z_high[0], "n": len(zones),
              "criterion": f"aucun, repère {BENCHMARK_EASY} %", "verdict": "descriptif",
-             "note": f"modéré {fmt_num(split[1])} %, dur {fmt_num(split[2])} %. 3 derniers mois : "
+             "note": f"modéré {fmt_num(split[1])} %, intense {fmt_num(split[2])} %. 3 derniers mois : "
                      f"{' / '.join(fmt_num(s) for s in last_split)} %"},
         ])  # fmt: skip
     return 0

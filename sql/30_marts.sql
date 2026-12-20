@@ -8,6 +8,15 @@
 CREATE OR REPLACE MACRO marts.distance_label(m) AS
     CASE WHEN m = 21097.5 THEN 'semi' ELSE printf('%d km', CAST(m / 1000 AS INTEGER)) END;
 
+-- Distance name on the dashboard.
+CREATE OR REPLACE MACRO marts.distance_title(m) AS
+    CASE m WHEN 21097.5 THEN 'Semi' WHEN 42195 THEN 'Marathon' ELSE marts.distance_label(m) END;
+
+-- Short French month, for example 'janv. 2026'.
+CREATE OR REPLACE MACRO marts.month_label(d) AS
+    ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][month(d)]
+    || ' ' || year(d);
+
 -- Seconds as m:ss, or h:mm:ss from one hour.
 CREATE OR REPLACE MACRO marts.clock(x) AS
     CASE
@@ -43,6 +52,11 @@ SELECT
     is_paused_a_lot,
     source,
     garmin_activity_id
+FROM core.runs;
+
+-- One row per run with its local month, read by the monthly public tabs. Not exported.
+CREATE OR REPLACE VIEW marts.run_months AS
+SELECT CAST(date_trunc('month', local_date) AS DATE) AS month, device, distance_km, moving_time_s, pace_s_per_km, avg_hr
 FROM core.runs;
 
 -- run_date is the local date (Europe/Paris), added at the end for Tableau.

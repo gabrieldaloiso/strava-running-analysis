@@ -101,9 +101,9 @@ def errors(data: dict, study: str, name: str, title: str, subtitle: str) -> None
 
 def intensity(data: dict) -> None:
     rows = [r for r in data["intensity_monthly"] if r["easy_pct"] is not None]
-    fig, ax = canvas("Trop peu de temps en facile", "Part du temps de course par mois, en zones de Seiler")
+    fig, ax = canvas("Trop peu de temps en facile", "Part du temps de course par mois, en trois zones personnelles")
     base = [0.0] * len(rows)
-    for key, label, color in zip(("easy_pct", "moderate_pct", "hard_pct"), ("Facile", "Modéré", "Dur"), SHADES):
+    for key, label, color in zip(("easy_pct", "moderate_pct", "hard_pct"), ("Facile", "Modéré", "Intense"), SHADES):
         values = [r[key] for r in rows]
         ax.bar(range(len(rows)), values, bottom=base, width=0.62, color=color, label=label, edgecolor=SURFACE, linewidth=1.5)
         if key == "easy_pct":

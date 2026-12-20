@@ -10,42 +10,112 @@ Tableau Desktop Public Edition s'y connecte en fichiers texte, sans pilote DuckD
 - `start_time` est un horodatage ISO en UTC (`2026-12-14T12:48:23`). `run_date` est la date locale (Europe/Paris) de la même sortie.
 - Booléens `true` et `false`. Une valeur manquante est une case vide.
 - Chaque code a son libellé français dans une colonne `_label` : `distance_label` (`5 km`, `semi`), `distance_source_label`, `device_label`, `factor_label`, `measure_label`, `study_label`.
-- Durées en secondes, allures en secondes par km. Dans `fitness_index`, `performance_forecasts`, `personal_records` et `marathon_scenarios` (complets et publics), chaque colonne en secondes a deux formes lisibles à la fin du fichier :
+- Durées en secondes, allures en secondes par km. Dans `fitness_index`, `performance_forecasts`, `personal_records` et `marathon_scenarios` (les nouveaux onglets publics ont leur propre forme, voir plus bas), chaque colonne en secondes a deux formes lisibles à la fin du fichier :
   - une allure `x_s_per_km` donne `x_min` (minutes décimales, par exemple `6.48`, pour un axe) et `x_label` (texte `m:ss`, par exemple `6:29`, pour une étiquette) ;
   - un temps `x_s` donne `x_label` (texte `m:ss`, ou `h:mm:ss` à partir d'une heure).
   Les libellés sont du texte : trier et calculer sur la colonne en secondes ou en minutes.
 - Si Tableau lit les nombres comme du texte, ouvrir les propriétés du fichier texte et choisir les paramètres régionaux « Anglais (États-Unis) » et le jeu de caractères UTF-8.
 
-## Tableaux de bord prévus
+## Pages du tableau de bord
 
-| Tableau de bord | Fichiers |
+Une page lit un seul onglet public, qui contient exactement ce qu'elle montre. Records et Estimations en ont deux : l'état actuel et l'évolution par mois.
+
+| Page | Onglets |
 |---|---|
-| Forme | `fitness_index` (indice et sa bande), `intensity_monthly` (répartition par mois) |
-| Performances | `personal_records`, `record_progression_monthly` (courbe des records, publique), `performance_forecasts` (filtre `kind = dernier effort appuyé`), `marathon_scenarios` et `marathon_scenarios_monthly` (évolution, publique), `forecast_log` et `study_results` (étude 2b) pour l'état du suivi |
-| Charge | `load_monthly` (km, CTL et ATL par mois) |
-| Études | `study_results` |
+| Course à pied | `overview_kpis` |
+| Volume | `volume_monthly` |
+| Intensité | `intensity_monthly` |
+| Cardio | `cardio_monthly` |
+| Records | `personal_records`, `record_progression_monthly` |
+| Estimations | `forecast_scenarios`, `forecast_scenarios_monthly` |
 
-Les autres fichiers ne nourrissent aucun tableau de bord prévu. Ils servent à explorer le détail.
+Les autres fichiers servent à explorer le détail.
 
 ## Sous-ensemble public (`PUBLISH_DIR/public/`)
 
-Neuf fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune valeur du cardio de repos ou max. Dans les textes, une date au jour près devient son mois (« 15 km de décembre 2026 »). `make check` échoue si une de ces règles n'est pas tenue.
+Quatorze fichiers, à une ligne par mois ou agrégés : aucune ligne par sortie, aucun jour ni heure de sortie, aucune semaine, aucun type de séance, aucune valeur du cardio de repos ou max, aucune limite de zone. `make check`, `make sheets` et `make privacy` échouent si une de ces règles n'est pas tenue.
 
-| Fichier | Différence avec le fichier complet |
+Les huit onglets du tableau de bord suivent la même forme :
+
+- Une durée ou une allure `x` a trois colonnes : `x_s` (secondes entières), `x_day` (secondes / 86400, pour un axe de Tableau au format durée) et `x_label` (texte `m:ss`, ou `h:mm:ss` à partir d'une heure). Une allure est par km.
+- Un onglet mensuel a `month` (premier jour du mois) et `month_label` (`janv. 2026`). Aucun mois ne manque.
+- Les records excluent les efforts `haversine`.
+
+**`overview_kpis`** : une ligne.
+
+| Colonne | Sens |
 |---|---|
-| `fitness_index.csv` | Aucune |
-| `intensity_monthly.csv` | Aucune |
-| `study_results.csv` | Dates des textes ramenées au mois |
-| `personal_records.csv` | Records fiables seulement (sans `haversine`), avec `month` au lieu de la date et de l'heure. Colonnes : `target_m`, `distance_label`, `time_s`, `pace_s_per_km` (allure du record), `month`, `time_label`, `pace_min`, `pace_label` |
-| `marathon_scenarios.csv` | Dates des hypothèses ramenées au mois |
-| `performance_forecasts.csv` | Aucune |
-| `load_monthly.csv` | Aucune |
-| `record_progression_monthly.csv` | Fichier public seulement (voir Performances) |
-| `marathon_scenarios_monthly.csv` | Fichier public seulement (voir Performances) |
+| `total_km`, `n_runs` | Kilomètres et sorties de toute la période |
+| `first_month_label`, `last_month_label` | Premier et dernier mois avec une sortie |
+| `record_10k_*` | Record du 10 km |
+| `pace150_first_*`, `pace150_last_*` | Allure à 150 bpm, en moyenne sur les 3 premiers et les 3 derniers mois complets |
+| `marathon_realistic_*`, `marathon_optimistic_*`, `marathon_prudent_*` | Temps estimés du marathon (voir `forecast_scenarios`) |
+
+**`volume_monthly`** : une ligne par mois, à zéro pour un mois sans sortie.
+
+| Colonne | Sens |
+|---|---|
+| `distance_km`, `n_runs`, `longest_run_km` | Kilomètres, sorties et plus longue sortie du mois |
+| `moving_time_*` | Temps en mouvement |
+
+**`intensity_monthly`** : une ligne par mois et par bande. Le fichier complet de `PUBLISH_DIR` garde son ancien format, une colonne par zone.
+
+| Colonne | Sens |
+|---|---|
+| `band`, `band_order` | `Facile` (1), `Modéré` (2) ou `Intense` (3). Trois zones calculées à partir de seuils cardiaques personnels |
+| `share` | Part du temps avec cardio, de 0 à 1. Vide pour un mois sans cardio |
+| `minutes` | Temps passé dans la bande |
+
+**`cardio_monthly`** : une ligne par mois, depuis le premier mois avec cardio.
+
+| Colonne | Sens |
+|---|---|
+| `device` | `Apple Watch` ou `Garmin` : la montre de la plupart des sorties du mois |
+| `pace150_*` | Allure estimée à 150 bpm, ramenée à un terrain plat et à 15 °C. C'est l'indice de `fitness_index`. Le modèle est recalculé avec toutes les sorties, donc les mois passés peuvent bouger de quelques secondes |
+| `hr_ref_pace` | Moyenne du cardio moyen des sorties courues entre 4:30 et 5:00 /km (allure médiane des sorties avec cardio, arrondie à 15 s, plus ou moins 15 s). Vide sous 3 sorties |
+| `n_runs_ref` | Sorties dans cette bande d'allure |
+
+**`personal_records`** : une ligne par distance.
+
+| Colonne | Sens |
+|---|---|
+| `distance_label`, `distance_order` | `1 km`, `5 km`, `10 km`, `15 km`, `Semi`, `30 km`, et leur ordre |
+| `time_*`, `pace_*` | Record et son allure |
+| `month`, `month_label` | Mois du record |
+| `target_m`, `pace_s_per_km`, `pace_min` | Anciennes colonnes, gardées pour l'ancien classeur |
+
+**`record_progression_monthly`** : une ligne par mois et par distance, du premier record de la distance au mois en cours.
+
+| Colonne | Sens |
+|---|---|
+| `distance_label`, `distance_order` | Comme dans `personal_records` |
+| `time_*`, `pace_*` | Meilleur temps à la fin du mois, tous mois précédents compris, et son allure |
+| `is_new_record` | Le record s'est amélioré pendant ce mois (vrai pour le premier mois) |
+| `target_m`, `record_s`, `record_label`, `pace_min` | Anciennes colonnes, gardées pour l'ancien classeur |
+
+**`forecast_scenarios`** : une ligne par distance visée (`5 km`, `10 km`, `Semi`, `30 km`, `Marathon`).
+
+Chaque record d'une distance entre la moitié et le double de la distance visée donne une estimation par la formule de Riegel, T2 = T1 × (D2 / D1)^1,06. Il faut au moins 2 records, sinon la case est vide.
+
+| Colonne | Sens |
+|---|---|
+| `target`, `target_order` | Distance visée et son ordre |
+| `prudent_*`, `realiste_*`, `optimiste_*` | La plus lente, la médiane et la plus rapide des estimations |
+| `record_*` | Record actuel de la distance, vide pour le marathon |
+
+**`forecast_scenarios_monthly`** : une ligne par mois, distance visée et scénario, avec les records connus à la fin du mois. Le mois en cours est égal à `forecast_scenarios` (`make check` le vérifie).
+
+| Colonne | Sens |
+|---|---|
+| `target`, `target_order` | Distance visée et son ordre |
+| `scenario`, `scenario_order` | `Prudent` (1), `Réaliste` (2) ou `Optimiste` (3) |
+| `time_*` | Temps estimé |
+
+Six onglets servent encore à l'ancien classeur, et seront retirés après la reconstruction : `fitness_index`, `load_monthly`, `marathon_scenarios`, `marathon_scenarios_monthly`, `performance_forecasts` et `study_results`. Dans leurs textes, une date au jour près devient son mois (« 15 km de décembre 2026 »).
 
 ## Google Sheets pour Tableau Public
 
-Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les neuf fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
+Tableau Public ne rafraîchit seul qu'une source Google Sheets, toutes les 24 heures. `make sheets`, lancé par `make refresh` après `make publish`, écrit donc les quatorze fichiers publics dans une feuille Google, un onglet par fichier, nommé comme le fichier sans `.csv` (`fitness_index`, `load_monthly`…).
 
 - Chaque onglet est vidé puis réécrit, à la taille exacte des données, avec la ligne d'en-tête figée. Les autres onglets ne sont pas touchés.
 - Une colonne dont toutes les valeurs sont des nombres est envoyée en nombres, de même pour les booléens. Une colonne de dates est envoyée en vraies dates, affichées `yyyy-mm-dd`. Toute autre colonne reste du texte (`study` mêle `1` et `2b`, les libellés `m:ss` aussi).
@@ -61,7 +131,7 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 
 ### Forme
 
-**`fitness_index.csv`** : une ligne par mois. Tableau de bord Forme.
+**`fitness_index.csv`** : une ligne par mois.
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -74,18 +144,18 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `pace_min`, `pace_label` | Indice de forme en minutes décimales et en `m:ss` | min/km, texte |
 | `low_min`, `low_label`, `high_min`, `high_label` | Bornes de la bande, de même | min/km, texte |
 
-**`intensity_monthly.csv`** : une ligne par mois. Tableau de bord Forme.
+**`intensity_monthly.csv`** (fichier complet) : une ligne par mois.
 
 | Colonne | Sens | Unité |
 |---|---|---|
 | `month` | Mois | date |
 | `covered_h` | Temps de course avec cardio | heures |
-| `easy_pct`, `moderate_pct`, `hard_pct` | Part du temps en facile, modéré et dur (zones de Seiler) | % |
+| `easy_pct`, `moderate_pct`, `hard_pct` | Part du temps en facile, modéré et intense (trois zones personnelles) | % |
 | `display_under_z1_pct`, `display_z1_pct` à `display_z5_pct` | Part du temps par zone d'affichage (50 à 90 % du cardio max), pour les graphiques seulement | % |
 
 ### Performances
 
-**`personal_records.csv`** : une ligne par distance. Tableau de bord Performances.
+**`personal_records.csv`** (fichier complet) : une ligne par distance.
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -94,18 +164,7 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `start_time`, `run_date` | Départ de la sortie (UTC) et sa date locale | horodatage, date |
 | `time_label` | Record en `m:ss` ou `h:mm:ss` | texte |
 
-**`record_progression_monthly.csv`** (public seulement) : une ligne par mois et par distance (1 km, 5 km, 10 km, 15 km, semi, 30 km), du premier mois avec un effort fiable à cette distance jusqu'au mois en cours. Les efforts `haversine` sont exclus. Tableau de bord Performances (courbe en escalier des records).
-
-| Colonne | Sens | Unité |
-|---|---|---|
-| `month` | Mois (son premier jour) | date |
-| `target_m`, `distance_label` | Distance et son libellé | m, texte |
-| `record_s` | Meilleur temps fiable à la fin du mois, tous mois précédents compris | s |
-| `record_label` | Record en `m:ss` ou `h:mm:ss` | texte |
-| `pace_min`, `pace_label` | Allure du record | min/km décimales, texte `m:ss` |
-| `is_new_record` | Le record s'est amélioré pendant ce mois (vrai pour le premier mois) | booléen |
-
-**`performance_forecasts.csv`** : une ligne par distance et type de chiffre. Tableau de bord Performances.
+**`performance_forecasts.csv`** : une ligne par distance et type de chiffre.
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -118,7 +177,7 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `low_s`, `high_s` | Temps moins et plus la marge | s |
 | `time_label`, `margin_label`, `low_label`, `high_label` | Les mêmes en `m:ss` ou `h:mm:ss` | texte |
 
-**`marathon_scenarios.csv`** : une ligne par scénario. Tableau de bord Performances.
+**`marathon_scenarios.csv`** : une ligne par scénario.
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -130,7 +189,7 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 | `marathon_label`, `riegel_perso_label` | Les deux temps en `h:mm:ss` | texte |
 | `scenario_order` | Ordre de tri : 1 optimiste, 2 réaliste, 3 prudent | entier |
 
-**`marathon_scenarios_monthly.csv`** (public seulement) : une ligne par mois et par scénario, depuis le premier mois où existent un effort fiable sur 5 km, 10 km, 15 km et semi, jusqu'au mois en cours. Chaque mois refait le calcul de `marathon_scenarios` avec les seules données datées jusqu'à la fin du mois. Le mois en cours a toutes les données, donc ses lignes sont celles de `marathon_scenarios.csv` (`make check` le vérifie). Tableau de bord Performances (évolution des scénarios).
+**`marathon_scenarios_monthly.csv`** (public seulement) : une ligne par mois et par scénario, depuis le premier mois où existent un effort fiable sur 5 km, 10 km, 15 km et semi, jusqu'au mois en cours. Chaque mois refait le calcul de `marathon_scenarios` avec les seules données datées jusqu'à la fin du mois. Le mois en cours a toutes les données, donc ses lignes sont celles de `marathon_scenarios.csv` (`make check` le vérifie).
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -143,7 +202,7 @@ Les CSV de OneDrive restent publiés, car l'ancien rapport Power BI les lit enco
 
 Les prédictions de course de la montre Garmin ne sont pas lisibles par l'API personnelle (HTTP 404 le 15/12/2026), donc aucun scénario Garmin.
 
-**`forecast_log.csv`** : une ligne par jour, distance et horizon. Tableau de bord Performances (état du suivi de l'étude 2b). Journal en ajout seulement.
+**`forecast_log.csv`** : une ligne par jour, distance et horizon. Journal en ajout seulement.
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -198,7 +257,7 @@ Les prédictions de course de la montre Garmin ne sont pas lisibles par l'API pe
 
 ### Charge
 
-**`load_monthly.csv`** : une ligne par mois. Tableau de bord Charge.
+**`load_monthly.csv`** : une ligne par mois.
 
 | Colonne | Sens | Unité |
 |---|---|---|
@@ -231,7 +290,7 @@ Les prédictions de course de la montre Garmin ne sont pas lisibles par l'API pe
 
 ### Études
 
-**`study_results.csv`** : une ligne par résultat d'étude. Tableau de bord Études.
+**`study_results.csv`** : une ligne par résultat d'étude.
 
 | Colonne | Sens | Unité |
 |---|---|---|

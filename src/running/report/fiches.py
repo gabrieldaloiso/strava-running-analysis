@@ -170,7 +170,7 @@ def study_3(data: dict) -> list[str]:
         f"{first}, {second}." if not second.startswith("ni") else f"{first}, {second}.",
         f"La piste d'action est ailleurs : je passe **{fmt_num(easy['value'], 0)} % de mon temps en facile**, "
         "contre environ 80 % dans le modèle de référence.",
-        picture("etude3_intensite", "Part du temps en facile, modéré et dur, par mois"),
+        picture("etude3_intensite", "Part du temps en facile, modéré et intense, par mois"),
         table(list(s.values())),
         f"**À savoir** : la dérive récente repose sur {s['recent_drift']['n']} sorties seulement. "
         "La répartition de l'intensité est descriptive, sans critère.",

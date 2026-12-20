@@ -45,7 +45,7 @@ def tabs(body) -> dict[str, list[list[str]]]:
     out = {}
     for name in PUBLIC_FILES:
         text = (PUBLIC / name).read_text(encoding="utf-8")
-        if problems := public_problems(text, body):
+        if problems := public_problems(name, text, body):
             raise SystemExit(f"public/{name} not sent to Google Sheets: {', '.join(problems)}")
         out[name.removesuffix(".csv")] = list(csv.reader(io.StringIO(text)))
     return out

@@ -393,6 +393,8 @@ def check_v2_layers() -> None:
         report(n_runs == n_unique == n_marts, f"core.runs : {n_runs} sorties, une ligne par sortie, comme marts.runs_clean")
         no_points = one("SELECT count(*) FROM core.runs WHERE run_id NOT IN (SELECT run_id FROM core.track_points)")[0]
         report(no_points == 0, "chaque sortie de core.runs a des points")
+        impossible = one("SELECT count(*) FROM core.runs WHERE pace_s_per_km NOT BETWEEN 150 AND 900 OR avg_hr NOT BETWEEN 80 AND 220")[0]
+        report(impossible == 0, "aucune allure ni aucun cardio moyen impossible")
         bad_segments = one(
             "WITH expected AS (SELECT run_id, floor(max(distance_m) / 1000) AS n FROM core.track_points GROUP BY run_id), "
             "got AS (SELECT run_id, count(*) AS n FROM core.segments_1km GROUP BY run_id) "
@@ -499,6 +501,41 @@ def check_studies() -> None:
     report(not log.duplicated(["logged_on", "distance_m", "horizon"]).any(), "journal : une prévision par jour, distance et horizon")
 
 
+def check_dashboard() -> None:
+    print("\nOnglets du tableau de bord : data/exports/public/")
+    tabs = {name: pd.read_csv(publish.PUBLIC / f"{name}.csv") for name in publish.DASHBOARD_SQL}
+    report(len(tabs["overview_kpis"]) == 1, "overview_kpis : une seule ligne")
+    report(tabs["overview_kpis"].notna().all(axis=None), "overview_kpis : aucune valeur vide")
+
+    this_month = pd.Timestamp(date.today()).to_period("M")
+    for name, df in tabs.items():
+        if name.endswith("_monthly"):
+            key = next((c for c in ("distance_label", "target") if c in df), None)
+            groups = [g for _, g in df.groupby(key)] if key else [df]
+            found = [pd.PeriodIndex(g["month"].unique(), freq="M") for g in groups]
+            ok = all(list(m) == list(pd.period_range(m[0], this_month, freq="M")) for m in found)
+            # The fitness index stops at the last month with a usable segment.
+            if name == "cardio_monthly":
+                ok = all(list(m) == list(pd.period_range(m[0], m[-1], freq="M")) for m in found)
+            report(ok, f"{name} : aucun mois manquant")
+        # record_s of record_progression_monthly is the old name of time_s.
+        missing = [c for c in df if c.endswith("_s") and (name, c) != ("record_progression_monthly", "record_s")
+                   and not {f"{c[:-2]}_day", f"{c[:-2]}_label"} <= set(df)]  # fmt: skip
+        report(not missing, f"{name} : chaque durée a ses trois formes" + (f" (manque {missing})" if missing else ""))
+
+    shares = tabs["intensity_monthly"].dropna(subset="share").groupby("month")["share"].sum()
+    report(((shares - 1).abs() < 0.001).all(), "intensity_monthly : les parts d'un mois font 1")
+
+    now = tabs["forecast_scenarios"].set_index("target")
+    report((now["optimiste_s"] <= now["realiste_s"]).all() and (now["realiste_s"] <= now["prudent_s"]).all(),
+           "forecast_scenarios : optimiste, réaliste puis prudent")
+    monthly = tabs["forecast_scenarios_monthly"]
+    last = monthly[monthly["month"] == monthly["month"].max()].pivot(index="target", columns="scenario", values="time_s")
+    same = all((last[label].reindex(now.index) == now[f"{c}_s"]).all()
+               for label, c in (("Prudent", "prudent"), ("Réaliste", "realiste"), ("Optimiste", "optimiste")))  # fmt: skip
+    report(same, "forecast_scenarios : égal au mois en cours de forecast_scenarios_monthly")
+
+
 def check_public() -> None:
     print("\nSous-ensemble public : data/exports/public/")
     folder = publish.PUBLIC
@@ -507,7 +544,7 @@ def check_public() -> None:
            + ("" if found == sorted(publish.PUBLIC_FILES) else f" (trouvé {found})"))  # fmt: skip
     body = athlete.load()
     for name in found:
-        problems = publish.public_problems((folder / name).read_text(encoding="utf-8"), body)
+        problems = publish.public_problems(name, (folder / name).read_text(encoding="utf-8"), body)
         report(not problems, f"public/{name} : aucune sortie, aucun jour, aucune limite de cardio"
                + (f" (trouvé : {', '.join(problems)})" if problems else ""))  # fmt: skip
 
@@ -516,7 +553,7 @@ def main() -> int:
     print("Contrôles des données et des exports")
     for check in (check_runs_clean, check_best_efforts, check_personal_records, check_merge,
                   check_pr_progression_reliable, check_v2_layers,
-                  check_marathon_scenarios, check_performance_forecasts, check_studies, check_public):
+                  check_marathon_scenarios, check_performance_forecasts, check_studies, check_dashboard, check_public):
         try:
             check()
         except Exception as exc:  # noqa: BLE001

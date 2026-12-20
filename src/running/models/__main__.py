@@ -5,9 +5,9 @@ import sys
 import duckdb
 
 from running import DB_PATH, publish
-from running.models import corrected, endurance, fitness, forecast, load, marathon, stride
+from running.models import corrected, endurance, fitness, forecast, load, marathon, scenarios, stride
 
-STEPS = [marathon, fitness, forecast, corrected, endurance, load, stride]
+STEPS = [marathon, scenarios, fitness, forecast, corrected, endurance, load, stride]
 
 if __name__ == "__main__":
     for step in STEPS:

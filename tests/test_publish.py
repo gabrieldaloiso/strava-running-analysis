@@ -2,7 +2,8 @@
 
 import pytest
 
-from running.publish import DAY, month_only
+from running.athlete import Athlete
+from running.publish import DAY, month_only, public_problems
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -17,3 +18,13 @@ from running.publish import DAY, month_only
 def test_days_become_months(text, expected):
     assert month_only(text) == expected
     assert not DAY.search(month_only(text))
+
+
+@pytest.mark.parametrize("text", [
+    "week_start,km\n2026-12-01,40\n", "month,session_type\n2026-12-01,x\n", "month,max_hr\n2026-12-01,1\n",
+    "month,note\n2026-12-01,VDOT 50\n", "month,note\n2026-12-01,sous 171 bpm\n", "month,km\n2026-12-07,12\n",
+])  # fmt: skip
+def test_dashboard_tabs_refuse_private_content(text):
+    body = Athlete(hr_rest=33, hr_max=244, easy_below=0.7, hard_above=0.85)
+    assert public_problems("volume_monthly.csv", text, body)
+    assert not public_problems("volume_monthly.csv", "month,hr_ref_pace\n2026-12-01,150.2\n", body)

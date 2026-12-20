@@ -8,7 +8,9 @@ Ordinary phrases that are also titles go in ALLOWED.
 It fails when a title is in a tracked file or in an export. History matches are only reported,
 because a new commit cannot remove them.
 Text inside compressed files (PDF, images) is not searched.
-It also fails when a tracked file or an export holds a private key or a service account key.
+It also fails when a tracked file or an export holds a private key or a service account key,
+and when a public tab breaks the rules of publish.public_problems (run, day, week, session type,
+resting or max heart rate, zone limit, VDOT on a dashboard tab).
 """
 import io
 import json
@@ -21,6 +23,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import duckdb
 import openpyxl
+
+from running import athlete, publish
 
 # openpyxl warns about Excel features it cannot read. They do not matter here.
 warnings.filterwarnings("ignore", module="openpyxl")
@@ -154,6 +158,17 @@ for p in sorted((repo / "data/exports").rglob("*")):
         leaks += bool(c)
         print(f"  {p.relative_to(repo)}: {sum(c.values())} distinct values" + (f" ({dict(c)})" if c else ""))
 
-if leaks:
-    sys.exit(f"\nFAIL: {leaks} files contain an activity title or a key")
-print("\nOK: no activity title and no key in the tracked files or in the exports")
+print("\n== Public tabs: data/exports/public/")
+body = athlete.load()
+public = {p.name: p.read_text(encoding="utf-8") for p in sorted(publish.PUBLIC.glob("*.csv"))}
+broken = {name: publish.public_problems(name, text, body) for name, text in public.items()}
+for name in sorted(set(public) ^ set(publish.PUBLIC_FILES)):
+    broken[name] = ["missing file" if name in publish.PUBLIC_FILES else "unexpected file"]
+broken = {name: problems for name, problems in broken.items() if problems}
+for name, problems in broken.items():
+    print(f"  {name}: {', '.join(problems)}")
+print(f"  tabs checked: {len(public)}, tabs with problems: {len(broken)}")
+
+if leaks or broken:
+    sys.exit(f"\nFAIL: {leaks} files contain an activity title or a key, {len(broken)} public tabs break a rule")
+print("\nOK: no activity title and no key in the tracked files or in the exports, public tabs clean")
