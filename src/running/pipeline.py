@@ -4,7 +4,7 @@ Steps run in order and the run stops at the first failure.
 Each run writes logs/refresh-YYYY-MM-DD-HHMM.log.
 
 --scheduled is used by the launchd agent, through config/launchd/run_refresh.sh.
-The wrapper shows the macOS notification on failure. This mode:
+The wrapper shows one macOS notification per day, on the first failure. This mode:
 - exits at once if a run already succeeded today (logs/last_success), so the hourly agent stops after one success
 - waits for the network before the first step
 """
