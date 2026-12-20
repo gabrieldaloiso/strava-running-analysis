@@ -543,7 +543,10 @@ def check_dashboard() -> None:
     report((now["optimiste_s"] <= now["realiste_s"]).all() and (now["realiste_s"] <= now["prudent_s"]).all(),
            "forecast_scenarios : optimiste, réaliste puis prudent")
     monthly = tabs["forecast_scenarios_monthly"]
-    last = monthly[monthly["month"] == monthly["month"].max()].pivot(index="target", columns="scenario", values="time_s")
+    latest = monthly["month"] == monthly["month"].max()
+    report(monthly.loc[monthly["is_latest"], "month"].nunique() == 1 and (monthly["is_latest"] == latest).all(),
+           "forecast_scenarios_monthly : is_latest vrai pour un seul mois, le plus récent")
+    last = monthly[latest].pivot(index="target", columns="scenario", values="time_s")
     same = all((last[label].reindex(now.index) == now[f"{c}_s"]).all()
                for label, c in (("Prudent", "prudent"), ("Réaliste", "realiste"), ("Optimiste", "optimiste")))  # fmt: skip
     report(same, "forecast_scenarios : égal au mois en cours de forecast_scenarios_monthly")

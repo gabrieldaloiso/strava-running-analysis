@@ -136,7 +136,8 @@ DASHBOARD_SQL = {
         FROM latest l LEFT JOIN record r ON r.target_m = l.target_m ORDER BY target_order""",
     "forecast_scenarios_monthly": f"""
         SELECT month, marts.month_label(month) AS month_label, marts.distance_title(target_m) AS target,
-               dense_rank() OVER (ORDER BY target_m) AS target_order, scenario, scenario_order, {forms("time_s", "time")}
+               dense_rank() OVER (ORDER BY target_m) AS target_order, scenario, scenario_order, {forms("time_s", "time")},
+               month = max(month) OVER () AS is_latest
         FROM marts.forecast_scenarios_monthly ORDER BY month, target_order, scenario_order""",
 }  # fmt: skip
 

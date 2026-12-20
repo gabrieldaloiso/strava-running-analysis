@@ -105,6 +105,7 @@ Chaque record d'une distance entre la moitié et le double de la distance visée
 | `target`, `target_order` | Distance visée et son ordre |
 | `scenario`, `scenario_order` | `Prudent` (1), `Réaliste` (2) ou `Optimiste` (3) |
 | `time_*` | Temps estimé |
+| `is_latest` | Vrai pour les lignes du mois le plus récent, faux pour les autres |
 
 Six onglets servent encore à l'ancien classeur, et seront retirés après la reconstruction : `fitness_index`, `load_monthly`, `marathon_scenarios`, `marathon_scenarios_monthly`, `performance_forecasts` et `study_results`. Dans leurs textes, une date au jour près devient son mois (« 15 km de décembre 2026 »).
 
