@@ -64,15 +64,15 @@ Une distance non validée n'a pas de prévision, seulement une estimation du jou
 
 | Distance | Type | Mois | Temps | Marge |
 |---|---|---|---|---|
-| 5 km | estimation du jour | 12/2026 | 19:21 | ± 2:47 |
+| 5 km | estimation du jour | 12/2026 | 19:19 | ± 2:46 |
 | 5 km | dernier effort appuyé | 12/2026 | 20:01 | ± 0:37 |
-| 10 km | estimation du jour | 12/2026 | 41:03 | ± 5:54 |
+| 10 km | estimation du jour | 12/2026 | 41:00 | ± 5:53 |
 | 10 km | dernier effort appuyé | 12/2026 | 39:24 | ± 3:11 |
-| semi | estimation du jour | 12/2026 | 1:43:34 | ± 14:52 |
+| semi | estimation du jour | 12/2026 | 1:43:25 | ± 14:51 |
 | semi | dernier effort appuyé | 12/2026 | 1:53:22 | ± 2:44 |
 
 **Marathon** (aucune validation possible, je n'en ai pas couru) : 3:14:00 (optimiste), 3:48:48 (réaliste), 4:18:06 (prudent). Contrôle de Riegel avec mon exposant personnel : 4:00:26.
 
 **À savoir** : la méthode a un défaut, décrit et corrigé dans l'[étude 2b](02b_previsions_corrigees.md). Le résultat ci-dessus reste celui de la méthode fixée au départ.
 
-*Données au 14/12/2026.*
+*Données au 19/12/2026.*

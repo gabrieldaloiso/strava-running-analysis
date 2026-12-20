@@ -1,14 +1,14 @@
 {
-  "data_until": "2026-12-14",
-  "n_runs": 144,
+  "data_until": "2026-12-19",
+  "n_runs": 146,
   "studies": {
     "1": {
       "index_validity": {
         "label": "Corrélation entre l'indice et le meilleur VDOT du mois",
         "unit": "rho",
-        "value": 0.874,
-        "low": 0.452,
-        "high": 0.927,
+        "value": 0.909,
+        "low": 0.496,
+        "high": 0.93,
         "n": 12,
         "criterion": "Spearman >= 0,5",
         "verdict": "validé",
@@ -17,20 +17,20 @@
       "progress": {
         "label": "Gain de vitesse, 3 derniers mois complets contre 3 premiers",
         "unit": "%",
-        "value": 15.438,
-        "low": 5.028,
-        "high": 24.992,
-        "n": 742,
+        "value": 15.639,
+        "low": 5.957,
+        "high": 24.485,
+        "n": 760,
         "criterion": "gain > 0, intervalle sans zéro",
         "verdict": "progression",
-        "note": "11/2025 à 01/2026 : 449 s/km, 09/2026 à 11/2026 : 389 s/km"
+        "note": "11/2025 à 01/2026 : 442 s/km, 09/2026 à 11/2026 : 382 s/km"
       },
       "device_switch": {
         "label": "Écart d'indice au passage de l'Apple Watch SE 3 à la montre Garmin",
         "unit": "%",
-        "value": -8.069,
-        "low": -14.332,
-        "high": -0.177,
+        "value": -7.96,
+        "low": -13.889,
+        "high": 0.073,
         "n": 103,
         "criterion": "signalé si plus de 2 fois l'écart mensuel habituel",
         "verdict": "pas de rupture",
@@ -42,7 +42,7 @@
         "value": null,
         "low": null,
         "high": null,
-        "n": 7,
+        "n": 9,
         "criterion": null,
         "verdict": "information",
         "note": "de 62 à 63"
@@ -166,13 +166,13 @@
       "recent_drift": {
         "label": "Dérive médiane des sorties longues, 3 derniers mois",
         "unit": "%",
-        "value": 4.215,
+        "value": 4.324,
         "low": 0.535,
-        "high": 6.917,
-        "n": 4,
+        "high": 8.541,
+        "n": 5,
         "criterion": "médiane > 5 %",
         "verdict": "condition non remplie",
-        "note": "4 sorties longues et régulières"
+        "note": "5 sorties longues et régulières"
       },
       "endurance_limits": {
         "label": "L'endurance est mon facteur limitant",
@@ -180,7 +180,7 @@
         "value": null,
         "low": null,
         "high": null,
-        "n": 95,
+        "n": 96,
         "criterion": "au moins une des deux conditions",
         "verdict": "non démontré",
         "note": "aucune condition remplie"
@@ -188,178 +188,178 @@
       "drift_trend": {
         "label": "Évolution de la dérive",
         "unit": "points par mois",
-        "value": -0.076,
-        "low": -0.37,
-        "high": 0.272,
-        "n": 15,
+        "value": 0.017,
+        "low": -0.286,
+        "high": 0.317,
+        "n": 16,
         "criterion": "pente négative, intervalle sans zéro",
         "verdict": "progression non démontrée",
-        "note": "15 sorties sur 22 longues, dont 11 avec l'Apple Watch SE 3"
+        "note": "16 sorties sur 23 longues, dont 11 avec l'Apple Watch SE 3"
       },
       "easy_share": {
         "label": "Part du temps en facile",
         "unit": "%",
-        "value": 29.895,
-        "low": 24.054,
-        "high": 35.982,
-        "n": 144,
+        "value": 31.073,
+        "low": 24.779,
+        "high": 37.749,
+        "n": 146,
         "criterion": "aucun, repère 80 %",
         "verdict": "descriptif",
-        "note": "modéré 36,8 %, dur 33,3 %. 3 derniers mois : 36,6 / 28,4 / 35,1 %"
+        "note": "modéré 36,2 %, intense 32,7 %. 3 derniers mois : 41,3 / 27,3 / 31,3 %"
       }
     },
     "4": {
       "effect_tsb": {
         "label": "Fraîcheur (TSB), du 1er au 3e quartile",
         "unit": "% de vitesse",
-        "value": -5.081,
-        "low": -7.438,
-        "high": -2.291,
-        "n": 130,
+        "value": -4.879,
+        "low": -7.196,
+        "high": -2.115,
+        "n": 132,
         "criterion": "intervalle sans zéro et effet d'au moins 1 %",
         "verdict": "effet",
-        "note": "plus petit effet détectable 3,7 %. Cardio de repos 10 bpm plus bas : -5,1 %, plus haut : -5,0 %, verdict inchangé"
+        "note": "plus petit effet détectable 3,7 %. Cardio de repos 10 bpm plus bas : -4,8 %, plus haut : -4,8 %, verdict inchangé"
       },
       "effect_rest": {
         "label": "3 jours de repos ou plus, contre 1",
         "unit": "% de vitesse",
-        "value": -0.97,
-        "low": -4.474,
-        "high": 2.699,
-        "n": 130,
+        "value": -1.14,
+        "low": -4.572,
+        "high": 2.484,
+        "n": 132,
         "criterion": "intervalle sans zéro et effet d'au moins 1 %",
         "verdict": "pas d'effet mesurable avec mes données",
-        "note": "plus petit effet détectable 5,2 %. Cardio de repos 10 bpm plus bas : -0,9 %, plus haut : -1,0 %, verdict inchangé. Sorties par jours de repos : 0 j : 26, 1 j : 58, 2 j : 14, 3+ j : 32"
+        "note": "plus petit effet détectable 5,0 %. Cardio de repos 10 bpm plus bas : -1,1 %, plus haut : -1,2 %, verdict inchangé. Sorties par jours de repos : 0 j : 26, 1 j : 59, 2 j : 15, 3+ j : 32"
       },
       "effect_acwr": {
         "label": "Rapport aigu sur chronique, du 1er au 3e quartile",
         "unit": "% de vitesse",
-        "value": -0.873,
-        "low": -1.999,
-        "high": 0.448,
-        "n": 130,
+        "value": -0.785,
+        "low": -1.849,
+        "high": 0.491,
+        "n": 132,
         "criterion": "intervalle sans zéro et effet d'au moins 1 %",
         "verdict": "pas d'effet mesurable avec mes données",
-        "note": "plus petit effet détectable 1,8 %. Cardio de repos 10 bpm plus bas : -0,9 %, plus haut : -0,9 %, verdict inchangé"
+        "note": "plus petit effet détectable 1,7 %. Cardio de repos 10 bpm plus bas : -0,8 %, plus haut : -0,8 %, verdict inchangé"
       },
       "split_ctl": {
         "label": "Forme de fond (CTL) seule, du 1er au 3e quartile",
         "unit": "% de vitesse",
-        "value": -2.841,
-        "low": -5.462,
-        "high": -0.229,
-        "n": 130,
+        "value": -2.528,
+        "low": -4.945,
+        "high": -0.107,
+        "n": 132,
         "criterion": "aucun",
         "verdict": "exploratoire, après coup",
-        "note": "Cardio de repos 10 bpm plus bas : -2,9 %, plus haut : -2,8 %. Corrélation entre CTL et ATL : 0,70"
+        "note": "Cardio de repos 10 bpm plus bas : -2,6 %, plus haut : -2,5 %. Corrélation entre CTL et ATL : 0,70"
       },
       "split_atl": {
         "label": "Fatigue (ATL) seule, du 1er au 3e quartile",
         "unit": "% de vitesse",
-        "value": 6.189,
-        "low": 3.266,
-        "high": 8.879,
-        "n": 130,
+        "value": 5.955,
+        "low": 3.135,
+        "high": 8.624,
+        "n": 132,
         "criterion": "aucun",
         "verdict": "exploratoire, après coup",
-        "note": "Cardio de repos 10 bpm plus bas : 6,1 %, plus haut : 6,2 %. Corrélation entre CTL et ATL : 0,70"
+        "note": "Cardio de repos 10 bpm plus bas : 6,0 %, plus haut : 5,9 %. Corrélation entre CTL et ATL : 0,70"
       },
       "rpe": {
         "label": "Effort ressenti, corrélation avec la fraîcheur",
         "unit": "rho",
-        "value": 0.002,
+        "value": -0.032,
         "low": null,
         "high": null,
-        "n": 58,
+        "n": 60,
         "criterion": "aucun",
         "verdict": "descriptif",
-        "note": "corrélation avec la qualité -0,23"
+        "note": "corrélation avec la qualité -0,21"
       },
       "feel": {
         "label": "Sensation, corrélation avec la fraîcheur",
         "unit": "rho",
-        "value": -0.269,
+        "value": -0.235,
         "low": null,
         "high": null,
-        "n": 58,
+        "n": 60,
         "criterion": "aucun",
         "verdict": "descriptif",
-        "note": "corrélation avec la qualité 0,53"
+        "note": "corrélation avec la qualité 0,51"
       }
     },
     "5": {
       "late_cadence": {
         "label": "Cadence, dernier quart contre premier",
         "unit": "%",
-        "value": 1.598,
-        "low": 0.851,
-        "high": 2.221,
-        "n": 4,
+        "value": 1.478,
+        "low": 0.891,
+        "high": 1.938,
+        "n": 5,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement"
+        "note": "5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement"
       },
       "late_step_length_mm": {
         "label": "Longueur de pas, dernier quart contre premier",
         "unit": "%",
-        "value": -2.503,
-        "low": -3.006,
-        "high": -1.747,
-        "n": 4,
+        "value": -2.231,
+        "low": -2.856,
+        "high": -1.498,
+        "n": 5,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement"
+        "note": "5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement"
       },
       "late_stance_time_ms": {
         "label": "Temps de contact au sol, dernier quart contre premier",
         "unit": "%",
-        "value": -1.619,
-        "low": -2.421,
-        "high": -0.638,
-        "n": 4,
+        "value": -1.539,
+        "low": -2.476,
+        "high": -0.718,
+        "n": 5,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement"
+        "note": "5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement"
       },
       "late_vertical_oscillation_mm": {
         "label": "Oscillation verticale, dernier quart contre premier",
         "unit": "%",
-        "value": -3.239,
-        "low": -4.632,
-        "high": -1.351,
-        "n": 4,
+        "value": -3.01,
+        "low": -5.015,
+        "high": -1.523,
+        "n": 5,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement"
+        "note": "5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement"
       },
       "late_vertical_ratio": {
         "label": "Ratio vertical, dernier quart contre premier",
         "unit": "%",
-        "value": -0.806,
-        "low": -1.975,
-        "high": 0.659,
-        "n": 4,
+        "value": -0.836,
+        "low": -2.198,
+        "high": 0.328,
+        "n": 5,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement"
+        "note": "5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement"
       },
       "late_power_w": {
         "label": "Puissance, dernier quart contre premier",
         "unit": "%",
-        "value": -1.688,
-        "low": -5.871,
-        "high": 2.405,
-        "n": 4,
+        "value": -0.792,
+        "low": -4.474,
+        "high": 3.763,
+        "n": 5,
         "criterion": "aucun",
         "verdict": "exploratoire",
-        "note": "4 sorties longues, à vitesse égale. Intervalle fragile : 4 semaines seulement"
+        "note": "5 sorties longues, à vitesse égale. Intervalle fragile : 5 semaines seulement"
       },
       "shoe_1": {
         "label": "Qualité avec Adidas EVO SL, contre ASICS Novablast 6",
         "unit": "% de vitesse",
-        "value": 6.049,
-        "low": -0.768,
-        "high": 12.159,
+        "value": 6.033,
+        "low": -0.76,
+        "high": 12.172,
         "n": 58,
         "criterion": "aucun",
         "verdict": "exploratoire",
@@ -370,9 +370,9 @@
   "fitness_index": [
     {
       "month": "2025-11-01",
-      "pace_s_per_km": 434.6,
-      "low_s_per_km": 408.339,
-      "high_s_per_km": 464.392,
+      "pace_s_per_km": 428.451,
+      "low_s_per_km": 402.742,
+      "high_s_per_km": 459.415,
       "n_segments": 78,
       "n_runs": 7,
       "best_hard_vdot": 37.076,
@@ -380,9 +380,9 @@
     },
     {
       "month": "2025-12-01",
-      "pace_s_per_km": 441.782,
-      "low_s_per_km": 420.131,
-      "high_s_per_km": 479.82,
+      "pace_s_per_km": 435.487,
+      "low_s_per_km": 413.108,
+      "high_s_per_km": 472.296,
       "n_segments": 35,
       "n_runs": 3,
       "best_hard_vdot": null,
@@ -390,9 +390,9 @@
     },
     {
       "month": "2026-01-01",
-      "pace_s_per_km": 471.023,
-      "low_s_per_km": 433.347,
-      "high_s_per_km": 518.449,
+      "pace_s_per_km": 463.357,
+      "low_s_per_km": 426.258,
+      "high_s_per_km": 510.08,
       "n_segments": 64,
       "n_runs": 5,
       "best_hard_vdot": 38.4,
@@ -400,9 +400,9 @@
     },
     {
       "month": "2026-02-01",
-      "pace_s_per_km": 476.069,
-      "low_s_per_km": 448.605,
-      "high_s_per_km": 518.126,
+      "pace_s_per_km": 468.275,
+      "low_s_per_km": 442.016,
+      "high_s_per_km": 510.262,
       "n_segments": 18,
       "n_runs": 4,
       "best_hard_vdot": 38.027,
@@ -410,9 +410,9 @@
     },
     {
       "month": "2026-03-01",
-      "pace_s_per_km": 478.313,
-      "low_s_per_km": 440.801,
-      "high_s_per_km": 548.704,
+      "pace_s_per_km": 470.365,
+      "low_s_per_km": 434.213,
+      "high_s_per_km": 537.269,
       "n_segments": 48,
       "n_runs": 7,
       "best_hard_vdot": 36.374,
@@ -420,9 +420,9 @@
     },
     {
       "month": "2026-04-01",
-      "pace_s_per_km": 456.81,
-      "low_s_per_km": 416.907,
-      "high_s_per_km": 502.19,
+      "pace_s_per_km": 449.243,
+      "low_s_per_km": 408.358,
+      "high_s_per_km": 494.688,
       "n_segments": 70,
       "n_runs": 11,
       "best_hard_vdot": 43.839,
@@ -430,9 +430,9 @@
     },
     {
       "month": "2026-05-01",
-      "pace_s_per_km": 435.426,
-      "low_s_per_km": 399.174,
-      "high_s_per_km": 495.321,
+      "pace_s_per_km": 427.22,
+      "low_s_per_km": 393.183,
+      "high_s_per_km": 487.445,
       "n_segments": 51,
       "n_runs": 11,
       "best_hard_vdot": 45.845,
@@ -440,9 +440,9 @@
     },
     {
       "month": "2026-06-01",
-      "pace_s_per_km": 403.273,
-      "low_s_per_km": 352.784,
-      "high_s_per_km": 458.207,
+      "pace_s_per_km": 397.303,
+      "low_s_per_km": 347.853,
+      "high_s_per_km": 449.925,
       "n_segments": 46,
       "n_runs": 16,
       "best_hard_vdot": 47.796,
@@ -450,9 +450,9 @@
     },
     {
       "month": "2026-07-01",
-      "pace_s_per_km": 385.803,
-      "low_s_per_km": 340.856,
-      "high_s_per_km": 449.074,
+      "pace_s_per_km": 380.123,
+      "low_s_per_km": 338.923,
+      "high_s_per_km": 440.614,
       "n_segments": 21,
       "n_runs": 8,
       "best_hard_vdot": null,
@@ -460,9 +460,9 @@
     },
     {
       "month": "2026-08-01",
-      "pace_s_per_km": 408.602,
-      "low_s_per_km": 368.026,
-      "high_s_per_km": 477.91,
+      "pace_s_per_km": 402.046,
+      "low_s_per_km": 364.334,
+      "high_s_per_km": 469.296,
       "n_segments": 51,
       "n_runs": 11,
       "best_hard_vdot": 41.366,
@@ -470,9 +470,9 @@
     },
     {
       "month": "2026-09-01",
-      "pace_s_per_km": 398.293,
-      "low_s_per_km": 361.894,
-      "high_s_per_km": 456.836,
+      "pace_s_per_km": 391.632,
+      "low_s_per_km": 356.542,
+      "high_s_per_km": 447.399,
       "n_segments": 78,
       "n_runs": 16,
       "best_hard_vdot": 51.353,
@@ -480,9 +480,9 @@
     },
     {
       "month": "2026-10-01",
-      "pace_s_per_km": 390.651,
-      "low_s_per_km": 352.718,
-      "high_s_per_km": 438.393,
+      "pace_s_per_km": 384.089,
+      "low_s_per_km": 346.977,
+      "high_s_per_km": 430.59,
       "n_segments": 69,
       "n_runs": 14,
       "best_hard_vdot": 50.895,
@@ -490,9 +490,9 @@
     },
     {
       "month": "2026-11-01",
-      "pace_s_per_km": 377.84,
-      "low_s_per_km": 353.98,
-      "high_s_per_km": 431.109,
+      "pace_s_per_km": 371.684,
+      "low_s_per_km": 348.791,
+      "high_s_per_km": 421.465,
       "n_segments": 69,
       "n_runs": 10,
       "best_hard_vdot": 51.048,
@@ -500,11 +500,11 @@
     },
     {
       "month": "2026-12-01",
-      "pace_s_per_km": 345.825,
-      "low_s_per_km": 317.526,
-      "high_s_per_km": 398.426,
-      "n_segments": 44,
-      "n_runs": 7,
+      "pace_s_per_km": 339.651,
+      "low_s_per_km": 318.38,
+      "high_s_per_km": 388.795,
+      "n_segments": 62,
+      "n_runs": 9,
       "best_hard_vdot": 52.87,
       "is_complete": false
     }
@@ -513,12 +513,12 @@
     "first": {
       "from": "2025-11",
       "to": "2026-01",
-      "pace_s_per_km": 448.9
+      "pace_s_per_km": 442.2
     },
     "last": {
       "from": "2026-09",
       "to": "2026-11",
-      "pace_s_per_km": 388.8
+      "pace_s_per_km": 382.4
     }
   },
   "past_errors_2": [
@@ -574,10 +574,10 @@
       "month": "2026-12-01",
       "kind": "estimation du jour",
       "validated": false,
-      "time_s": 1160.531,
-      "margin_s": 166.629,
-      "low_s": 993.902,
-      "high_s": 1327.16
+      "time_s": 1158.901,
+      "margin_s": 166.395,
+      "low_s": 992.507,
+      "high_s": 1325.296
     },
     {
       "distance_m": 5000.0,
@@ -596,10 +596,10 @@
       "month": "2026-12-01",
       "kind": "estimation du jour",
       "validated": false,
-      "time_s": 2462.978,
-      "margin_s": 353.634,
-      "low_s": 2109.345,
-      "high_s": 2816.612
+      "time_s": 2459.525,
+      "margin_s": 353.138,
+      "low_s": 2106.387,
+      "high_s": 2812.663
     },
     {
       "distance_m": 10000.0,
@@ -618,10 +618,10 @@
       "month": "2026-12-01",
       "kind": "estimation du jour",
       "validated": false,
-      "time_s": 6213.504,
-      "margin_s": 892.133,
-      "low_s": 5321.371,
-      "high_s": 7105.637
+      "time_s": 6204.682,
+      "margin_s": 890.866,
+      "low_s": 5313.816,
+      "high_s": 7095.548
     },
     {
       "distance_m": 21097.5,
@@ -760,63 +760,214 @@
     },
     {
       "month": "2026-12-01",
-      "covered_h": 4.664,
-      "easy_pct": 41.585,
-      "moderate_pct": 25.989,
-      "hard_pct": 32.426
+      "covered_h": 6.634,
+      "easy_pct": 55.586,
+      "moderate_pct": 21.615,
+      "hard_pct": 22.8
     }
   ],
-  "runs": {
-    "n": 144,
-    "km": 1283.62,
-    "first": "2025-09",
-    "longest_km": 30.11,
-    "no_hr": 11,
-    "first_hr": "2025-11-03"
-  },
-  "hard_efforts": {
-    "5000": 29,
-    "10000": 20,
-    "21097.5": 6
-  },
-  "intensity_total": {
-    "easy_pct": 29.895,
-    "moderate_pct": 36.756,
-    "hard_pct": 33.349
+  "overview": {
+    "total_km": 1305.8,
+    "n_runs": 146,
+    "first_month_label": "sept. 2025",
+    "last_month_label": "déc. 2026",
+    "record_10k_s": 2364,
+    "record_10k_day": 0.027,
+    "record_10k_label": "39:24",
+    "pace150_first_s": 442,
+    "pace150_first_day": 0.005,
+    "pace150_first_label": "7:22",
+    "pace150_last_s": 382,
+    "pace150_last_day": 0.004,
+    "pace150_last_label": "6:22",
+    "marathon_realistic_s": 14140,
+    "marathon_realistic_day": 0.164,
+    "marathon_realistic_label": "3:55:40",
+    "marathon_optimistic_s": 13950,
+    "marathon_optimistic_day": 0.161,
+    "marathon_optimistic_label": "3:52:30",
+    "marathon_prudent_s": 14330,
+    "marathon_prudent_day": 0.166,
+    "marathon_prudent_label": "3:58:50"
   },
   "records": [
     {
+      "target_m": 1000.0,
+      "distance_label": "1 km",
+      "time_s": 209,
+      "pace_s_per_km": 209.0,
+      "month": "2026-12-01",
+      "time_label": "3:29",
+      "pace_min": 3.48,
+      "pace_label": "3:29",
+      "distance_order": 1,
+      "time_day": 0.002,
+      "month_label": "déc. 2026",
+      "pace_s": 209,
+      "pace_day": 0.002
+    },
+    {
       "target_m": 5000.0,
-      "time_s": 1167.0,
-      "run_date": "2026-12-07"
+      "distance_label": "5 km",
+      "time_s": 1167,
+      "pace_s_per_km": 233.0,
+      "month": "2026-12-01",
+      "time_label": "19:27",
+      "pace_min": 3.89,
+      "pace_label": "3:53",
+      "distance_order": 2,
+      "time_day": 0.014,
+      "month_label": "déc. 2026",
+      "pace_s": 233,
+      "pace_day": 0.003
     },
     {
       "target_m": 10000.0,
-      "time_s": 2364.0,
-      "run_date": "2026-12-07"
+      "distance_label": "10 km",
+      "time_s": 2364,
+      "pace_s_per_km": 236.0,
+      "month": "2026-12-01",
+      "time_label": "39:24",
+      "pace_min": 3.94,
+      "pace_label": "3:56",
+      "distance_order": 3,
+      "time_day": 0.027,
+      "month_label": "déc. 2026",
+      "pace_s": 236,
+      "pace_day": 0.003
     },
     {
       "target_m": 15000.0,
-      "time_s": 3882.0,
-      "run_date": "2026-12-09"
+      "distance_label": "15 km",
+      "time_s": 3882,
+      "pace_s_per_km": 259.0,
+      "month": "2026-12-01",
+      "time_label": "1:04:42",
+      "pace_min": 4.31,
+      "pace_label": "4:19",
+      "distance_order": 4,
+      "time_day": 0.045,
+      "month_label": "déc. 2026",
+      "pace_s": 259,
+      "pace_day": 0.003
     },
     {
       "target_m": 21097.5,
-      "time_s": 6691.0,
-      "run_date": "2026-05-15"
+      "distance_label": "Semi",
+      "time_s": 6691,
+      "pace_s_per_km": 317.0,
+      "month": "2026-05-01",
+      "time_label": "1:51:31",
+      "pace_min": 5.29,
+      "pace_label": "5:17",
+      "distance_order": 5,
+      "time_day": 0.077,
+      "month_label": "mai 2026",
+      "pace_s": 317,
+      "pace_day": 0.004
     },
     {
       "target_m": 30000.0,
-      "time_s": 9982.0,
-      "run_date": "2026-11-03"
+      "distance_label": "30 km",
+      "time_s": 9982,
+      "pace_s_per_km": 333.0,
+      "month": "2026-11-01",
+      "time_label": "2:46:22",
+      "pace_min": 5.55,
+      "pace_label": "5:33",
+      "distance_order": 6,
+      "time_day": 0.116,
+      "month_label": "nov. 2026",
+      "pace_s": 333,
+      "pace_day": 0.004
     }
   ],
-  "forecast_log_rows": 18,
-  "report_date": "2026-12-15",
-  "preregistration": {
-    "commit": "9a3eacd",
-    "date": "2026-12-10"
-  },
-  "n_checks": 93,
-  "n_tests": 81
+  "scenarios": [
+    {
+      "target": "5 km",
+      "target_order": 1,
+      "prudent_s": 1167,
+      "prudent_day": 0.014,
+      "prudent_label": "19:27",
+      "realiste_s": 1150,
+      "realiste_day": 0.013,
+      "realiste_label": "19:10",
+      "optimiste_s": 1134,
+      "optimiste_day": 0.013,
+      "optimiste_label": "18:54",
+      "record_s": 1167,
+      "record_day": 0.014,
+      "record_label": "19:27"
+    },
+    {
+      "target": "10 km",
+      "target_order": 2,
+      "prudent_s": 2526,
+      "prudent_day": 0.029,
+      "prudent_label": "42:06",
+      "realiste_s": 2433,
+      "realiste_day": 0.028,
+      "realiste_label": "40:33",
+      "optimiste_s": 2364,
+      "optimiste_day": 0.027,
+      "optimiste_label": "39:24",
+      "record_s": 2364,
+      "record_day": 0.027,
+      "record_label": "39:24"
+    },
+    {
+      "target": "Semi",
+      "target_order": 3,
+      "prudent_s": 6873,
+      "prudent_day": 0.08,
+      "prudent_label": "1:54:33",
+      "realiste_s": 6691,
+      "realiste_day": 0.077,
+      "realiste_label": "1:51:31",
+      "optimiste_s": 5573,
+      "optimiste_day": 0.065,
+      "optimiste_label": "1:32:53",
+      "record_s": 6691,
+      "record_day": 0.077,
+      "record_label": "1:51:31"
+    },
+    {
+      "target": "30 km",
+      "target_order": 4,
+      "prudent_s": 9982,
+      "prudent_day": 0.116,
+      "prudent_label": "2:46:22",
+      "realiste_s": 9718,
+      "realiste_day": 0.112,
+      "realiste_label": "2:41:58",
+      "optimiste_s": 8094,
+      "optimiste_day": 0.094,
+      "optimiste_label": "2:14:54",
+      "record_s": 9982,
+      "record_day": 0.116,
+      "record_label": "2:46:22"
+    },
+    {
+      "target": "Marathon",
+      "target_order": 5,
+      "prudent_s": 14330,
+      "prudent_day": 0.166,
+      "prudent_label": "3:58:50",
+      "realiste_s": 14140,
+      "realiste_day": 0.164,
+      "realiste_label": "3:55:40",
+      "optimiste_s": 13950,
+      "optimiste_day": 0.161,
+      "optimiste_label": "3:52:30",
+      "record_s": null,
+      "record_day": null,
+      "record_label": null
+    }
+  ],
+  "first_month": "2025-09-01",
+  "last_month": "2026-12-01",
+  "forecast_log_rows": 27,
+  "report_date": "2026-12-20",
+  "n_checks": 121,
+  "n_tests": 78
 }

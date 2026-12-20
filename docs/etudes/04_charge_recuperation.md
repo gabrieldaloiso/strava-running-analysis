@@ -47,15 +47,15 @@ C'est une étude d'observation : je me repose souvent avant les sorties dures, d
 
 <!-- généré par make report -->
 
-**La fraîcheur va avec une vitesse plus basse de 5,1 % au même cardio ; aucun effet mesurable pour les jours de repos et le rapport aigu sur chronique.**
+**La fraîcheur va avec une vitesse plus basse de 4,9 % au même cardio ; aucun effet mesurable pour les jours de repos et le rapport aigu sur chronique.**
 
 ![Effet de chaque facteur sur la vitesse au même cardio](../img/etude4_effets.png)
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|
-| Fraîcheur (TSB), du 1er au 3e quartile | -5,1 % de vitesse [-7,4 ; -2,3] | intervalle sans zéro et effet d'au moins 1 % | effet | plus petit effet détectable 3,7 %. Cardio de repos 10 bpm plus bas : -5,1 %, plus haut : -5,0 %, verdict inchangé |
-| 3 jours de repos ou plus, contre 1 | -1,0 % de vitesse [-4,5 ; 2,7] | intervalle sans zéro et effet d'au moins 1 % | pas d'effet mesurable avec mes données | plus petit effet détectable 5,2 %. Cardio de repos 10 bpm plus bas : -0,9 %, plus haut : -1,0 %, verdict inchangé. Sorties par jours de repos : 0 j : 26, 1 j : 58, 2 j : 14, 3+ j : 32 |
-| Rapport aigu sur chronique, du 1er au 3e quartile | -0,9 % de vitesse [-2,0 ; 0,4] | intervalle sans zéro et effet d'au moins 1 % | pas d'effet mesurable avec mes données | plus petit effet détectable 1,8 %. Cardio de repos 10 bpm plus bas : -0,9 %, plus haut : -0,9 %, verdict inchangé |
+| Fraîcheur (TSB), du 1er au 3e quartile | -4,9 % de vitesse [-7,2 ; -2,1] | intervalle sans zéro et effet d'au moins 1 % | effet | plus petit effet détectable 3,7 %. Cardio de repos 10 bpm plus bas : -4,8 %, plus haut : -4,8 %, verdict inchangé |
+| 3 jours de repos ou plus, contre 1 | -1,1 % de vitesse [-4,6 ; 2,5] | intervalle sans zéro et effet d'au moins 1 % | pas d'effet mesurable avec mes données | plus petit effet détectable 5,0 %. Cardio de repos 10 bpm plus bas : -1,1 %, plus haut : -1,2 %, verdict inchangé. Sorties par jours de repos : 0 j : 26, 1 j : 59, 2 j : 15, 3+ j : 32 |
+| Rapport aigu sur chronique, du 1er au 3e quartile | -0,8 % de vitesse [-1,8 ; 0,5] | intervalle sans zéro et effet d'au moins 1 % | pas d'effet mesurable avec mes données | plus petit effet détectable 1,7 %. Cardio de repos 10 bpm plus bas : -0,8 %, plus haut : -0,8 %, verdict inchangé |
 
 ### Complément : exploratoire, après coup
 
@@ -63,8 +63,8 @@ Même régression, avec la forme de fond (CTL) et la fatigue (ATL) séparées au
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|
-| Forme de fond (CTL) seule, du 1er au 3e quartile | -2,8 % de vitesse [-5,5 ; -0,2] | aucun | exploratoire, après coup | Cardio de repos 10 bpm plus bas : -2,9 %, plus haut : -2,8 %. Corrélation entre CTL et ATL : 0,70 |
-| Fatigue (ATL) seule, du 1er au 3e quartile | 6,2 % de vitesse [3,3 ; 8,9] | aucun | exploratoire, après coup | Cardio de repos 10 bpm plus bas : 6,1 %, plus haut : 6,2 %. Corrélation entre CTL et ATL : 0,70 |
+| Forme de fond (CTL) seule, du 1er au 3e quartile | -2,5 % de vitesse [-4,9 ; -0,1] | aucun | exploratoire, après coup | Cardio de repos 10 bpm plus bas : -2,6 %, plus haut : -2,5 %. Corrélation entre CTL et ATL : 0,70 |
+| Fatigue (ATL) seule, du 1er au 3e quartile | 6,0 % de vitesse [3,1 ; 8,6] | aucun | exploratoire, après coup | Cardio de repos 10 bpm plus bas : 6,0 %, plus haut : 5,9 %. Corrélation entre CTL et ATL : 0,70 |
 
 C'est surtout la fatigue récente qui compte, et dans un sens inattendu : après une semaine chargée, je cours plus vite au même cardio. Une explication possible est que la fatigue freine le cardio, ce qui gonfle la qualité mesurée. Mes données ne permettent pas de trancher.
 
@@ -72,9 +72,9 @@ C'est surtout la fatigue récente qui compte, et dans un sens inattendu : après
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|
-| Effort ressenti, corrélation avec la fraîcheur | 0,00 | aucun | descriptif | corrélation avec la qualité -0,23 |
-| Sensation, corrélation avec la fraîcheur | -0,27 | aucun | descriptif | corrélation avec la qualité 0,53 |
+| Effort ressenti, corrélation avec la fraîcheur | -0,03 | aucun | descriptif | corrélation avec la qualité -0,21 |
+| Sensation, corrélation avec la fraîcheur | -0,23 | aucun | descriptif | corrélation avec la qualité 0,51 |
 
 **À savoir** : c'est une étude d'observation. Le résultat dit « va avec », pas « cause ».
 
-*Données au 14/12/2026.*
+*Données au 19/12/2026.*

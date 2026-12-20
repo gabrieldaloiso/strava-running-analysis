@@ -26,18 +26,18 @@ Qu'est-ce qui me limite sur les longues distances ? Et ma façon de m'entraîner
 
 **Mes données ne démontrent pas que l'endurance est mon facteur limitant, ni qu'elle progresse.**
 
-La piste d'action est ailleurs : je passe **30 % de mon temps en facile**, contre environ 80 % dans le modèle de référence.
+La piste d'action est ailleurs : je passe **31 % de mon temps en facile**, contre environ 80 % dans le modèle de référence.
 
-![Part du temps en facile, modéré et dur, par mois](../img/etude3_intensite.png)
+![Part du temps en facile, modéré et intense, par mois](../img/etude3_intensite.png)
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|
 | Exposant de fatigue personnel | 1,08 [1,04 ; 1,11] | borne basse > 1,06 | condition non remplie | 91 efforts appuyés sur 57 sorties |
-| Dérive médiane des sorties longues, 3 derniers mois | 4,2 % [0,5 ; 6,9] | médiane > 5 % | condition non remplie | 4 sorties longues et régulières |
+| Dérive médiane des sorties longues, 3 derniers mois | 4,3 % [0,5 ; 8,5] | médiane > 5 % | condition non remplie | 5 sorties longues et régulières |
 | L'endurance est mon facteur limitant | – | au moins une des deux conditions | non démontré | aucune condition remplie |
-| Évolution de la dérive | -0,08 points par mois [-0,37 ; 0,27] | pente négative, intervalle sans zéro | progression non démontrée | 15 sorties sur 22 longues, dont 11 avec l'Apple Watch SE 3 |
-| Part du temps en facile | 29,9 % [24,1 ; 36,0] | aucun, repère 80 % | descriptif | modéré 36,8 %, dur 33,3 %. 3 derniers mois : 36,6 / 28,4 / 35,1 % |
+| Évolution de la dérive | 0,02 points par mois [-0,29 ; 0,32] | pente négative, intervalle sans zéro | progression non démontrée | 16 sorties sur 23 longues, dont 11 avec l'Apple Watch SE 3 |
+| Part du temps en facile | 31,1 % [24,8 ; 37,7] | aucun, repère 80 % | descriptif | modéré 36,2 %, intense 32,7 %. 3 derniers mois : 41,3 / 27,3 / 31,3 % |
 
-**À savoir** : la dérive récente repose sur 4 sorties seulement. La répartition de l'intensité est descriptive, sans critère.
+**À savoir** : la dérive récente repose sur 5 sorties seulement. La répartition de l'intensité est descriptive, sans critère.
 
-*Données au 14/12/2026.*
+*Données au 19/12/2026.*

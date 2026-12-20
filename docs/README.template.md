@@ -1,102 +1,80 @@
-# Ce que mes données de course disent de ma progression
+# Analyse de course à pied (Strava et Garmin)
 
-Je cours depuis septembre 2025. Ce projet répond à quatre questions avec mes propres données : {{n_runs}} sorties, {{km_total}} km, du {{first_run_date}} au {{last_run_date}}.
+Projet de data analyse sur {{period_months}} mois de course à pied : collecte automatique des données de la montre, contrôle qualité, tables mensuelles et tableau de bord public mis à jour chaque jour.
 
-1. **Est-ce que je progresse vraiment**, à effort égal ?
-2. **Qu'est-ce qui me limite**, et ma façon de m'entraîner est-elle la bonne ?
-3. **La fatigue et le repos** changent-ils mes performances ?
-4. **Quel temps puis-je viser** sur 5 km, 10 km, semi et marathon ?
+**Tableau de bord : {{tableau_url}}**
 
-Chaque question est une étude dont le critère de réussite a été écrit et commité **avant** le premier calcul ({{preregistration_commit}}, le {{preregistration_date}}). Un résultat qui ne remplit pas son critère est publié comme tel.
+![Vue d'ensemble du tableau de bord](docs/img/dashboard.png)
 
-*Chiffres générés automatiquement le {{report_date}}.*
+## Chiffres clés
 
-## En bref
+{{total_km}} km sur {{n_runs}} sorties, de {{first_month}} à {{last_month}}.
 
-{{headline_fitness}}
-
-{{headline_intensity}}
-
-{{headline_endurance}}
-
-{{headline_load}}
-
-{{headline_forecast}}
-
-{{headline_marathon}}
-
-## Mes records
+**Records**
 
 {{records_table}}
 
-## Comment je mesure ma forme
+**Temps estimés** (calculés à partir des records, voir « Méthodes »)
 
-Un record ne bouge que les jours où je cours à fond. Ma forme, elle, se mesure à **chaque sortie** : c'est la vitesse que je tiens à une fréquence cardiaque donnée. Un modèle statistique compare chaque kilomètre couru dans les mêmes conditions (150 bpm, terrain plat, 15 °C, 20 minutes après le départ). La chaleur vient des archives météo, la pente de la trace GPS.
+{{scenarios_table}}
 
-{{figure_fitness}}
+**Cardio** : à 150 bpm, l'allure moyenne est passée de {{pace150_first}} à {{pace150_last}} /km entre {{pace150_first_month}} et {{pace150_last_month}} (moyennes sur 3 mois).
 
-## Résultats des études
+## Le tableau de bord
 
-{{studies_table}}
+| Page | Ce qu'elle montre |
+|---|---|
+| Course à pied | Les chiffres clés en un coup d'œil |
+| Volume | Kilomètres et plus longue sortie, par mois |
+| Intensité | Part du temps passé en facile, modéré et intense, par mois |
+| Cardio | Allure à 150 bpm et cardio moyen à allure fixe, par mois |
+| Records | Progression des records et tableau des meilleurs temps |
+| Estimations | Temps prudent, réaliste et optimiste pour 5 km, 10 km, semi, 30 km et marathon |
 
-Le détail de chaque étude (question, méthode, critère, résultat) est dans [docs/etudes/](docs/etudes/).
+## Fonctionnement
 
-## Ce que j'en fais
-
-{{action_intensity}}
-
-{{action_forecast}}
-
-## Architecture
-
-```mermaid
-flowchart LR
-    S["Export Strava"] --> R["raw"]
-    G["API Garmin"] --> R
-    W["Archives météo"] --> R
-    R --> ST["staging"] --> C["core"] --> M["marts"]
-    M <--> P["Modèles Python"]
-    M --> K{"{{n_checks}} contrôles"}
-    K --> PB["Power BI"]
-    K --> RE["README et fiches"]
+```
+Garmin Connect (API)   ─┐
+                        ├─> Python ─> DuckDB ─> contrôles ─> Google Sheets ─> Tableau Public
+Export Strava (archive) ─┘
 ```
 
-1. **Collecte** chaque matin : sorties Garmin (cardio seconde par seconde, cadence, foulée, puissance), historique Strava, météo.
-2. **Transformations en SQL** dans DuckDB, en trois couches : données nettoyées, tables métier (sorties, kilomètres, efforts, charge quotidienne), tables d'analyse.
-3. **Modèles en Python** : indice de forme, charge d'entraînement (TRIMP de Banister), dérive cardiaque, prévisions validées en rejouant le passé.
-4. **{{n_checks}} contrôles automatiques** : si un seul échoue, rien n'est publié.
-5. **Publication** vers Power BI, et ce README régénéré par `make report`.
+1. **Collecte** : chaque jour, un script récupère les nouvelles sorties de la montre Garmin. L'historique d'avant août 2026 vient d'un export Strava.
+2. **Stockage et calculs** : les données sont nettoyées puis agrégées par mois en SQL, dans une base DuckDB (une base SQL dans un simple fichier).
+3. **Contrôles** : {{n_checks}} contrôles vérifient les données avant toute publication (doublons, valeurs impossibles, mois manquants). Si un contrôle échoue, rien n'est publié.
+4. **Publication** : les tables mensuelles sont envoyées dans une feuille Google Sheets, que Tableau Public relit chaque jour.
 
-Détail : [docs/architecture.md](docs/architecture.md).
+Détails : [docs/architecture.md](docs/architecture.md).
 
-## Rigueur
+## Méthodes, en clair
 
-- **Pré-enregistrement** : les critères sont commités avant les résultats, et les amendements sont datés et faits avant tout résultat de l'étude concernée ([docs/etudes/README.md](docs/etudes/README.md)).
-- **Prévisions suivies dans le temps** : chaque jour, les prévisions sont ajoutées à un journal qu'on ne réécrit jamais ([docs/forecast_log.csv](docs/forecast_log.csv)). Elles seront jugées sur mes futurs efforts.
-- **{{n_tests}} tests unitaires** sur données synthétiques, lancés par GitHub Actions à chaque envoi.
-- **Incertitude** : chaque effet est donné avec son intervalle à 95 %.
+- **Allure à 150 bpm** : l'allure estimée à 150 bpm à partir de toutes les sorties, ramenée à un terrain plat et à 15 °C pour comparer les mois entre eux. Si elle baisse, on court plus vite pour le même effort cardiaque.
+- **Zones d'intensité** : trois zones calculées à partir de seuils cardiaques personnels : facile, modéré, intense.
+- **Temps estimés** : la formule de Riegel, T2 = T1 × (D2 / D1)^1,06, appliquée à chaque record d'une distance voisine (entre la moitié et le double de la distance visée). Le scénario optimiste est la meilleure estimation, le prudent la moins bonne, le réaliste la médiane.
 
-## Outils
+## Données et vie privée
 
-DuckDB et SQL, Python (pandas, statsmodels, SciPy), Power BI, Make, launchd, GitHub Actions.
-Le dossier `excel/` contient une étude ponctuelle de l'entraînement faite dans Excel (Power Query, tableaux croisés dynamiques), sur l'export Strava de septembre 2025 à octobre 2026.
+- Seules des tables mensuelles sont publiées : pas de trace GPS, pas de date au jour près, pas de titre de sortie.
+- Le cardio de repos et le cardio maximum restent sur la machine locale et ne sont jamais publiés.
+- Les clés d'accès (Garmin, Google) ne sont jamais dans le dépôt.
+
+## Qualité
+
+{{n_checks}} contrôles de données, {{n_tests}} tests automatiques, intégration continue sur GitHub Actions.
 
 ## Lancer le projet
 
-```bash
-make setup                                       # environnement Python
-cp .env.example .env                             # dossier de publication pour Power BI
-cp config/athlete.example.csv config/athlete.csv # cardio de repos et cardio max (reste en local)
-# clé API Garmin dans ~/.config/garmin/connect-personal-api-key
-make refresh                                     # collecte, calculs, contrôles, publication
-make report                                      # régénère ce README et les fiches
-make test                                        # tests unitaires
+```
+make refresh   # collecte, calculs, contrôles et publication
+make check     # contrôles de données
+make test      # tests automatiques
+make report    # régénère ce README
 ```
 
-## Limites
+## Outils
 
-{{limits}}
+Python, SQL (DuckDB), Google Sheets, Tableau Public, GitHub Actions.
 
-## Confidentialité
+## Pour aller plus loin
 
-Aucune position GPS, aucun nom d'activité, aucune donnée brute et aucune valeur physiologique personnelle (cardio de repos, cardio max) dans le dépôt. Seuls des résultats agrégés sont publiés, et le dépôt n'est mis à jour que manuellement, pour ne pas révéler mes horaires de course.
+Le dépôt contient aussi des études statistiques pré-enregistrées (hypothèse écrite avant de regarder les résultats) : [docs/etudes](docs/etudes/README.md).

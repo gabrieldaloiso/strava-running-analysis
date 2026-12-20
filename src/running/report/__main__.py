@@ -14,7 +14,6 @@ from running.report import fiches, figures, readme
 from running.report.collect import collect
 
 RESULTS = ROOT / "docs" / "results.json"
-PREREGISTRATION = "docs: pre-register v2 studies and architecture"
 
 
 def run(*command: str) -> str:
@@ -23,11 +22,7 @@ def run(*command: str) -> str:
 
 
 def project_facts() -> dict:
-    """Pre-registration commit, number of checks and of tests. Stops when a check fails."""
-    found = run("git", "log", "--fixed-strings", f"--grep={PREREGISTRATION}", "--format=%h %as %s").splitlines()
-    commit = [line.split(" ", 2) for line in found if line.endswith(f" {PREREGISTRATION}")]
-    if not commit:
-        raise SystemExit(f"No commit named: {PREREGISTRATION}")
+    """Number of checks and of tests. Stops when a check fails."""
     score = re.search(r"Score : (\d+)/(\d+)", run(sys.executable, "checks/check.py"))
     if not score or score[1] != score[2]:
         raise SystemExit("make check does not pass. Nothing was written.")
@@ -35,7 +30,6 @@ def project_facts() -> dict:
     if not tests:
         raise SystemExit("Could not count the tests.")
     return {"report_date": datetime.now(ZoneInfo("Europe/Paris")).date().isoformat(),
-            "preregistration": {"commit": commit[-1][0], "date": commit[-1][1]},
             "n_checks": int(score[2]), "n_tests": int(tests[1])}  # fmt: skip
 
 

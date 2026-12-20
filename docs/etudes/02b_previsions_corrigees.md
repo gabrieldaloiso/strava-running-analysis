@@ -41,7 +41,7 @@ Si la méthode change, une nouvelle fiche est écrite et le compteur repart de z
 
 **Trop tôt pour dire si la correction marche (en cours, 0 effort sur 8 pour chaque distance).**
 
-Le journal contient 18 prévisions. Les premiers efforts testés seront ceux de janvier 2027.
+Le journal contient 27 prévisions. Les premiers efforts testés seront ceux de janvier 2027.
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|
@@ -63,4 +63,4 @@ L'erreur passe de 176 à 75 s sur le 5 km, de 376 à 160 s sur le 10 km, de 411 
 | Erreur moyenne sur le passé, 10 km | 159,5 s [120,0 ; 196,7] | aucun, ne valide rien | exploratoire, après coup | R1 176,7 s (écart -53,8 à 26,9), R2 191,0 s (écart -75,4 à 21,0), 32 tests, biais moyen 153,5 s |
 | Erreur moyenne sur le passé, semi | 346,3 s [202,9 ; 483,8] | aucun, ne valide rien | exploratoire, après coup | R1 171,7 s (écart -67,2 à 332,8), R2 163,6 s (écart -222,2 à 403,5), 7 tests, biais moyen -157,5 s |
 
-*Données au 14/12/2026.*
+*Données au 19/12/2026.*

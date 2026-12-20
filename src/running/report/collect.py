@@ -6,8 +6,8 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from running.models import fitness
-from running.models.common import SEMI_M, dist_label, load_efforts
+from running.models.common import dist_label
+from running.publish import DASHBOARD_SQL
 
 STUDIES = ("1", "2", "2b", "3", "4", "5")
 
@@ -25,6 +25,10 @@ def rounded(value, digits: int = 3):
 
 def records(df: pd.DataFrame) -> list[dict]:
     return [{k: rounded(v) for k, v in row.items()} for row in df.to_dict("records")]
+
+
+def public(con: duckdb.DuckDBPyConnection, tab: str) -> list[dict]:
+    return records(con.execute(DASHBOARD_SQL[tab]).df())
 
 
 def collect(con: duckdb.DuckDBPyConnection) -> dict:
@@ -55,20 +59,10 @@ def collect(con: duckdb.DuckDBPyConnection) -> dict:
     out["marathon"] = records(con.execute("SELECT scénario, marathon_s, riegel_perso_s FROM marts.marathon_scenarios").df())
     out["intensity_monthly"] = records(con.execute(
         "SELECT month, covered_h, easy_pct, moderate_pct, hard_pct FROM marts.intensity_monthly ORDER BY month").df())  # fmt: skip
-    runs = con.execute(
-        "SELECT count(*), sum(distance_km), min(local_date), max(distance_km), count(*) FILTER (WHERE avg_hr IS NULL), min(local_date) FILTER (WHERE avg_hr IS NOT NULL) FROM core.runs"
-    ).fetchall()[0]
-    out["runs"] = {k: rounded(v, 2) for k, v in zip(("n", "km", "first", "longest_km", "no_hr", "first_hr"), runs)}
-    hard = fitness.hard_vdot(load_efforts(con))
-    out["hard_efforts"] = {f"{t:g}": int((hard["target_m"] == t).sum()) for t in (5000, 10000, SEMI_M)}
-    shares = con.execute(
-        "SELECT sum(easy_pct * covered_h), sum(moderate_pct * covered_h), sum(hard_pct * covered_h) FROM marts.intensity_monthly"
-    ).fetchall()[0]
-    total = con.execute("SELECT sum(covered_h) FROM marts.intensity_monthly").fetchall()[0][0]
-    out["intensity_total"] = {k: rounded(v / total) for k, v in zip(("easy_pct", "moderate_pct", "hard_pct"), shares)}
-    out["records"] = records(con.execute(
-        "SELECT target_m, min(time_s) AS time_s, arg_min(run_date, time_s) AS run_date FROM marts.best_efforts "
-        "WHERE distance_source <> 'haversine' AND target_m IN (5000, 10000, 15000, 21097.5, 30000) GROUP BY 1 ORDER BY 1"
-    ).df())  # fmt: skip
+    # The README shows the numbers of the public tabs, so it reads the same queries.
+    out["overview"] = public(con, "overview_kpis")[0]
+    out["records"] = public(con, "personal_records")
+    out["scenarios"] = public(con, "forecast_scenarios")
+    out["first_month"], out["last_month"] = map(rounded, con.execute("SELECT min(month), max(month) FROM marts.run_months").fetchall()[0])
     out["forecast_log_rows"] = con.execute("SELECT count(*) FROM marts.forecast_log").fetchall()[0][0]
     return out
