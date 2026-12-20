@@ -50,6 +50,7 @@ Les onglets du tableau de bord suivent la même forme, sauf `intensity_monthly` 
 | `record_10k_*` | Record du 10 km |
 | `pace150_first_*`, `pace150_last_*` | Allure à 150 bpm, en moyenne sur les 3 premiers et les 3 derniers mois complets |
 | `marathon_realistic_*`, `marathon_optimistic_*`, `marathon_prudent_*` | Temps estimés du marathon (voir `forecast_scenarios`) |
+| `vo2max_latest`, `vo2max_month_label` | Dernière VO2 max donnée par la montre Garmin, en nombre entier, et son mois |
 
 **`volume_monthly`** : une ligne par mois, à zéro pour un mois sans sortie.
 
@@ -66,9 +67,9 @@ Les onglets du tableau de bord suivent la même forme, sauf `intensity_monthly` 
 |---|---|
 | `device` | `Apple Watch` ou `Garmin` : la montre de la plupart des sorties du mois |
 | `pace150_*` | Allure estimée à 150 bpm, ramenée à un terrain plat et à 15 °C. C'est l'indice de `fitness_index`. Le modèle est recalculé avec toutes les sorties, donc les mois passés peuvent bouger de quelques secondes |
-| `hr_ref_pace` | Moyenne du cardio moyen des sorties courues entre 4:15 et 5:15 /km (4:45, l'allure médiane des sorties avec cardio arrondie à 15 s, plus ou moins 30 s). Vide sous 2 sorties |
+| `hr_ref_pace` | Moyenne du cardio moyen des sorties courues entre 4:15 et 5:15 /km (4:45, l'allure médiane des sorties avec cardio arrondie à 15 s, plus ou moins 30 s), en nombre entier. Vide sous 2 sorties |
 | `n_runs_ref` | Sorties dans cette bande d'allure |
-| `hr_avg`, `n_runs_hr` | Moyenne du cardio moyen de toutes les sorties avec cardio du mois, et leur nombre |
+| `hr_avg`, `n_runs_hr` | Moyenne du cardio moyen de toutes les sorties avec cardio du mois, en nombre entier, et leur nombre |
 
 **`personal_records`** : une ligne par distance.
 

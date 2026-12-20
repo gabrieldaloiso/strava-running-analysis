@@ -28,3 +28,8 @@ def test_dashboard_tabs_refuse_private_content(text):
     body = Athlete(hr_rest=33, hr_max=244, easy_below=0.7, hard_above=0.85)
     assert public_problems("volume_monthly.csv", text, body)
     assert not public_problems("volume_monthly.csv", "month,hr_ref_pace\n2026-12-01,150.2\n", body)
+
+
+def test_vo2max_is_allowed_in_public():
+    body = Athlete(hr_rest=33, hr_max=244, easy_below=0.7, hard_above=0.85)
+    assert not public_problems("overview_kpis.csv", "n_runs,vo2max_latest,vo2max_month_label\n9,51,déc. 2026\n", body)

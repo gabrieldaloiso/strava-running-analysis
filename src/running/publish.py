@@ -59,6 +59,9 @@ DASHBOARD_SQL = {
             SELECT pace_s_per_km AS pace, row_number() OVER (ORDER BY month) AS i, row_number() OVER (ORDER BY month DESC) AS j
             FROM marts.fitness_index WHERE is_complete AND pace_s_per_km IS NOT NULL),
         pace150 AS (SELECT exp(avg(ln(pace)) FILTER (i <= 3)) AS first, exp(avg(ln(pace)) FILTER (j <= 3)) AS last FROM index),
+        vo2 AS (
+            SELECT CAST(round(arg_max(vo2max, start_time)) AS INTEGER) AS vo2max, arg_max(month, start_time) AS month
+            FROM marts.run_months WHERE vo2max IS NOT NULL),
         ten AS (SELECT min(time_s) AS time_s FROM marts.best_efforts WHERE distance_source <> 'haversine' AND target_m = 10000),
         marathon AS (
             SELECT {current("Réaliste")} AS realistic, {current("Optimiste")} AS optimistic, {current("Prudent")} AS prudent
@@ -68,8 +71,9 @@ DASHBOARD_SQL = {
                marts.month_label(runs.last) AS last_month_label, {forms("ten.time_s", "record_10k")},
                {forms("pace150.first", "pace150_first")}, {forms("pace150.last", "pace150_last")},
                {forms("realistic", "marathon_realistic")}, {forms("optimistic", "marathon_optimistic")},
-               {forms("prudent", "marathon_prudent")}
-        FROM runs, pace150, ten, marathon""",
+               {forms("prudent", "marathon_prudent")},
+               vo2.vo2max AS vo2max_latest, marts.month_label(vo2.month) AS vo2max_month_label
+        FROM runs, pace150, ten, marathon, vo2""",
     "volume_monthly": f"""
         WITH grid AS (SELECT {MONTHS_TO_DATE} FROM marts.run_months),
         total AS (
@@ -89,8 +93,8 @@ DASHBOARD_SQL = {
         SELECT month, marts.month_label(month) AS month_label,
                CASE device WHEN 'phone' THEN 'Apple Watch' WHEN 'fr165' THEN 'Garmin' END AS device,
                {forms("f.pace_s_per_km", "pace150")},
-               CASE WHEN n >= {MIN_REF_RUNS} THEN round(hr, 1) END AS hr_ref_pace, coalesce(n, 0) AS n_runs_ref,
-               round(hr_avg, 1) AS hr_avg, coalesce(n_hr, 0) AS n_runs_hr
+               CASE WHEN n >= {MIN_REF_RUNS} THEN CAST(round(hr) AS INTEGER) END AS hr_ref_pace, coalesce(n, 0) AS n_runs_ref,
+               CAST(round(hr_avg) AS INTEGER) AS hr_avg, coalesce(n_hr, 0) AS n_runs_hr
         FROM grid LEFT JOIN marts.fitness_index AS f USING (month) LEFT JOIN heart USING (month) ORDER BY month""",
     "personal_records": """
         WITH best AS (
@@ -264,7 +268,7 @@ def export(con: duckdb.DuckDBPyConnection) -> None:
         for c in df.select_dtypes(["object", "string"]).columns:
             df[c] = df[c].map(lambda v: month_only(v) if isinstance(v, str) else v)
         for c in df.select_dtypes("float").columns:
-            if c.endswith("_s") and (df[c].dropna() % 1 == 0).all():
+            if (c.endswith("_s") or c.startswith("hr_")) and (df[c].dropna() % 1 == 0).all():
                 df[c] = df[c].astype("Int64")  # pandas reads an INTEGER with a missing value as a float
         con.register("public_df", df)
         con.execute(f"COPY (SELECT * FROM public_df) TO '{PUBLIC / name}.csv' (HEADER)")

@@ -56,7 +56,8 @@ FROM core.runs;
 
 -- One row per run with its local month, read by the monthly public tabs. Not exported.
 CREATE OR REPLACE VIEW marts.run_months AS
-SELECT CAST(date_trunc('month', local_date) AS DATE) AS month, device, distance_km, moving_time_s, pace_s_per_km, avg_hr
+SELECT CAST(date_trunc('month', local_date) AS DATE) AS month, start_time, device, distance_km, moving_time_s,
+       pace_s_per_km, avg_hr, vo2max
 FROM core.runs;
 
 -- run_date is the local date (Europe/Paris), added at the end for Tableau.
