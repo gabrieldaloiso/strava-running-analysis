@@ -74,7 +74,7 @@ Montre Garmin ─> Python ─> DuckDB (SQL) ─> Contrôles ─> Google Sheets �
 | Contrôle | 120 contrôles vérifient les résultats. Si un seul échoue, rien n'est publié |
 | Publication | Les tables mensuelles partent vers Google Sheets, la source du tableau de bord |
 
-Le projet a commencé avec un export Strava. Il est passé à Garmin en août 2026, pour automatiser la collecte et obtenir un cardio plus précis. Les deux historiques sont fusionnés.
+Les données viennent d'un export Strava jusqu'en août 2026, puis de la montre Garmin, avec une collecte automatique et un cardio plus précis. Les deux historiques sont fusionnés.
 
 ## Limites
 
