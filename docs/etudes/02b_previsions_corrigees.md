@@ -41,7 +41,7 @@ Si la méthode change, une nouvelle fiche est écrite et le compteur repart de z
 
 **Trop tôt pour dire si la correction marche (en cours, 0 effort sur 8 pour chaque distance).**
 
-Le journal contient 27 prévisions. Les premiers efforts testés seront ceux de janvier 2027.
+Le journal contient 36 prévisions. Les premiers efforts testés seront ceux de janvier 2027.
 
 | Mesure | Valeur [intervalle à 95 %] | Critère | Verdict | Détail |
 |---|---|---|---|---|

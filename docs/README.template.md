@@ -2,9 +2,23 @@
 
 Projet de data analyse sur {{period_months}} mois de course à pied : collecte automatique des données de la montre, contrôle qualité, tables mensuelles et tableau de bord public mis à jour chaque jour.
 
-**Tableau de bord : {{tableau_url}}**
+**[Live dashboard]({{tableau_url}})** (Tableau Public)
 
-![Vue d'ensemble du tableau de bord](docs/img/dashboard.png)
+### Records
+
+![Page Records du tableau de bord](docs/img/records.png)
+
+### Estimations
+
+![Page Estimations du tableau de bord](docs/img/estimations.png)
+
+### Forme
+
+![Page Forme du tableau de bord](docs/img/forme.png)
+
+### Volume
+
+![Page Volume du tableau de bord](docs/img/volume.png)
 
 ## Chiffres clés
 

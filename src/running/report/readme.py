@@ -7,8 +7,7 @@ from running import ROOT
 from running.report.fiches import race_time
 
 TEMPLATE = ROOT / "docs" / "README.template.md"
-# Set the workbook URL here once the Tableau dashboard is rebuilt.
-TABLEAU_URL = "TODO (lien Tableau Public à ajouter)"
+TABLEAU_URL = "https://public.tableau.com/app/profile/gabriel.daloiso/viz/Progressionencoursepied/PageRecords"
 MONTH_NAMES = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
                "novembre", "décembre")  # fmt: skip
 

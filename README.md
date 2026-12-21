@@ -2,9 +2,23 @@
 
 Projet de data analyse sur 16 mois de course à pied : collecte automatique des données de la montre, contrôle qualité, tables mensuelles et tableau de bord public mis à jour chaque jour.
 
-**Tableau de bord : TODO (lien Tableau Public à ajouter)**
+**[Live dashboard](https://public.tableau.com/app/profile/gabriel.daloiso/viz/Progressionencoursepied/PageRecords)** (Tableau Public)
 
-![Vue d'ensemble du tableau de bord](docs/img/dashboard.png)
+### Records
+
+![Page Records du tableau de bord](docs/img/records.png)
+
+### Estimations
+
+![Page Estimations du tableau de bord](docs/img/estimations.png)
+
+### Forme
+
+![Page Forme du tableau de bord](docs/img/forme.png)
+
+### Volume
+
+![Page Volume du tableau de bord](docs/img/volume.png)
 
 ## Chiffres clés
 
@@ -73,7 +87,7 @@ Détails : [docs/architecture.md](docs/architecture.md).
 
 ## Qualité
 
-121 contrôles de données, 89 tests automatiques, intégration continue sur GitHub Actions.
+121 contrôles de données, 91 tests automatiques, intégration continue sur GitHub Actions.
 
 ## Lancer le projet
 

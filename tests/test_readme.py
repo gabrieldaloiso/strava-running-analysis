@@ -21,7 +21,7 @@ def test_template_is_filled():
     assert set(re.findall(r"\{\{(\w+)\}\}", template)) == readme.values(FAKE).keys()
     text = readme.render(template, FAKE)
     assert "None" not in text and "nan" not in text
-    for phrase in ("sur 16 mois", "1 284 km sur 144 sorties, de septembre 2025 à décembre 2026", "TODO",
+    for phrase in ("sur 16 mois", "1 284 km sur 144 sorties, de septembre 2025 à décembre 2026", "[Live dashboard](https://public.tableau.com/app/",
                    "| Semi | 1:51:31 | mai 2026 | 5:17 |", "| Marathon | 3:58:50 | 3:55:40 | 3:52:30 | – |",
                    "de 7:29 à 6:29 /km entre novembre 2025 et novembre 2026"):  # fmt: skip
         assert phrase in text, phrase
