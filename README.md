@@ -2,7 +2,7 @@
 
 Projet de data analyse sur 16 mois de course à pied : collecte automatique des données de la montre, contrôle qualité, tables mensuelles et tableau de bord public mis à jour chaque jour.
 
-**[Live dashboard](https://public.tableau.com/app/profile/gabriel.daloiso/viz/Progressionencoursepied/PageRecords)** (Tableau Public)
+**[Live dashboard](https://public.tableau.com/app/profile/gabriel.daloiso/viz/Progressionrunning/PageRecords)** (Tableau Public)
 
 ### Records
 
@@ -51,12 +51,10 @@ Projet de data analyse sur 16 mois de course à pied : collecte automatique des 
 
 | Page | Ce qu'elle montre |
 |---|---|
-| Course à pied | Les chiffres clés en un coup d'œil |
-| Volume | Kilomètres et plus longue sortie, par mois |
-| Intensité | Part du temps passé en facile, modéré et intense, par mois |
-| Cardio | Allure à 150 bpm et cardio moyen à allure fixe, par mois |
-| Records | Progression des records et tableau des meilleurs temps |
-| Estimations | Temps prudent, réaliste et optimiste pour 5 km, 10 km, semi, 30 km et marathon |
+| Records | Meilleurs temps et progression des records, par distance |
+| Estimations | Temps estimés prudent, réaliste et optimiste par distance, par mois |
+| Forme | Allure à effort égal, cardio à allure fixe et intensité, par mois |
+| Volume | Kilomètres par mois et totaux |
 
 ## Fonctionnement
 
