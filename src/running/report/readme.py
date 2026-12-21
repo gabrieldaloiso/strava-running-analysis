@@ -4,12 +4,24 @@ import re
 from datetime import date
 
 from running import ROOT
-from running.report.fiches import race_time
+from running.models.common import fmt_time
 
 TEMPLATE = ROOT / "docs" / "README.template.md"
 TABLEAU_URL = "https://public.tableau.com/app/profile/gabriel.daloiso/viz/Progressionrunning/PageRecords"
 MONTH_NAMES = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
                "novembre", "décembre")  # fmt: skip
+
+
+def race_time(seconds: float) -> str:
+    """m:ss under one hour, h:mm:ss above."""
+    s = int(round(seconds))
+    return f"{s // 60}:{s % 60:02d}" if s < 3600 else fmt_time(s)
+
+
+def spoken(seconds: float) -> str:
+    """38 s under one minute, 2 min 56 s above."""
+    s = int(round(seconds))
+    return f"{s} s" if s < 60 else f"{s // 60} min {s % 60:02d} s"
 
 
 def month_name(iso: str) -> str:
@@ -31,18 +43,26 @@ def period_months(first: str, last: str) -> int:
 def values(d: dict) -> dict[str, str]:
     """Text of every key of the template."""
     kpis, ends = d["overview"], d["fitness_ends"]
+    start = {r["distance_label"]: r for r in d["first_records"]}
+    marathon = next(s for s in d["scenarios"] if s["target"] == "Marathon")
+    errors = next(e for e in d["past_errors_2"] if e["distance_m"] == 5000)
     return {
         "period_months": str(period_months(d["first_month"], d["last_month"])),
         "total_km": f"{round(kpis['total_km']):,}".replace(",", " "),
         "n_runs": str(kpis["n_runs"]),
         "first_month": month_name(d["first_month"]),
         "last_month": month_name(d["last_month"]),
-        "records_table": table(["Distance", "Temps", "Mois", "Allure /km"], [
-            [r["distance_label"], race_time(r["time_s"]), month_name(r["month"]), race_time(r["pace_s"])] for r in d["records"]
+        "records_table": table(["Distance", "Au départ", "Record actuel", "Allure du record"], [
+            [r["distance_label"],
+             f"{race_time(start[r['distance_label']]['time_s'])} ({month_name(start[r['distance_label']]['month'])})",
+             f"{race_time(r['time_s'])} ({month_name(r['month'])})", f"{race_time(r['pace_s'])} /km"] for r in d["records"]
         ]),
         "scenarios_table": table(["Distance", "Prudent", "Réaliste", "Optimiste", "Record"], [
             [s["target"], *(s[f"{c}_label"] or "–" for c in ("prudent", "realiste", "optimiste", "record"))] for s in d["scenarios"]
         ]),
+        **{f"marathon_{c}": marathon[f"{c}_label"] for c in ("prudent", "realiste", "optimiste")},
+        "error_model_5k": spoken(errors["method_s"]),
+        "error_record_5k": spoken(errors["r1_s"]),
         "pace150_first": kpis["pace150_first_label"],
         "pace150_last": kpis["pace150_last_label"],
         "pace150_first_month": month_name(ends["first"]["from"]),

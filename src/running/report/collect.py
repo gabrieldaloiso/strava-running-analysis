@@ -1,4 +1,4 @@
-"""Every headline number of the report, read once from the marts. The fiches and the figures use nothing else."""
+"""Every headline number of the report, read once from the marts. The README uses nothing else."""
 
 from datetime import date
 
@@ -62,6 +62,11 @@ def collect(con: duckdb.DuckDBPyConnection) -> dict:
     # The README shows the numbers of the public tabs, so it reads the same queries.
     out["overview"] = public(con, "overview_kpis")[0]
     out["records"] = public(con, "personal_records")
+    # First month with a time on each distance, to show the way covered.
+    first = {}
+    for row in public(con, "record_progression_monthly"):
+        first.setdefault(row["distance_label"], row)
+    out["first_records"] = list(first.values())
     out["scenarios"] = public(con, "forecast_scenarios")
     out["first_month"], out["last_month"] = map(rounded, con.execute("SELECT min(month), max(month) FROM marts.run_months").fetchall()[0])
     out["forecast_log_rows"] = con.execute("SELECT count(*) FROM marts.forecast_log").fetchall()[0][0]

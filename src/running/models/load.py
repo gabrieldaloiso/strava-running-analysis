@@ -1,10 +1,10 @@
-"""Study 4: do fatigue and rest change the quality of a run (docs/etudes/04_charge_recuperation.md).
+"""Study 4: do fatigue and rest change the quality of a run.
 
 The quality of a run is the gap between its real speed and the speed predicted by the model of study 1
 in the same conditions, in percent. The month effect is part of that model, so quality is measured
 against the fitness of the month.
 
-Choices where the study sheet leaves room, written before the first run:
+Choices:
 - One robust regression (Huber) holds freshness, rest days and the acute to chronic ratio together.
 - Freshness and the ratio are the values at the end of the day before the run.
 - Rest days are full days without a run before this one: 0, 1, 2, 3 or more. The reference is 1 day.

@@ -1,6 +1,5 @@
 """Heart rate interpolation, Banister TRIMP and the fitness and fatigue model.
 
-The rules come from the amendment in docs/etudes/README.md.
 Duration always means recorded time. Two points more than MAX_GAP_S apart are a pause,
 and a pause counts neither in the total duration nor in the covered one.
 """

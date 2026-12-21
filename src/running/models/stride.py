@@ -1,8 +1,8 @@
-"""Study 5, exploratory: stride late in long runs, and shoes (docs/etudes/05_foulee_chaussures.md).
+"""Study 5, exploratory: stride late in long runs, and shoes.
 
 Runs recorded by the Garmin watch only. There is no success criterion.
 
-Choices where the study sheet leaves room, written before the first run:
+Choices:
 - A long run has 60 minutes or more of recorded time, and it is cut into minutes.
 - Stride: log(measure) = run + b x speed + c x last quarter, on the minutes of the first and last quarters.
   c is the change at equal speed, in percent. Minutes under 1.5 m/s are left out.

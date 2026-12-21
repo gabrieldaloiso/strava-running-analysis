@@ -1,4 +1,4 @@
-"""Study 2: all out performance forecasts on 5 km, 10 km and the half (docs/etudes/02_previsions.md).
+"""Study 2: all out performance forecasts on 5 km, 10 km and the half.
 
 At the end of each month, with the data known at that date only:
 1. fit the fitness index of study 1 again and project it with the plateau curve of v1,
@@ -6,7 +6,7 @@ At the end of each month, with the data known at that date only:
 3. turn the projected VDOT into a time, with the calibration factor of v1.
 Each forecast is compared with every hard effort of the next 1 to 3 months.
 
-Choices where the study sheet leaves room, written before the first run:
+Choices:
 - The index is a speed in m/s, so it rises with fitness like the plateau curve.
 - The line uses the hard efforts from 5 to 30 km and needs at least 2 months.
 - The history starts at the first month with an index. The first origin is the 6th month.
@@ -16,7 +16,7 @@ Choices where the study sheet leaves room, written before the first run:
 
 A distance that is not validated gets an estimate of the day, not a forecast (criterion 3).
 performance_forecasts also gives the last hard effort of each distance with the R2 error as margin.
-R2 is the best rule of the backtest, so Power BI shows it as the headline.
+R2 is the best rule of the backtest.
 
 Known limit, seen in the first results and not corrected, because the method was fixed before them:
 the line gives the mean VDOT of the hard efforts, long ones included, while the v1 factor assumes

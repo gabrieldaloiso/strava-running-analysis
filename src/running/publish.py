@@ -1,4 +1,4 @@
-"""Copy the pipeline exports to the folder read by Tableau and Power BI (make publish).
+"""Copy the pipeline exports to a backup folder (make publish).
 
 The target folder is PUBLISH_DIR in the .env file at the repo root. PUBLISH_DIR/public/ gets only monthly
 or fully aggregated marts: no run row, no day or time of a run, no heart rate limit.
@@ -150,7 +150,7 @@ PUBLIC_SQL = {
     **DASHBOARD_SQL,
     # Same wide format as the full file: the Tableau intensity sheet is built on it.
     "intensity_monthly": None,
-    # Tabs of the old workbook, to remove after the dashboard rebuild.
+    # fitness_index feeds the Forme page. The tabs below it are not shown in the dashboard.
     "fitness_index": None,
     "study_results": None,
     "marathon_scenarios": "SELECT * FROM marts.marathon_scenarios",
@@ -300,10 +300,10 @@ def main() -> int:
     if not raw:
         print("PUBLISH_DIR missing: copy .env.example to .env and set PUBLISH_DIR", file=sys.stderr)
         return 2
-    # macOS stores the OneDrive folder name in NFC. The value may come in NFD from a paste.
+    # macOS may store the folder name in NFC. The value may come in NFD from a paste.
     target = Path(unicodedata.normalize("NFC", os.path.expanduser(raw)))
     if not target.parent.is_dir():
-        print(f"parent folder of PUBLISH_DIR not found (is OneDrive running?): {target.parent}", file=sys.stderr)
+        print(f"parent folder of PUBLISH_DIR not found (is the cloud drive running?): {target.parent}", file=sys.stderr)
         return 2
 
     missing = [n for n in FILES if not (EXPORTS / n).exists()]

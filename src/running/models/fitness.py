@@ -1,9 +1,9 @@
-"""Study 1: monthly fitness index at equal conditions (docs/etudes/01_forme.md).
+"""Study 1: monthly fitness index at equal conditions.
 
 log(speed) = heart rate + grade + temperature + elapsed minutes + month effect, on the usable 1 km segments.
 The index of a month is the speed predicted at 150 bpm, on flat ground, at 15 C, 20 minutes after the start.
 
-Choices where the study sheet leaves room, written before the first run:
+Choices:
 - Elapsed minutes are taken in the middle of the segment. The warm up filter uses its start.
 - The first and last 3 months are complete calendar months with an index.
 - The best VDOT of a month comes from its hard efforts from 5 to 30 km, the range of the v1 index.

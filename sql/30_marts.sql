@@ -1,5 +1,5 @@
 -- =====================================================================
--- Marts of v1: the runs, efforts and records read by Power BI, Excel and make check.
+-- Marts of v1: the runs, efforts and records read by the exports and make check.
 -- Inputs: core.runs and core.efforts. Every view keeps its v1 columns.
 -- All exports are standard CSV: comma, decimal point, UTF-8, start_time as ISO text in UTC.
 -- Codes get a French label in their own column, for Tableau. Dates are ISO (YYYY-MM-DD).
@@ -31,7 +31,7 @@ CREATE OR REPLACE MACRO marts.distance_source_label(s) AS
 
 
 -- ---------------------------------------------------------------------
--- 1. marts.runs_clean (contract in CLAUDE.md)
+-- 1. marts.runs_clean
 -- name is a neutral label. Activity names never reach the database.
 -- garmin_activity_id is the Garmin id of the pair, or the run id for Garmin only runs.
 -- ---------------------------------------------------------------------
@@ -221,7 +221,7 @@ GROUP BY b.target_m, month;
 -- ---------------------------------------------------------------------
 -- Exports
 -- personal_records.csv est contrôlé par make check.
--- pr_progression.csv et pr_progression_reliable.csv alimentent la courbe en escalier de Power BI.
+-- pr_progression.csv et pr_progression_reliable.csv donnent la suite des records battus.
 -- ---------------------------------------------------------------------
 COPY (
     SELECT p.target_m, p.time_s, p.start_time, marts.distance_label(p.target_m) AS distance_label, r.local_date AS run_date

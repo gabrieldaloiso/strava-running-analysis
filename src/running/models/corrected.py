@@ -1,4 +1,4 @@
-"""Study 2b: the forecasts of study 2 with one correction (docs/etudes/02b_previsions_corrigees.md).
+"""Study 2b: the forecasts of study 2 with one correction.
 
 The line uses the best hard effort of each month, the level that the v1 calibration factor assumes.
 The replay of the past is exploratory. The correction was found on these data, so it validates nothing.

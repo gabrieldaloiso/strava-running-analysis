@@ -1,19 +1,16 @@
-"""Write the result sections, the figures and docs/results.json from the marts: make report"""
+"""Write README.md from its template and the marts: make report"""
 
-import json
 import re
 import subprocess
 import sys
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
 import duckdb
 
-from running import DB_PATH, ROOT, athlete, forecast_log
-from running.report import fiches, figures, readme
+from running import DB_PATH, ROOT, athlete
+from running.report import readme
 from running.report.collect import collect
 
-RESULTS = ROOT / "docs" / "results.json"
+README = ROOT / "README.md"
 
 
 def run(*command: str) -> str:
@@ -29,8 +26,7 @@ def project_facts() -> dict:
     tests = re.search(r"(\d+) tests? collected", run(sys.executable, "-m", "pytest", "--collect-only", "-q"))
     if not tests:
         raise SystemExit("Could not count the tests.")
-    return {"report_date": datetime.now(ZoneInfo("Europe/Paris")).date().isoformat(),
-            "n_checks": int(score[2]), "n_tests": int(tests[1])}  # fmt: skip
+    return {"n_checks": int(score[2]), "n_tests": int(tests[1])}
 
 
 def check_private(text: str, body: athlete.Athlete) -> None:
@@ -44,19 +40,10 @@ def main() -> int:
     with duckdb.connect(str(DB_PATH), read_only=True) as con:
         data = collect(con)
     data.update(project_facts())
-    texts = {fiches.FOLDER / name: fiches.fill((fiches.FOLDER / name).read_text(encoding="utf-8"), write(data), data["data_until"])
-             for name, write in fiches.SHEETS.items()}  # fmt: skip
-    texts[ROOT / "README.md"] = readme.render(readme.TEMPLATE.read_text(encoding="utf-8"), data)
-    texts[forecast_log.TRACKED] = forecast_log.PATH.read_text(encoding="utf-8")
-    texts[RESULTS] = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    check_private("\n".join(texts.values()), athlete.load())
-    if found := forecast_log.committed_problem():
-        raise SystemExit(f"{found}. Nothing was written.")
-    for path, text in texts.items():
-        path.write_text(text, encoding="utf-8")
-        print(f"written {path.relative_to(ROOT)}")
-    figures.draw(data)
-    print(f"figures written in {figures.FOLDER.relative_to(ROOT)}")
+    text = readme.render(readme.TEMPLATE.read_text(encoding="utf-8"), data)
+    check_private(text, athlete.load())
+    README.write_text(text, encoding="utf-8")
+    print(f"written {README.relative_to(ROOT)}")
     return 0
 
 

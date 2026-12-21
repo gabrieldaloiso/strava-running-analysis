@@ -6,9 +6,6 @@ data/**
 # Refresh logs
 logs/
 
-# Excel temp files
-excel/~$*
-
 # Python
 __pycache__/
 *.pyc
@@ -21,10 +18,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Keys: no JSON file is committed, except these generated ones
+# Keys: no JSON file is committed, except this one
 *.json
 !checks/expected.json
-!docs/results.json
 
 # Personal physiology
 config/athlete.csv

@@ -2,7 +2,6 @@
 -- Profilage de l'export Strava brut
 -- Tables : raw_activities (CSV brut, tout en texte), track_points.
 -- Les requêtes se limitent aux points Strava (source = 'strava').
--- Détail des colonnes : docs/data_dictionary.md
 -- Les résultats en commentaire portent sur l'export figé d'octobre 2026.
 -- Ce fichier ne fait pas partie du pipeline. Il se lance à la main (make sql).
 -- =====================================================================

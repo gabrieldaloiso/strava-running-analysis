@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup build ingest check test privacy sql notebook refresh publish sheets report schedule-install schedule-uninstall
+.PHONY: setup build ingest check test privacy sql refresh publish sheets report schedule-install schedule-uninstall
 
 AGENT := local.strava-running-analysis.refresh
 AGENT_PLIST := $(HOME)/Library/LaunchAgents/$(AGENT).plist
@@ -41,18 +41,15 @@ privacy:
 sql:
 	duckdb -ui data/strava.duckdb
 
-notebook:
-	.venv/bin/jupyter lab notebooks/
-
 # Run the whole pipeline: ingest, build, models, checks, publish, Google Sheets
 refresh:
 	$(PY) -m running.pipeline
 
-# Write the result sections of the study sheets, their figures and docs/results.json
+# Write README.md from docs/README.template.md and the current numbers
 report:
 	$(PY) -m running.report
 
-# Copy the exports to PUBLISH_DIR (set in .env) for Power BI
+# Copy the exports to PUBLISH_DIR (set in .env)
 publish:
 	$(PY) -m running.publish
 

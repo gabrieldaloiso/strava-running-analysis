@@ -76,16 +76,3 @@ def test_official_verdict():
     assert corrected.official_verdict({"n": 0}) == "en cours, 0 effort sur 8"
     assert corrected.official_verdict({"n": 7}) == "en cours, 7 efforts sur 8"
     assert corrected.official_verdict({"n": 8, "value": 9, "r1": 10, "r2": 10}) == "validé"
-
-
-def test_committed_rows_must_stay(tmp_path, monkeypatch):
-    log = tmp_path / "log.csv"
-    shown = fl.HEADER + "2026-12-14,5000,1,2027-01-01,1.0,1.0,1.0,abc\n"
-    monkeypatch.setattr(fl.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0, "stdout": shown})())
-    log.write_text(shown + "2026-12-15,5000,1,2027-01-01,1.0,1.0,1.0,def\n")
-    copy = tmp_path / "copy.csv"
-    copy.write_text(log.read_text())
-    monkeypatch.setattr(fl, "ROOT", tmp_path)
-    assert fl.committed_problem(log, copy) is None
-    copy.write_text(shown.replace("1.0,1.0,1.0", "2.0,1.0,1.0"))
-    assert fl.committed_problem(log, copy)

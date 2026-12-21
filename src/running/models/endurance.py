@@ -1,8 +1,8 @@
-"""Study 3: what limits the long distances (docs/etudes/03_endurance.md).
+"""Study 3: what limits the long distances.
 
 Personal fatigue exponent, heart rate decoupling on long steady runs, and intensity split.
 
-Choices where the study sheet leaves room, written before the first run:
+Choices:
 - A long run has 60 minutes or more of recorded time.
 - The speed variation is the standard deviation over the mean of the 1 km segment speeds after the warm up.
 - The last 3 months are the 3 months up to the latest run, not calendar months.
